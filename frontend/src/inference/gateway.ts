@@ -16,7 +16,8 @@ import { err, ok, type Result, type AppError } from "@/src/domain/result";
 import { verifyApproval } from "@/src/domain/approval";
 import { decide } from "@/src/inference/router";
 import { appFailure, toErrorCode, type ErrorCode } from "@/src/inference/errors";
-import { buildCloudPrompt, CLOUD_ANALYSIS_SYSTEM, type CloudTask } from "@/src/inference/prompts";
+import { CLOUD_ANALYSIS_SYSTEM, type CloudTask } from "@/src/inference/prompts";
+import { composePrompt } from "@/src/domain/payload";
 import { runApprovedCloud } from "@/src/inference/adapter";
 import { getConfig } from "@/src/inference/config";
 
@@ -90,7 +91,7 @@ export interface CloudRunArgs {
  * unless the approval binds byte-for-byte to this payload.
  */
 export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<CloudResult>> {
-  const { approval, payload, currentRevision, task, deps } = args;
+  const { approval, payload, currentRevision, deps } = args;
   const clock = deps.clock ?? systemClock;
   const now = clock.now();
   const executor = deps.executor ?? defaultExecutor;
@@ -156,7 +157,7 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
   try {
     outcome = await executor.execute({
       mode: "only_in_cloud",
-      prompt: buildCloudPrompt(task, payload.document),
+      prompt: composePrompt(payload),
       systemInstruction: CLOUD_ANALYSIS_SYSTEM,
     });
   } catch (error) {

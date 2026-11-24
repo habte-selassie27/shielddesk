@@ -92,8 +92,12 @@ export function buildPrivatePrompt(task: TaskType, text: string, question?: stri
   });
 }
 
+/**
+ * Hash the exact prompt text that will be dispatched. The approval therefore binds
+ * the outbound application payload byte for byte (INV-14).
+ */
 export async function hashPayload(p: SanitizedPayload): Promise<string> {
-  const serialized = serializePayload(p);
+  const serialized = composePrompt(p);
   if (typeof crypto !== "undefined" && crypto.subtle) {
     const buffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(serialized));
     return Array.from(new Uint8Array(buffer))

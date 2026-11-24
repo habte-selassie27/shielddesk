@@ -21,6 +21,11 @@ describe("approval binding (INV-10..14)", () => {
     expect(approvalSecondsRemaining(approval, 1_000)).toBe(600);
   });
 
+  it("binds the exact prompt text, including task instructions", async () => {
+    const otherTask = buildPayload("risks", "Sanitized [EMAIL_1] text", undefined, "m");
+    expect(await hashPayload(payload)).not.toBe(await hashPayload(otherTask));
+  });
+
   it("any one-character mutation fails with hash_mismatch", async () => {
     const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
     for (const changed of ["Sanitized [EMAIL_1] text!", " Sanitized [EMAIL_1] text", "sanitized [EMAIL_1] text"]) {

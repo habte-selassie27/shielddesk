@@ -9,7 +9,7 @@ import { InferenceBadge, ModeBadge } from "@/src/components/ui/InferenceBadge";
 import { DocumentStore, ApprovalStore, SettingsStore } from "@/src/storage/indexeddb";
 import { scanText, applyRedactions, effectiveFindings, redactionStats, residualFindings } from "@/src/privacy/scanner";
 import { detectWithLocalModel } from "@/src/inference/local";
-import { buildPayload, serializePayload, shortHash, hashPayload } from "@/src/domain/payload";
+import { buildPayload, composePrompt, shortHash, hashPayload } from "@/src/domain/payload";
 import { createApproval, isApprovalValid, approvalSecondsRemaining } from "@/src/domain/approval";
 import { runCloudAnalysis } from "@/src/inference/gateway";
 import { configuredCloudModelLabel, runLocalOnly } from "@/src/inference/adapter";
@@ -490,7 +490,7 @@ export default function AnalysisStudio() {
               ) : (
                 <>
                   <pre className="mt-2 max-h-[380px] overflow-auto rounded bg-slate-100 p-2 font-mono text-xs dark:bg-slate-800" data-testid="payload-preview">
-                    {serializePayload(payload)}
+                    {composePrompt(payload)}
                   </pre>
                   <p className="mt-2 text-xs text-slate-500">Hash: {payloadHash} · {payload.document.length} chars</p>
                   <p className="mt-1 text-xs text-slate-500">Model: {configuredCloudModelLabel()}</p>
@@ -498,7 +498,7 @@ export default function AnalysisStudio() {
                     <Button size="sm" onClick={createNewApproval} disabled={!!approval && approvalValid}>
                       {approvalValid ? "Already approved" : "Approve this payload"}
                     </Button>
-                    <Button size="sm" variant="secondary" onClick={() => navigator.clipboard?.writeText(serializePayload(payload))}>
+                    <Button size="sm" variant="secondary" onClick={() => navigator.clipboard?.writeText(composePrompt(payload))}>
                       Copy payload
                     </Button>
                   </div>

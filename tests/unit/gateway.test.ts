@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { buildPayload } from "@/src/domain/payload";
+import { buildPayload, composePrompt } from "@/src/domain/payload";
 import { createApproval } from "@/src/domain/approval";
 import { fixedClock } from "@/src/domain/clock";
 import { runCloudAnalysis, type GatewayDeps } from "@/src/inference/gateway";
@@ -36,6 +36,9 @@ describe("cloud gateway (INV-01, 10-14, 20-23)", () => {
     const result = await runCloudAnalysis({ approval, payload, currentRevision: 1, task: "summarize", deps: d });
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.value.observedSource).toBe("IN_CLOUD");
+    expect(d.executor?.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ prompt: composePrompt(payload), mode: "only_in_cloud" }),
+    );
     expect(d.approvals.markUsed).toHaveBeenCalledWith(approval.id, 1_000);
     expect(d.runs.append).toHaveBeenCalledTimes(1);
     expect(d.audit.append).toHaveBeenCalledTimes(1);

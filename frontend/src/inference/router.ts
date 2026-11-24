@@ -1,0 +1,64 @@
+// src/inference/router.ts
+// Routing POLICY only. Execution is performed by the Firebase AI Logic SDK (Part 10.1).
+// This module is pure and fail-closed: if a mode cannot be verified as safe, it blocks.
+
+import type { CapabilityStatus, InferenceModeId, Sensitivity } from "@/src/domain/types";
+
+export interface ModePolicy {
+  allowed: boolean;
+  reason?: string;
+}
+
+export function isModeAllowed(mode: InferenceModeId, sensitivity: Sensitivity): ModePolicy {
+  switch (mode) {
+    case "only_on_device":
+      // Raw text is allowed here. This is the ONLY mode permitted to see raw text.
+      return { allowed: true };
+    case "only_in_cloud":
+      return sensitivity === "sanitized_approved"
+        ? { allowed: true }
+        : { allowed: false, reason: "cloud_requires_approved_payload" };
+    case "prefer_on_device":
+    case "prefer_in_cloud":
+      return sensitivity === "raw_sensitive"
+        ? { allowed: false, reason: "prefer_modes_can_leave_device" }
+        : { allowed: true };
+    default:
+      return { allowed: false, reason: "unknown_inference_mode" };
+  }
+}
+
+export interface RouteRequest {
+  mode: InferenceModeId;
+  sensitivity: Sensitivity;
+  caps: CapabilityStatus;
+  /** Present when sensitivity === 'sanitized_approved'. */
+  approval?: { usedAt?: number; revokedAt?: number; expiresAt: number };
+  now?: number;
+}
+
+export type RouteDecision =
+  | { go: true; mode: InferenceModeId }
+  | { go: false; reason: string };
+
+export function decide(request: RouteRequest): RouteDecision {
+  const policy = isModeAllowed(request.mode, request.sensitivity);
+  if (!policy.allowed) return { go: false, reason: policy.reason ?? "mode_not_allowed" };
+
+  if (request.mode === "only_on_device") {
+    if (request.caps.status === "unavailable") return { go: false, reason: "local_model_not_available" };
+    if (request.caps.status === "downloading") return { go: false, reason: "local_model_downloading" };
+    if (request.caps.status !== "supported") return { go: false, reason: "local_model_not_available" };
+  }
+
+  if (request.mode === "only_in_cloud") {
+    if (request.caps.appCheck !== "token_ok") return { go: false, reason: "app_check_failed" };
+    if (!request.approval) return { go: false, reason: "cloud_requires_approved_payload" };
+    const now = request.now ?? Date.now();
+    if (request.approval.revokedAt !== undefined) return { go: false, reason: "approval_revoked" };
+    if (request.approval.usedAt !== undefined) return { go: false, reason: "approval_used" };
+    if (now > request.approval.expiresAt) return { go: false, reason: "approval_expired" };
+  }
+
+  return { go: true, mode: request.mode };
+}

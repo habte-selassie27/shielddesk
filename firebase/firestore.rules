@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /users/{uid}/runs/{runId} {
+      function validRun() {
+        let d = request.resource.data;
+        return d.keys().hasOnly([
+          'id','policy','observedMode','status','durationMs','latencyMs','createdAt',
+          'requestedMode','observedSource','payloadHash','inputChars','outputChars','errorCode'
+        ])
+          && d.keys().hasAll(['id','policy','observedMode','status','createdAt'])
+          && d.policy in ['local-only','approved-hybrid']
+          && d.observedMode in ['local','cloud','unknown']
+          && d.status in ['pending','completed','succeeded','blocked','failed','untrusted']
+          && d.createdAt is int
+          && (!('durationMs' in d) || (d.durationMs is int && d.durationMs >= 0))
+          && (!('latencyMs' in d) || (d.latencyMs is int && d.latencyMs >= 0))
+          && (!('inputChars' in d) || (d.inputChars is int && d.inputChars >= 0))
+          && (!('outputChars' in d) || (d.outputChars is int && d.outputChars >= 0));
+      }
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && validRun();
+      allow update: if false;
+    }
+  }
+}

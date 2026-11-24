@@ -1,0 +1,240 @@
+// src/inference/gateway.ts
+// THE ONLY DOOR TO THE CLOUD. It has no parameter that accepts a raw document.
+// Every call must present an approval bound to the exact sanitized payload.
+
+import type {
+  Approval,
+  AuditEvent,
+  CapabilityStatus,
+  InferenceSource,
+  Run,
+  SanitizedPayload,
+} from "@/src/domain/types";
+import { newId } from "@/src/domain/ids";
+import { systemClock, type Clock } from "@/src/domain/clock";
+import { err, ok, type Result, type AppError } from "@/src/domain/result";
+import { verifyApproval } from "@/src/domain/approval";
+import { decide } from "@/src/inference/router";
+import { appFailure, toErrorCode, type ErrorCode } from "@/src/inference/errors";
+import { buildCloudPrompt, CLOUD_ANALYSIS_SYSTEM, type CloudTask } from "@/src/inference/prompts";
+import { runApprovedCloud } from "@/src/inference/adapter";
+import { getConfig } from "@/src/inference/config";
+
+export interface CloudResult {
+  text: string;
+  observedSource: InferenceSource;
+  latencyMs: number;
+}
+
+export interface InferenceExecutor {
+  execute(args: {
+    mode: "only_in_cloud";
+    prompt: string;
+    systemInstruction: string;
+  }): Promise<{ text: string; observedSource: InferenceSource; latencyMs: number }>;
+}
+
+export interface AuditSink {
+  append(event: Omit<AuditEvent, "id" | "at"> & { id?: string; at?: number }): Promise<unknown>;
+}
+
+export interface GatewayDeps {
+  caps: CapabilityStatus;
+  runs: { append(run: Run): Promise<void> };
+  audit: AuditSink;
+  approvals?: { markUsed(id: string, at: number): Promise<void> };
+  executor?: InferenceExecutor;
+  clock?: Clock;
+  documentId?: string;
+}
+
+const defaultExecutor: InferenceExecutor = {
+  async execute({ prompt, systemInstruction }) {
+    const result = await runApprovedCloud(prompt, systemInstruction);
+    return { text: result.text, observedSource: result.observedSource, latencyMs: result.latencyMs };
+  },
+};
+
+function reasonToCode(reason: string): ErrorCode {
+  switch (reason) {
+    case "expired":
+    case "approval_expired": return "approval_expired";
+    case "used":
+    case "approval_used": return "approval_used";
+    case "revoked":
+    case "approval_revoked": return "approval_revoked";
+    case "revision-mismatch":
+    case "approval_revision_mismatch": return "approval_revision_mismatch";
+    case "hash-mismatch":
+    case "approval_hash_mismatch": return "approval_hash_mismatch";
+    case "cloud_requires_approved_payload": return "cloud_requires_approved_payload";
+    case "prefer_modes_can_leave_device": return "prefer_modes_can_leave_device";
+    case "local_model_not_available": return "local_model_not_available";
+    case "local_model_downloading": return "local_model_downloading";
+    case "app_check_failed": return "app_check_failed";
+    case "payload_too_large": return "payload_too_large";
+    default: return "unknown";
+  }
+}
+
+export interface CloudRunArgs {
+  approval: Approval;
+  payload: SanitizedPayload;
+  currentRevision: number;
+  task: CloudTask;
+  deps: GatewayDeps;
+}
+
+/**
+ * Verify, gate, dispatch and observe a cloud run. Nothing leaves the browser
+ * unless the approval binds byte-for-byte to this payload.
+ */
+export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<CloudResult>> {
+  const { approval, payload, currentRevision, task, deps } = args;
+  const clock = deps.clock ?? systemClock;
+  const now = clock.now();
+  const executor = deps.executor ?? defaultExecutor;
+
+  const block = async (code: ErrorCode, status: Run["status"] = "blocked"): Promise<Result<CloudResult>> => {
+    const failure = appFailure(code);
+    const run: Run = {
+      id: newId("run"),
+      policy: "approved-hybrid",
+      observedMode: "unknown",
+      status,
+      createdAt: now,
+      task: "cloud_analysis",
+      requestedMode: "only_in_cloud",
+      observedSource: "UNKNOWN",
+      payloadHash: approval.payloadHash,
+      approvalId: approval.id,
+      inputChars: payload.document.length,
+      errorCode: code,
+      documentId: deps.documentId ?? approval.documentId,
+    };
+    await deps.runs.append(run);
+    await deps.audit.append({
+      id: newId("audit"),
+      type: status === "untrusted" ? "untrusted-run" : "blocked-transmission",
+      severity: status === "untrusted" ? "danger" : "warning",
+      message: failure.message,
+      at: now,
+      documentId: deps.documentId ?? approval.documentId,
+      runId: run.id,
+      meta: { code, requestedMode: "only_in_cloud", status },
+    });
+    return err(failure);
+  };
+
+  if (payload.document.length > getConfig().maxPayloadChars) {
+    return block("payload_too_large");
+  }
+
+  const check = await verifyApproval(payload, approval, currentRevision, {
+    now,
+    documentId: deps.documentId ?? approval.documentId,
+  });
+  if (!check.ok) return block(reasonToCode(check.reason ?? "unknown"));
+
+  const decision = decide({
+    mode: "only_in_cloud",
+    sensitivity: "sanitized_approved",
+    caps: deps.caps,
+    approval: {
+      usedAt: approval.usedAt,
+      revokedAt: approval.revokedAt,
+      expiresAt: approval.expiresAt,
+    },
+    now,
+  });
+  if (!decision.go) return block(reasonToCode(decision.reason));
+
+  // Mark used BEFORE dispatch: a stalled request cannot be replayed (INV-13).
+  if (deps.approvals) await deps.approvals.markUsed(approval.id, now);
+
+  let outcome: Awaited<ReturnType<InferenceExecutor["execute"]>>;
+  try {
+    outcome = await executor.execute({
+      mode: "only_in_cloud",
+      prompt: buildCloudPrompt(task, payload.document),
+      systemInstruction: CLOUD_ANALYSIS_SYSTEM,
+    });
+  } catch (error) {
+    const code = toErrorCode(error);
+    // Failed calls require a NEW approval. Never retry with different content.
+    const run: Run = {
+      id: newId("run"),
+      policy: "approved-hybrid",
+      observedMode: "unknown",
+      status: "failed",
+      createdAt: now,
+      task: "cloud_analysis",
+      requestedMode: "only_in_cloud",
+      observedSource: "UNKNOWN",
+      payloadHash: approval.payloadHash,
+      approvalId: approval.id,
+      inputChars: payload.document.length,
+      errorCode: code,
+      documentId: deps.documentId ?? approval.documentId,
+    };
+    await deps.runs.append(run);
+    await deps.audit.append({
+      id: newId("audit"),
+      type: "inference",
+      severity: "danger",
+      message: appFailure(code).message,
+      at: now,
+      documentId: deps.documentId ?? approval.documentId,
+      runId: run.id,
+      meta: { code, requestedMode: "only_in_cloud", status: "failed" },
+    });
+    return err(appFailure(code));
+  }
+
+  if (outcome.observedSource !== "IN_CLOUD") {
+    // INV-21/22: an unverified source means the output is discarded.
+    return block("unverified_source", "untrusted");
+  }
+
+  const run: Run = {
+    id: newId("run"),
+    policy: "approved-hybrid",
+    observedMode: "cloud",
+    status: "succeeded",
+    durationMs: outcome.latencyMs,
+    latencyMs: outcome.latencyMs,
+    createdAt: now,
+    task: "cloud_analysis",
+    requestedMode: "only_in_cloud",
+    observedSource: "IN_CLOUD",
+    model: getConfig().cloudModel || "sdk-default",
+    payloadHash: approval.payloadHash,
+    approvalId: approval.id,
+    inputChars: payload.document.length,
+    outputChars: outcome.text.length,
+    documentId: deps.documentId ?? approval.documentId,
+  };
+  await deps.runs.append(run);
+  await deps.audit.append({
+    id: newId("audit"),
+    type: "inference",
+    severity: "success",
+    message: "Cloud analysis completed on the approved sanitized payload.",
+    at: now,
+    documentId: deps.documentId ?? approval.documentId,
+    runId: run.id,
+    meta: {
+      requestedMode: "only_in_cloud",
+      observedSource: "IN_CLOUD",
+      status: "succeeded",
+      payloadHash: approval.payloadHash,
+      inputChars: payload.document.length,
+    },
+  });
+
+  return ok({ text: outcome.text, observedSource: outcome.observedSource, latencyMs: outcome.latencyMs });
+}
+
+export function unknownFailure(error: unknown): AppError {
+  return appFailure(toErrorCode(error));
+}

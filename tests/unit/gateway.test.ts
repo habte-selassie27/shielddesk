@@ -1,0 +1,136 @@
+import { describe, it, expect, vi } from "vitest";
+import { buildPayload } from "@/src/domain/payload";
+import { createApproval } from "@/src/domain/approval";
+import { fixedClock } from "@/src/domain/clock";
+import { runCloudAnalysis, type GatewayDeps } from "@/src/inference/gateway";
+import type { Approval, CapabilityStatus, InferenceSource, Run } from "@/src/domain/types";
+
+const payload = buildPayload("summarize", "Approved [EMAIL_1] payload", undefined, "test-model");
+const clock = fixedClock(1_000);
+const caps: CapabilityStatus = { status: "supported", appCheck: "token_ok" };
+
+function deps(overrides: Partial<GatewayDeps> = {}): GatewayDeps & {
+  runs: { append: ReturnType<typeof vi.fn> };
+  audit: { append: ReturnType<typeof vi.fn> };
+  approvals: { markUsed: ReturnType<typeof vi.fn> };
+} {
+  return {
+    caps,
+    clock,
+    runs: { append: vi.fn(async () => undefined) },
+    audit: { append: vi.fn(async () => undefined) },
+    approvals: { markUsed: vi.fn(async () => undefined) },
+    executor: { execute: vi.fn(async () => ({ text: "result", observedSource: "IN_CLOUD" as InferenceSource, latencyMs: 42 })) },
+    ...overrides,
+  } as GatewayDeps & {
+    runs: { append: ReturnType<typeof vi.fn> };
+    audit: { append: ReturnType<typeof vi.fn> };
+    approvals: { markUsed: ReturnType<typeof vi.fn> };
+  };
+}
+
+describe("cloud gateway (INV-01, 10-14, 20-23)", () => {
+  it("runs once with an approved payload and records observed IN_CLOUD", async () => {
+    const approval = await createApproval(payload, 1, "doc-1", 1_000, 10_000);
+    const d = deps();
+    const result = await runCloudAnalysis({ approval, payload, currentRevision: 1, task: "summarize", deps: d });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.observedSource).toBe("IN_CLOUD");
+    expect(d.approvals.markUsed).toHaveBeenCalledWith(approval.id, 1_000);
+    expect(d.runs.append).toHaveBeenCalledTimes(1);
+    expect(d.audit.append).toHaveBeenCalledTimes(1);
+    const run = d.runs.append.mock.calls[0][0] as Run;
+    expect(run.requestedMode).toBe("only_in_cloud");
+    expect(run.observedSource).toBe("IN_CLOUD");
+    expect(run.status).toBe("succeeded");
+  });
+
+  it("blocks a mutated payload and makes no SDK call", async () => {
+    const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
+    const mutated = buildPayload("summarize", "Approved [EMAIL_1] payload changed", undefined, "test-model");
+    const d = deps();
+    const result = await runCloudAnalysis({ approval, payload: mutated, currentRevision: 1, task: "summarize", deps: d });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("approval_hash_mismatch");
+    expect(d.executor?.execute).not.toHaveBeenCalled();
+    expect(d.runs.append).toHaveBeenCalledTimes(1);
+    const run = d.runs.append.mock.calls[0][0] as Run;
+    expect(run.status).toBe("blocked");
+  });
+
+  it("blocks an expired approval", async () => {
+    const approval = await createApproval(payload, 1, undefined, 1_000, 1_000);
+    const d = deps();
+    const result = await runCloudAnalysis({
+      approval,
+      payload,
+      currentRevision: 1,
+      task: "summarize",
+      deps: { ...d, clock: fixedClock(5_000) },
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("approval_expired");
+    expect(d.executor?.execute).not.toHaveBeenCalled();
+  });
+
+  it("treats an unverified source as untrusted and discards output", async () => {
+    const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
+    const d = deps();
+    d.executor = { execute: vi.fn(async () => ({ text: "LEAKED OUTPUT", observedSource: "ON_DEVICE" as InferenceSource, latencyMs: 1 })) };
+    const result = await runCloudAnalysis({ approval, payload, currentRevision: 1, task: "summarize", deps: d });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("unverified_source");
+    const run = d.runs.append.mock.calls[0][0] as Run;
+    expect(run.status).toBe("untrusted");
+  });
+
+  it("blocks when App Check cannot be verified", async () => {
+    const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
+    const d = deps();
+    const result = await runCloudAnalysis({
+      approval,
+      payload,
+      currentRevision: 1,
+      task: "summarize",
+      deps: { ...d, caps: { status: "supported", appCheck: "token_failed" } },
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("app_check_failed");
+    expect(d.executor?.execute).not.toHaveBeenCalled();
+  });
+
+  it("marks the approval used before the SDK call (replay protection)", async () => {
+    const approval: Approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
+    const order: string[] = [];
+    const d = deps();
+    d.approvals = {
+      markUsed: vi.fn(async () => {
+        order.push("markUsed");
+      }),
+    };
+    d.executor = {
+      execute: vi.fn(async () => {
+        order.push("execute");
+        return { text: "ok", observedSource: "IN_CLOUD" as InferenceSource, latencyMs: 1 };
+      }),
+    };
+    await runCloudAnalysis({ approval, payload, currentRevision: 1, task: "summarize", deps: d });
+    expect(order).toEqual(["markUsed", "execute"]);
+  });
+
+  it("maps SDK failures to taxonomy without surfacing the raw message", async () => {
+    const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
+    const d = deps();
+    d.executor = {
+      execute: vi.fn(async () => {
+        throw new Error("Quota exceeded for alice@example.com raw content");
+      }),
+    };
+    const result = await runCloudAnalysis({ approval, payload, currentRevision: 1, task: "summarize", deps: d });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe("quota");
+      expect(result.error.message).not.toContain("alice@example.com");
+    }
+  });
+});

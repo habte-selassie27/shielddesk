@@ -1,0 +1,66 @@
+# Firebase AI Logic API notes (verified 2026-11-25)
+
+Source: official Firebase documentation fetched from `firebase.google.com/docs/ai-logic/*`.
+These notes replace the `VERIFY:` markers in the implementation. Re-verify before release because the SDK surface evolves.
+
+## Client initialization (Web)
+
+```ts
+import { initializeApp } from "firebase/app";
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from "firebase/ai";
+import { initializeAppCheck, ReCaptchaV3Provider, getToken } from "firebase/app-check";
+
+const app = initializeApp(firebaseConfig);
+initializeAppCheck(app, {
+  provider: new ReCaptchaV3Provider(siteKey),
+  isTokenAutoRefreshEnabled: true,
+});
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+```
+
+- App Check is enforced for AI Logic by the console setup flow. Local development uses the debug provider (`self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` or a registered token), **never** an allowlisted localhost reCAPTCHA domain.
+- `initializeAppCheck` must run before AI Logic calls.
+
+## Hybrid mode and model configuration
+
+The mode is a top-level parameter of `getGenerativeModel`:
+
+```ts
+const model = getGenerativeModel(ai, {
+  mode: InferenceMode.ONLY_ON_DEVICE, // or PREFER_ON_DEVICE / PREFER_IN_CLOUD / ONLY_IN_CLOUD
+  inCloudParams: { model: cloudModelId, systemInstruction },
+});
+```
+
+- `HybridParams.mode` defaults to `PREFER_ON_DEVICE`.
+- `HybridParams.inCloudParams` is a `ModelParams`, which requires `model` when supplied.
+- `onDeviceParams.createOptions.initialPrompts` can carry a system instruction for the on-device model. ShieldDesk puts guidance in the prompt instead, to avoid coupling to that shape.
+- Default cloud model (JS SDK v13+): `gemini-3.5-flash-lite`. It can be overridden via `inCloudParams.model`. ShieldDesk reads the id from `VITE_CLOUD_MODEL` / Remote Config and leaves the SDK default when unset. No model id is hard-coded in feature code.
+- On-device web inference requires Firebase AI Logic JS SDK >= 12.5.0, Chrome desktop >= 139 and the flag `#prompt-api-for-gemini-nano-multimodal-input` enabled.
+- `model.initializeDeviceModel(onProgress?)` must be called after a user gesture and before prompts. It can auto-start a several-minute download. `ONLY_ON_DEVICE` waits for the download; prefer modes fall back immediately.
+- On-device limits: single-turn text generation, max 9216 tokens; structured output supported; no chat, tools, multimodal documents, or token counting.
+
+## Observed inference source
+
+`result.response.inferenceSource` returns `ON_DEVICE` or `IN_CLOUD` (JS SDK >= 12.5.0). ShieldDesk reads this field only. If it is missing or any other value, the source is `UNKNOWN` and the run is treated as untrusted; no source is inferred from latency.
+
+## Capability reporting
+
+Chrome exposes `LanguageModel.availability()` with `available | downloadable | downloading | unavailable`, and `LanguageModel.create({ monitor })` for download progress (`downloadprogress` with `loaded` in 0..1). ShieldDesk maps these to `supported | downloadable | downloading | unavailable` and blocks `only_on_device` unless the state is `supported`.
+
+## App Check
+
+- Initialization with the debug provider on localhost: set `self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` (or a registered token string) **before** `initializeAppCheck`.
+- `getToken(appCheck)` yields a token; ShieldDesk records only ok/failed, never the token value.
+- Cloud runs are blocked when token state is not `token_ok`.
+
+## Not-yet-supported (relevant to our design)
+
+- Hybrid: Gemini Live API, server prompt templates, token counting.
+- On-device: chat, tools/function calling, image generation, audio/video/PDF input.
+
+## Decisions recorded
+
+- `runCloudAnalysis` uses `ONLY_IN_CLOUD` for deep analysis: no silent fallback.
+- `runLocalOnly` uses `ONLY_ON_DEVICE`: no silent cloud fallback.
+- Requested mode and observed source are displayed side by side; observed is authoritative.

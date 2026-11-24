@@ -1,0 +1,113 @@
+# ShieldDesk
+
+**Confidential documents, analyzed without handing them over.**
+
+ShieldDesk is a privacy-first hybrid AI document workspace. Raw text stays in your browser. Deterministic detectors and (when available) an on-device model inspect it locally. You review the exact sanitized payload, approve it, and only then does Firebase AI Logic run cloud analysis. Every run records the inference source the SDK actually reported.
+
+## How to test (60 seconds)
+
+1. Open the deployed URL (or run `npm run dev` and open `http://localhost:3000`).
+2. Go to **Workspace** → **Load sample document (synthetic)**.
+3. Click **Scan locally**. Findings appear with type, severity and source.
+4. Open the **Payload** tab to see exactly what would be sent, then click **Approve this payload**.
+5. Click **Run cloud analysis**. Open **Inspector** to compare requested mode with **observed source**.
+6. Edit one character in the document: the approval dies. Try to run again and it is **blocked**, with the blocked counter incremented in Overview and Audit.
+
+No account is required. If the local model is unavailable on your browser, Settings shows the true state, local-only runs are **blocked** (never silently sent to the cloud), and rule-based scanning still works.
+
+## Problem
+
+Professionals handling contracts, HR letters and financial records cannot paste confidential text into a general cloud AI tool. They need deeper analysis, but the privacy boundary must be enforced in code and visible to the user.
+
+## Solution
+
+1. **Local inspection.** Pure TypeScript detectors find emails, phone numbers, IBANs (mod-97), payment cards (Luhn), credentials, identifiers, IPs and names. Secrets are locked.
+2. **Human review.** The user toggles each finding. Locked secrets cannot be un-redacted without typing `UNLOCK`, which is audited.
+3. **Approval gate.** The payload is hashed with SHA-256. Approval binds to **hash + document revision + expiry (10 min) + single-use nonce**. Any edit invalidates it.
+4. **Hybrid inference.** Firebase AI Logic executes in an explicit mode. Only `ONLY_IN_CLOUD` may touch an approved payload; `ONLY_ON_DEVICE` is used for raw local analysis; `prefer_*` modes are restricted to sanitized or user-declared non-sensitive text.
+5. **Observability.** The Inspector shows requested mode, observed source, model, latency and status. The audit log stores metadata only.
+
+## Real hybrid inference (how Firebase AI Logic is used)
+
+Verified against the official Web SDK docs; see [`docs/firebase-api-notes.md`](docs/firebase-api-notes.md).
+
+- Models are created with `getGenerativeModel(ai, { mode: InferenceMode.X })` for all four modes.
+- The cloud model id comes from `VITE_CLOUD_MODEL` / Remote Config. When unset, the SDK default is used. No model id is hard-coded in feature code.
+- `initializeDeviceModel()` is called after a user gesture for on-device modes.
+- The observed source is read from `result.response.inferenceSource` (`ON_DEVICE` / `IN_CLOUD`). Missing or unknown values make the run **untrusted** and the output is discarded. Latency is never used to guess a source.
+- App Check is initialized before any AI call. Cloud runs require `token_ok`; otherwise they are blocked.
+- Anonymous Auth and Remote Config are wired; Remote Config only carries non-sensitive flags and limits.
+
+## Architecture
+
+```
+BROWSER (trust boundary)
+  UI (Landing, Overview, Workspace, Privacy, Inspector, Playground, Audit, Benchmark, Settings)
+  features/     orchestration
+  privacy/      pure detection, redaction, placeholders, re-identification
+  inference/    Firebase AI Logic adapter, router policy, gateway, capability, audit sink
+  storage/      IndexedDB (raw documents only here), metadata sync
+  domain/       types, ids, clock, result, approval, audit guard
+        |
+        | approved sanitized payload ONLY
+        v
+Firebase AI Logic (Gemini Developer API)  +  App Check / Auth / Remote Config
+        |
+        | metadata ONLY (optional)
+        v
+Express API + PostgreSQL (no raw-text column, no title column, no mapping table)
+```
+
+Layering rules are enforced by ESLint: Firebase imports are restricted to `inference/`; `privacy/` and `domain/` never import inference or storage; storage has no Firebase imports; model identifiers are banned outside `config.ts`.
+
+## Privacy model
+
+- **INV-01/02:** raw text never leaves the browser except inside an approved sanitized payload; it is stored only in IndexedDB.
+- **INV-05:** credentials, cards, IBANs and identifiers are locked; un-redaction needs a typed confirmation recorded in the audit log.
+- **INV-10..14:** approval binds hash, revision, expiry and a single-use nonce; the hash is recomputed at send time.
+- **INV-20..23:** no automatic fallback for raw content; fail closed when modes or App Check cannot be verified; observed source is authoritative.
+- **INV-31:** Demo Mode labels every scripted output "Scripted demo output" and never claims a real source.
+
+## Evaluation
+
+Open **Benchmark** in the app. It computes precision/recall/F1 on a deterministic synthetic corpus, reports a redaction leak rate and lists real failure cases. Nothing is fabricated. Detector results and observed latencies are calculated from the actual code and your own runs.
+
+## Honest limitations
+
+- On-device inference requires Chrome desktop 139+ with the Prompt API flag and a downloaded model. Capability is probed, never assumed.
+- Detectors are regex + checksum rules with measurable false negatives. Names are heuristic.
+- Placeholders preserve document structure; the cloud can still see layout.
+- The placeholder map is memory-only by default and lost on reload.
+- No OCR, PDF/DOCX parsing, multi-user collaboration or chunking in the MVP.
+- This is **not** a compliance certification and does not guarantee anonymization.
+
+## Future work (cut list)
+
+Backend persistence beyond metadata, richer policy packs, document chunking, PDF/DOCX import in a worker, local embeddings, Android client.
+
+## Running locally
+
+```bash
+npm install
+cp .env.example .env.local   # fill Firebase web config; add App Check site key
+npm run dev                   # frontend :3000
+npm run backend               # optional metadata API :4000
+npm run build
+```
+
+Add the deployed domain to Firebase authorized domains and configure a production App Check provider before release.
+
+## Tests
+
+```bash
+npm run lint
+npm run typecheck
+npm run test        # Vitest unit + integration (incl. gateway, router, approval, storage)
+npm run build
+npm run e2e         # Playwright demo/fail-closed/mobile scenarios
+npm run check:secrets
+```
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

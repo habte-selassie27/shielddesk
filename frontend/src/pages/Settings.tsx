@@ -10,7 +10,7 @@ import { configuredCloudModelLabel } from "@/src/inference/adapter";
 import { getConfig } from "@/src/inference/config";
 import { observeAuth, signInAnonymouslyNow, signOutNow, type User } from "@/src/features/session";
 import { isSyncConfigured } from "@/src/inference/sync";
-import { SettingsStore, clearAllLocalData } from "@/src/storage/indexeddb";
+import { SettingsStore, DocumentStore, RunStore, clearAllLocalData } from "@/src/storage/indexeddb";
 import type { CapabilityStatus } from "@/src/domain/types";
 
 export default function SettingsPage() {
@@ -19,10 +19,16 @@ export default function SettingsPage() {
   const [demoMode, setDemoMode] = React.useState(false);
   const [progress, setProgress] = React.useState<number | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
+  const [rememberMap, setRememberMap] = React.useState(false);
+  const [storageCounts, setStorageCounts] = React.useState({ documents: 0, runs: 0 });
 
   React.useEffect(() => {
     probeCapability().then(setCapability);
     SettingsStore.get<boolean>("demoMode").then((value) => setDemoMode(Boolean(value)));
+    SettingsStore.get<boolean>("rememberMap").then((value) => setRememberMap(Boolean(value))).catch(() => undefined);
+    void Promise.all([DocumentStore.list(), RunStore.list()]).then(([docs, runs]) => {
+      setStorageCounts({ documents: docs.length, runs: runs.length });
+    }).catch(() => undefined);
     return observeAuth(setUser);
   }, []);
 
@@ -64,6 +70,15 @@ export default function SettingsPage() {
           <div><dt className="text-slate-500">Browser</dt><dd>{getChromeVersion() ? `Chrome ${getChromeVersion()}` : "not Chrome"}</dd></div>
         </dl>
         <p className="mt-2 text-sm text-slate-500">{capability.message}</p>
+        <p className="mt-1 text-xs text-slate-500">
+          App Check token acquired: {capability.appCheck === "token_ok" ? "yes" : capability.appCheck === "token_failed" ? "no" : "unknown"}.
+          Cloud runs fail closed without it.
+        </p>
+        <ul className="mt-2 list-disc pl-5 text-xs text-slate-500">
+          <li>Prompt API present: {capability.apiPresent ? "yes" : "no"}</li>
+          <li>Browser support: {capability.browserSupported ? "yes" : "no/unknown"}</li>
+          <li>Last checked: {capability.checkedAt ? new Date(capability.checkedAt).toLocaleTimeString() : "not yet"}</li>
+        </ul>
         {progress !== null && <p className="mt-2 text-sm">Downloading on-device model: {progress}%</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" onClick={recheck}>Re-check</Button>
@@ -96,7 +111,28 @@ export default function SettingsPage() {
         <h2 className="font-semibold">Privacy</h2>
         <p className="mt-2 text-sm">Approval lifetime: {Math.round(config.approvalTtlMs / 1000)} seconds (read-only in this build).</p>
         <p className="text-sm">Payload cap: {config.maxPayloadChars.toLocaleString()} chars. Local input cap: {config.maxLocalChars.toLocaleString()} chars.</p>
-        <p className="mt-1 text-xs text-slate-500">The placeholder map is memory-only; a reload loses it. This avoids storing originals a second time.</p>
+        <p className="text-sm">Cloud kill switch: {config.killCloudRuns ? "ON (all cloud-capable modes blocked)" : "off"}.</p>
+        <p className="mt-1 text-xs text-slate-500">
+          Remote Config source: {config.source} · last fetch: {config.lastFetchAt ? new Date(config.lastFetchAt).toLocaleTimeString() : "never"}.
+        </p>
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={rememberMap}
+            onChange={async (e) => {
+              const next = e.target.checked;
+              setRememberMap(next);
+              await SettingsStore.set("rememberMap", next);
+              setNotice(next
+                ? "Placeholder mapping will be remembered on this device. A reload can now re-identify responses locally."
+                : "Placeholder mapping stays in memory only.");
+            }}
+          />
+          Remember placeholder mapping on this device
+        </label>
+        <p className="mt-1 text-xs text-slate-500">
+          Off by default: originals are then held only in memory. Turning this on stores the local map in IndexedDB — convenient, but more local exposure.
+        </p>
       </Card>
 
       <Card>
@@ -120,6 +156,21 @@ export default function SettingsPage() {
         </div>
         <Label className="mt-3">Remote Config</Label>
         <p className="text-xs text-slate-500">Non-sensitive flags only. Privacy gates cannot be disabled remotely.</p>
+      </Card>
+
+      <Card>
+        <h2 className="font-semibold">Storage</h2>
+        <p className="mt-2 text-sm">Documents on this device: {storageCounts.documents} · recorded runs: {storageCounts.runs}.</p>
+        <p className="text-xs text-slate-500">Counts only — contents are never displayed here.</p>
+      </Card>
+
+      <Card>
+        <h2 className="font-semibold">About</h2>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          ShieldDesk is a defense-in-depth privacy tool, not a compliance certification. Raw text stays in this browser;
+          the cloud only receives a payload you approved. Detection can miss sensitive information — review everything.
+        </p>
+        <p className="mt-1 text-xs text-slate-500">Licensed Apache-2.0. Built for BuildHybridAI 2026.</p>
       </Card>
     </div>
   );

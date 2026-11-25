@@ -62,7 +62,7 @@ export default function InspectorPage() {
           <table className="w-full min-w-[680px] text-sm">
             <thead>
               <tr className="text-left text-slate-500">
-                <th className="py-2">Time</th><th>Task</th><th>Requested mode</th><th>Observed source</th><th>Status</th><th>Latency</th><th />
+                <th className="py-2">Time</th><th>Task</th><th>Requested mode</th><th>Observed source</th><th>Model</th><th>Status</th><th>Latency</th><th />
               </tr>
             </thead>
             <tbody>
@@ -72,7 +72,13 @@ export default function InspectorPage() {
                   <td>{r.task ?? "—"}</td>
                   <td><ModeBadge mode={r.requestedMode} /></td>
                   <td>{r.observedSource ? <InferenceBadge source={r.observedSource} /> : <Badge tone="amber">UNKNOWN</Badge>}</td>
-                  <td><Badge tone={r.status === "succeeded" || r.status === "completed" ? "green" : r.status === "untrusted" ? "red" : "amber"}>{r.status}</Badge></td>
+                  <td className="font-mono text-xs">{r.model ?? r.modelConfig ?? "sdk-default"}</td>
+                  <td>
+                    <Badge tone={r.status === "succeeded" || r.status === "completed" ? "green" : r.status === "untrusted" ? "red" : "amber"}>{r.status}</Badge>
+                    {((r.requestedMode === "prefer_on_device" && r.observedSource === "IN_CLOUD") || (r.requestedMode === "prefer_in_cloud" && r.observedSource === "ON_DEVICE")) && (
+                      <span className="ml-1 text-xs text-amber-700">fell back</span>
+                    )}
+                  </td>
                   <td>{r.latencyMs ?? r.durationMs ?? "—"} ms</td>
                   <td><Button size="sm" variant="ghost" onClick={() => setSelected(r)}>Details</Button></td>
                 </tr>

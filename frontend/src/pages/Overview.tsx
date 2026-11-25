@@ -1,16 +1,18 @@
 // app/app/page.tsx
 "use client";
 import * as React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card } from "@/src/components/ui/primitives";
 import { Button } from "@/src/components/ui/Button";
 import { DocumentStore } from "@/src/storage/indexeddb";
 import { AuditStore, EventAuditStore } from "@/src/features/audit";
 import { aggregateMetrics } from "@/src/features/metrics";
+import { DEMO_DOCUMENT_TITLE, makeDemoDocumentText } from "@/src/features/demo";
 import type { StoredDocument } from "@/src/storage/indexeddb";
 import type { AuditEvent, Run } from "@/src/domain/types";
 
 export default function OverviewPage() {
+  const navigate = useNavigate();
   const [docs, setDocs] = React.useState<StoredDocument[]>([]);
   const [runs, setRuns] = React.useState<Run[]>([]);
   const [events, setEvents] = React.useState<AuditEvent[]>([]);
@@ -23,13 +25,28 @@ export default function OverviewPage() {
 
   const m = aggregateMetrics(runs);
 
+  const loadSample = async () => {
+    const id = `doc-sample-${Date.now()}`;
+    await DocumentStore.put({
+      id,
+      title: DEMO_DOCUMENT_TITLE,
+      text: makeDemoDocumentText(),
+      revision: 1,
+      updatedAt: Date.now(),
+      findings: [],
+    });
+    navigate(`/app/workspace/${id}`);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Overview</h1>
-        <Link to="/app/workspace">
-          <Button>New document</Button>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" onClick={() => void loadSample()}>Load sample</Button>
+          <Link to="/app/playground"><Button variant="secondary" size="sm">Open Playground</Button></Link>
+          <Link to="/app/workspace"><Button size="sm">New document</Button></Link>
+        </div>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <Card>

@@ -66,6 +66,7 @@ export default function AnalysisStudio() {
   const [question, setQuestion] = React.useState("");
   const [payload, setPayload] = React.useState<SanitizedPayload | null>(null);
   const [payloadHash, setPayloadHash] = React.useState<string | null>(null);
+  const [fullPayloadHash, setFullPayloadHash] = React.useState<string | null>(null);
   const [approval, setApproval] = React.useState<Approval | null>(null);
   const [result, setResult] = React.useState<string | null>(null);
   const [observedSource, setObservedSource] = React.useState<InferenceSource | null>(null);
@@ -80,6 +81,8 @@ export default function AnalysisStudio() {
   const [unknownTokens, setUnknownTokens] = React.useState<string[]>([]);
   const [warnings, setWarnings] = React.useState<string[]>([]);
   const [showFullResult, setShowFullResult] = React.useState(false);
+  const [rememberMap, setRememberMap] = React.useState(false);
+  const [persistedMap, setPersistedMap] = React.useState<Array<{ placeholder: string; original: string }>>([]);
   const [caps, setCaps] = React.useState<CapabilityStatus>({ status: "checking" });
   const [localNotice, setLocalNotice] = React.useState<string | null>(null);
   const [now, setNow] = React.useState(Date.now());
@@ -102,6 +105,9 @@ export default function AnalysisStudio() {
     });
     probeCapability().then(setCaps);
     SettingsStore.get<boolean>("demoMode").then((value) => setDemoMode(Boolean(value))).catch(() => undefined);
+    SettingsStore.get<boolean>("rememberMap").then((value) => setRememberMap(Boolean(value))).catch(() => undefined);
+    SettingsStore.get<Array<{ placeholder: string; original: string }>>("placeholderMap")
+      .then((value) => setPersistedMap(value ?? [])).catch(() => undefined);
     const onDemo = (event: Event) => setDemoMode(Boolean((event as CustomEvent<boolean>).detail));
     window.addEventListener("shielddesk:demo-mode", onDemo);
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -140,6 +146,7 @@ export default function AnalysisStudio() {
     setApproval(null);
     setPayload(null);
     setPayloadHash(null);
+    setFullPayloadHash(null);
     setResult(null);
     setObservedSource(null);
     setSimulated(false);
@@ -226,13 +233,20 @@ export default function AnalysisStudio() {
       configuredCloudModelLabel(),
     );
     return p;
-  }, [text, findings, task, question]);
+  }, [text, findings, task, question, rememberMap]);
 
   const buildPayloadAndHash = async () => {
     const p = await buildCurrentPayload();
     if (!p) return;
     setPayload(p);
-    setPayloadHash(shortHash(await hashPayload(p)));
+    const fullHash = await hashPayload(p);
+    setFullPayloadHash(fullHash);
+    setPayloadHash(shortHash(fullHash));
+    if (rememberMap) {
+      const map = Array.from(applyRedactions(text, findings).mapping.entries()).map(([placeholder, original]) => ({ placeholder, original }));
+      await SettingsStore.set("placeholderMap", map);
+      setPersistedMap(map);
+    }
     setTab("payload");
     await EventAuditStore.append({
       type: "payload-built",
@@ -354,23 +368,23 @@ export default function AnalysisStudio() {
     }
   };
 
-  const reidentified = React.useMemo(() => {
-    if (!result || !showReidentified) return null;
-    const map = Array.from(applyRedactions(text, findings).mapping.entries()).map(([placeholder, original]) => ({
+  const activeMap = React.useMemo(() => {
+    const fromFindings = Array.from(applyRedactions(text, findings).mapping.entries()).map(([placeholder, original]) => ({
       placeholder,
       original,
     }));
-    return reidentify(result, map).text;
-  }, [result, showReidentified, text, findings]);
+    return fromFindings.length > 0 ? fromFindings : persistedMap;
+  }, [text, findings, persistedMap]);
+
+  const reidentified = React.useMemo(() => {
+    if (!result || !showReidentified) return null;
+    return reidentify(result, activeMap).text;
+  }, [result, showReidentified, activeMap]);
 
   React.useEffect(() => {
     if (!result || !showReidentified) return;
-    const map = Array.from(applyRedactions(text, findings).mapping.entries()).map(([placeholder, original]) => ({
-      placeholder,
-      original,
-    }));
-    setUnknownTokens(reidentify(result, map).unknownTokens);
-  }, [result, showReidentified, text, findings]);
+    setUnknownTokens(reidentify(result, activeMap).unknownTokens);
+  }, [result, showReidentified, activeMap]);
 
   if (!doc) return <div className="p-6" role="status">Loading document…</div>;
 
@@ -547,13 +561,22 @@ export default function AnalysisStudio() {
                         <button
                           type="button"
                           className="text-xs text-teal-700 underline dark:text-teal-300"
-                          onClick={() =>
+                          onClick={() => {
+                            const wasRevealed = revealed.has(f.id);
                             setRevealed((prev) => {
                               const next = new Set(prev);
                               if (next.has(f.id)) next.delete(f.id); else next.add(f.id);
                               return next;
-                            })
-                          }
+                            });
+                            // Revealed values are local only and auto-hide after 10 seconds.
+                            if (!wasRevealed) {
+                              window.setTimeout(() => setRevealed((prev) => {
+                                const next = new Set(prev);
+                                next.delete(f.id);
+                                return next;
+                              }), 10_000);
+                            }
+                          }}
                         >
                           {revealed.has(f.id) ? "Hide" : "Reveal (local only)"}
                         </button>
@@ -583,6 +606,18 @@ export default function AnalysisStudio() {
                   <Button size="sm" onClick={buildPayloadAndHash} disabled={!text}>Build sanitized payload</Button>
                   <Button size="sm" variant="secondary" onClick={() => setFindings((prev) => prev.map((f) => ({ ...f, accepted: true })))}>
                     Redact all
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setFindings((prev) => prev.map((f) => (
+                        f.severity === "critical" || f.severity === "high" ? { ...f, accepted: true } : f
+                      )));
+                      invalidateApproval();
+                    }}
+                  >
+                    Redact all high+
                   </Button>
                 </div>
               </div>
@@ -619,7 +654,12 @@ export default function AnalysisStudio() {
                       {criticalUnredacted.length} critical value(s) are not redacted. Review the Findings tab before approving.
                     </div>
                   )}
-                  <p className="mt-2 text-xs text-slate-500">Hash: {payloadHash} · {payload.document.length} chars</p>
+                  <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+                    <span>Original: {text.length} chars</span>
+                    <span>Sanitized: {payload.document.length} chars</span>
+                    <span>Redactions: {stats.accepted}</span>
+                  </div>
+                  <p className="mt-1 break-all font-mono text-xs text-slate-500">SHA-256: {fullPayloadHash ?? payloadHash}</p>
                   <p className="mt-1 text-xs text-slate-500">Model: {configuredCloudModelLabel()}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button size="sm" onClick={createNewApproval} disabled={(!!approval && approvalValid) || overCap || criticalUnredacted.length > 0}>
@@ -627,6 +667,17 @@ export default function AnalysisStudio() {
                     </Button>
                     <Button size="sm" variant="secondary" onClick={() => navigator.clipboard?.writeText(composePrompt(payload))}>
                       Copy payload
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => {
+                      const blob = new Blob([composePrompt(payload)], { type: "text/plain" });
+                      const url = URL.createObjectURL(blob);
+                      const anchor = document.createElement("a");
+                      anchor.href = url;
+                      anchor.download = "shielddesk-sanitized-payload.txt";
+                      anchor.click();
+                      URL.revokeObjectURL(url);
+                    }}>
+                      Download .txt
                     </Button>
                   </div>
                 </>

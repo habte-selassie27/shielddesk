@@ -37,6 +37,21 @@ export default function AuditPage() {
     void EventAuditStore.append({ type: "export-created", severity: "info", message: "Audit exported by the user.", meta: { events: filtered.length } });
   };
 
+  const exportCsv = () => {
+    const head = "id,type,at,documentId,runId,meta\n";
+    const rows = filtered.map((e) => [
+      e.id, e.type, e.at, e.documentId ?? "", e.runId ?? "", JSON.stringify(e.meta ?? {}),
+    ].map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([head + rows], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "shielddesk-audit.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    void EventAuditStore.append({ type: "export-created", severity: "info", message: "Audit exported as CSV.", meta: { events: filtered.length, format: "csv" } });
+  };
+
   const clear = async () => {
     if (confirmText !== "DELETE") return;
     await EventAuditStore.clearAll();
@@ -51,6 +66,7 @@ export default function AuditPage() {
         <h1 className="text-2xl font-semibold">Privacy audit</h1>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={exportJson}>Export JSON</Button>
+          <Button variant="secondary" size="sm" onClick={exportCsv}>Export CSV</Button>
           <Button variant="danger" size="sm" onClick={() => setShowClear(true)}>Clear all local data</Button>
         </div>
       </div>

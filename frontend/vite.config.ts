@@ -21,5 +21,19 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+    strictPort: true,
+  },
+  build: {
+    target: "es2022",
+    sourcemap: false,
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (id.includes("node_modules/firebase") || id.includes("node_modules/@firebase")) return "firebase";
+          return undefined;
+        },
+      },
+    },
   },
 });

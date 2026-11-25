@@ -6,8 +6,8 @@ export const runService = {
   async create(input: NewRunInput): Promise<string> {
     return runRepository.insert(input);
   },
-  async list() {
-    return runRepository.list();
+  async list(uid?: string) {
+    return runRepository.list(uid);
   },
   async remove(id: string): Promise<boolean> {
     return runRepository.delete(id);

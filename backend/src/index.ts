@@ -1,11 +1,14 @@
 // backend/src/index.ts
 import app from "./app";
 import { query } from "./db";
+import { config } from "./config";
+import { assertAuthConfigured } from "./middleware/auth";
 
-const port = process.env.PORT ? Number(process.env.PORT) : 4000;
+const port = config.port;
 
 const start = async () => {
   try {
+    assertAuthConfigured();
     const res = await query("SELECT 1 as ok");
     console.log("db ok", (res.rows[0] as { ok: number }).ok);
   } catch (e) {

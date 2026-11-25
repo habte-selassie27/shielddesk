@@ -60,7 +60,17 @@ export default function SettingsPage() {
       <h1 className="text-2xl font-semibold">Settings</h1>
       {notice && <p className="text-sm text-teal-700 dark:text-teal-300" role="status">{notice}</p>}
 
-      <Card>
+      <nav aria-label="Settings sections" className="sticky top-2 z-10 flex flex-wrap gap-2 rounded-lg border border-slate-200 bg-white/90 p-2 text-xs backdrop-blur dark:border-slate-700 dark:bg-slate-900/90">
+        {[
+          ["capability", "Capability"], ["sdk", "SDK verification"], ["models", "Model center"],
+          ["privacy", "Privacy"], ["appearance", "Appearance"], ["account", "Account"],
+          ["storage", "Storage"], ["about", "About"],
+        ].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="rounded px-2 py-1 hover:bg-slate-100 dark:hover:bg-slate-800">{label}</a>
+        ))}
+      </nav>
+
+      <Card id="capability">
         <h2 className="font-semibold">Capability</h2>
         <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
           <div><dt className="text-slate-500">Local model</dt><dd><Badge tone={capability.status === "supported" ? "green" : "amber"}>{capability.status}</Badge></dd></div>
@@ -88,7 +98,7 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      <Card>
+      <Card id="sdk">
         <h2 className="font-semibold">SDK verification</h2>
         <p className="mt-2 text-sm text-slate-500">
           Open the labeled spike harness to run all four real hybrid modes with a fixed synthetic prompt and record the observed sources.
@@ -98,7 +108,7 @@ export default function SettingsPage() {
         </Link>
       </Card>
 
-      <Card>
+      <Card id="models">
         <h2 className="font-semibold">Model center</h2>
         <p className="mt-2 text-sm">Cloud model: <span className="font-mono">{configuredCloudModelLabel()}</span></p>
         <p className="text-sm">Local model label: <span className="font-mono">{configuredLocalModelLabel()}</span></p>
@@ -107,7 +117,7 @@ export default function SettingsPage() {
         </p>
       </Card>
 
-      <Card>
+      <Card id="privacy">
         <h2 className="font-semibold">Privacy</h2>
         <p className="mt-2 text-sm">Approval lifetime: {Math.round(config.approvalTtlMs / 1000)} seconds (read-only in this build).</p>
         <p className="text-sm">Payload cap: {config.maxPayloadChars.toLocaleString()} chars. Local input cap: {config.maxLocalChars.toLocaleString()} chars.</p>
@@ -135,7 +145,7 @@ export default function SettingsPage() {
         </p>
       </Card>
 
-      <Card>
+      <Card id="appearance">
         <h2 className="font-semibold">Appearance &amp; Demo Mode</h2>
         <div className="mt-2 flex items-center gap-3">
           <ThemeToggle />
@@ -146,7 +156,7 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      <Card>
+      <Card id="account">
         <h2 className="font-semibold">Account, sync &amp; retention</h2>
         <p className="mt-2 text-sm">Anonymous sign-in: {user ? user.uid.slice(0, 12) : "not signed in"}</p>
         <p className="text-sm">Metadata sync configured: {isSyncConfigured() ? "yes" : "no"}</p>
@@ -158,13 +168,13 @@ export default function SettingsPage() {
         <p className="text-xs text-slate-500">Non-sensitive flags only. Privacy gates cannot be disabled remotely.</p>
       </Card>
 
-      <Card>
+      <Card id="storage">
         <h2 className="font-semibold">Storage</h2>
         <p className="mt-2 text-sm">Documents on this device: {storageCounts.documents} · recorded runs: {storageCounts.runs}.</p>
         <p className="text-xs text-slate-500">Counts only — contents are never displayed here.</p>
       </Card>
 
-      <Card>
+      <Card id="about">
         <h2 className="font-semibold">About</h2>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
           ShieldDesk is a defense-in-depth privacy tool, not a compliance certification. Raw text stays in this browser;

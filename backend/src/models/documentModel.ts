@@ -21,6 +21,7 @@ export interface NewDocumentMetaInput {
 
 export interface RunRecord {
   id: string;
+  userId?: string | null;
   policy: string;
   observedMode: string;
   status: string;

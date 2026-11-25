@@ -20,14 +20,18 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "check:secrets": "tsx scripts/check-no-secrets.ts",
-    "backend": "tsx backend/src/index.ts"
+    "backend": "tsx backend/src/index.ts",
+    "migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
+    "dompurify": "^3.5.0",
     "express": "^5.3.0",
     "firebase": "^13.4.0",
+    "firebase-admin": "^13.10.0",
     "idb": "^8.0.4",
     "lucide-react": "^1.79.0",
     "mammoth": "^1.13.0",
+    "marked": "^18.3.0",
     "pdfjs-dist": "^6.5.438",
     "pg": "^8.23.1",
     "react": "19.3.0",

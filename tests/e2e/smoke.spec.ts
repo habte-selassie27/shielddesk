@@ -96,7 +96,7 @@ test("Demo Mode labels scripted output and does not claim a real source", async 
   await page.getByRole("button", { name: "Approve this payload" }).click();
   await page.getByRole("button", { name: "Run cloud analysis" }).click();
   await expect(page.getByText("SIMULATED · Scripted demo output")).toBeVisible();
-  await expect(page.getByText(/no inference ran/)).toBeVisible();
+  await expect(page.getByTestId("analysis-result")).toContainText(/no inference ran/);
 });
 
 test("spike harness is labeled and reports environment facts", async ({ page }) => {

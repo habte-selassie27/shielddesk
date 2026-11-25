@@ -34,6 +34,17 @@ export function AppShell({
 }) {
   const location = useLocation();
   const pathname = location.pathname;
+  const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+  const judgeMode = params.get("judge") === "1";
+  const recordingMode = params.get("record") === "1";
+  const judgeSteps = [
+    "Load the synthetic sample document",
+    "Scan locally and review findings",
+    "Build the sanitized payload",
+    "Approve (hash + revision + expiry)",
+    "Run cloud analysis, then open Inspector",
+    "Edit one character to see fail-closed",
+  ];
   return (
     <div className="flex min-h-screen">
       <a href="#main-content" className="skip-link">Skip to main content</a>
@@ -102,6 +113,18 @@ export function AppShell({
             Demo Mode
           </label>
           <ThemeToggle />
+          {recordingMode && <Badge tone="red">● Recording mode</Badge>}
+          {judgeMode && (
+            <details className="relative">
+              <summary className="cursor-pointer rounded-md border border-teal-300 px-2 py-1 dark:border-teal-700">Judge guide (6 steps)</summary>
+              <ol className="absolute right-0 z-20 mt-1 w-64 rounded-lg border border-slate-200 bg-white p-2 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                {judgeSteps.map((step, index) => (
+                  <li key={step} className="py-1">{index + 1}. {step}</li>
+                ))}
+                <li className="mt-1 border-t pt-1"><Link className="text-teal-700 underline dark:text-teal-300" to="/app/workspace">Open Workspace →</Link></li>
+              </ol>
+            </details>
+          )}
           <details className="relative">
             <summary className="cursor-pointer rounded-md border border-slate-300 px-2 py-1 dark:border-slate-600">Help</summary>
             <div className="absolute right-0 z-20 mt-1 w-44 rounded-lg border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">

@@ -77,11 +77,23 @@ Open `/spike` in the demo browser. It is explicitly labeled as a verification ha
 | G | Not implemented | Streaming is optional and not needed for the product |
 | H | This file | Paste the copied JSON report below and keep the verified symbol names current |
 
-### Recorded results (fill after a successful run)
+### Recorded results (2026-11-25, real SDK)
 
-```text
-PENDING — do not ship until A–E have been executed against the real SDK.
-```
+Executed in Linux / Playwright Chromium (Chrome for Testing 159.0.8154.6, headless) with the repo-root `.env.local` loaded by Vite (`envDir` fix). Fixed non-sensitive prompt only.
+
+| Step | Mode | Observed source | Latency | Outcome |
+|---|---|---|---|---|
+| A | environment | — | — | config present, SDK `^13.4.0`, App Check `token_failed`, online, cloud model = SDK default, raw availability `downloadable` |
+| B | `only_in_cloud` | — | — | blocked with `app_check_failed` (debug token not registered); no fallback |
+| C | `only_on_device` | `ON_DEVICE` | 1003 ms | success |
+| D | `prefer_on_device` | `ON_DEVICE` | 1003 ms | success |
+| E | `prefer_in_cloud` | `ON_DEVICE` | 1558 ms | success — real on-device outcome for a prefer-cloud request |
+
+Verified from real calls: `InferenceMode.ONLY_ON_DEVICE`, `PREFER_ON_DEVICE`, `PREFER_IN_CLOUD`, `ONLY_IN_CLOUD`, `getGenerativeModel`, `initializeDeviceModel`, `generateContent`, and `result.response.inferenceSource` returning `ON_DEVICE`. `IN_CLOUD` is **not yet observed** because App Check enforcement blocked the only cloud step; that row remains open until the debug token is registered in the Firebase console.
+
+Nuance: `LanguageModel.availability()` returned `downloadable`, but on-device calls succeeded after SDK initialization. The app still reports the raw capability and keeps `only_on_device` blocked until `available` (or after **Prepare local model**) — conservative by design.
+
+Full dated log: [`contract-test-log.md`](contract-test-log.md).
 
 ## Decisions recorded
 

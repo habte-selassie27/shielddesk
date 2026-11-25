@@ -2,11 +2,12 @@
 
 ## Automated test environment (observed 2026-11-25)
 
-- Browser: Playwright Chromium / Chrome for Testing 159.0.8154.6 (headless).
-- Local model capability: `downloadable` (Chrome Prompt API present, model not downloaded, required flag not enabled).
-- Result: `only_on_device` runs are **blocked**; the e2e test asserts **zero** AI network requests for that path. Rule-based scanning still works.
-- App Check: `unknown` (no site key configured in this environment), so cloud runs are blocked. The e2e flow asserts the fail-closed banner and Inspector entry.
+- Browser: Playwright Chromium / Chrome for Testing 159.0.8154.6 (headless), Linux.
+- Local capability probe: `downloadable` (Chrome Prompt API present; raw `LanguageModel.availability()` = `downloadable`).
+- **Real SDK spike:** `only_on_device`, `prefer_on_device` and `prefer_in_cloud` all actually observed `ON_DEVICE` (1003/1003/1558 ms). The app's router remains conservative and blocks `only_on_device` until capability is `available`.
+- App Check: `token_failed` — the locally generated debug token is **not registered** in the Firebase console, so `only_in_cloud` is correctly blocked with `app_check_failed`. No cloud fallback was attempted.
 - Demo Mode: verified to label scripted output `SIMULATED · Scripted demo output` and record no fake run.
+- Root `.env.local` is loaded by Vite via `envDir` in `frontend/vite.config.ts`; no values are committed.
 
 ## Required for a real hybrid demo
 

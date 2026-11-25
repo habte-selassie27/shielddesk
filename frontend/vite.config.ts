@@ -10,6 +10,8 @@ const packageJson = JSON.parse(readFileSync(path.resolve(__dirname, "../package.
 
 export default defineConfig({
   root: path.resolve(__dirname, "."),
+  // The documented setup puts .env.local at the repository root.
+  envDir: path.resolve(__dirname, ".."),
   plugins: [react(), tailwindcss()],
   define: {
     __FIREBASE_SDK_VERSION__: JSON.stringify(packageJson.dependencies.firebase ?? "unknown"),

@@ -15,7 +15,22 @@ and the on-device model ready. **No result here is simulated.**
 
 | Date | Machine / Chrome | only_in_cloud | only_on_device | prefer_on_device | prefer_in_cloud | Notes |
 |---|---|---|---|---|---|---|
-| _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | Awaiting real SDK run; see `docs/firebase-api-notes.md`. |
+| 2026-11-25 | Linux, Playwright Chromium (Chrome for Testing 159.0.8154.6, headless) | **blocked** `app_check_failed` | **ON_DEVICE** (1003 ms) | **ON_DEVICE** (1003 ms) | **ON_DEVICE** (1558 ms) | Real SDK calls. App Check debug token generated locally but not yet registered in the Firebase console, so cloud was correctly blocked. `LanguageModel.availability()` reported `downloadable`, yet on-device calls succeeded — see notes. |
+
+### Run detail (2026-11-25)
+
+Environment: config present; SDK `firebase@^13.4.0`; App Check `token_failed` (debug token unregistered); online; cloud model from config = SDK default; raw availability = `downloadable`; local capability = `downloadable`.
+
+Fixed prompt for every step: `Reply with the word OK. Do not add anything else.` No document text was used.
+
+- B `only_in_cloud`: blocked before dispatch with `app_check_failed`. No fallback attempted.
+- C `only_on_device`: SDK reported `ON_DEVICE`; prompt stayed on this device.
+- D `prefer_on_device`: SDK reported `ON_DEVICE`; no cloud fallback needed.
+- E `prefer_in_cloud`: SDK reported `ON_DEVICE` — a real on-device outcome for a prefer-cloud request, shown as observed source in the Inspector.
+
+Important nuance: `LanguageModel.availability()` said `downloadable`, but `initializeDeviceModel()` prepared the model and all three on-device runs succeeded. ShieldDesk still reports the raw capability value (`downloadable`) and keeps `only_on_device` blocked in the product until the state is `available` or the user runs **Prepare local model**. This is deliberately conservative (INV-20/21); the spike proves the SDK can succeed earlier.
+
+**Still required for the demo machine:** register the local App Check debug token in Firebase console → App Check → Apps → Manage debug tokens, re-check App Check, then re-run B–E to verify `IN_CLOUD`.
 
 ## Why this file exists
 

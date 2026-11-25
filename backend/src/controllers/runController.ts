@@ -2,9 +2,9 @@
 import type { Request, Response } from "express";
 import { runService } from "../services/runService";
 
-export async function listRuns(_req: Request, res: Response): Promise<void> {
-  const runs = await runService.list();
-  res.json({ runs });
+export async function listRuns(req: Request, res: Response): Promise<void> {
+  const runs = await runService.list(req.uid);
+  res.json({ ok: true, data: runs });
 }
 
 export async function createRun(req: Request, res: Response): Promise<void> {
@@ -24,7 +24,7 @@ export async function createRun(req: Request, res: Response): Promise<void> {
     return;
   }
   const runId = await runService.create({
-    id, policy, observedMode, status, createdAt,
+    id, userId: req.uid ?? null, policy, observedMode, status, createdAt,
     durationMs: durationMs == null ? null : Number(durationMs),
     latencyMs: body.latencyMs == null ? null : Number(body.latencyMs),
     requestedMode: typeof body.requestedMode === "string" ? body.requestedMode : null,

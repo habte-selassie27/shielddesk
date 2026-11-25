@@ -6,6 +6,7 @@ import { useParams } from "react-router-dom";
 import { Card, Input, Textarea, Label, Badge } from "@/src/components/ui/primitives";
 import { Button } from "@/src/components/ui/Button";
 import { publishDataLocation } from "@/src/components/ui/DataLocationStrip";
+import { SafeMarkdown } from "@/src/components/ui/SafeMarkdown";
 import { InferenceBadge, ModeBadge } from "@/src/components/ui/InferenceBadge";
 import { DocumentStore, ApprovalStore, SettingsStore } from "@/src/storage/indexeddb";
 import { scanText, applyRedactions, effectiveFindings, redactionStats, residualFindings } from "@/src/privacy/scanner";
@@ -766,9 +767,16 @@ export default function AnalysisStudio() {
                       {warning}
                     </p>
                   ))}
-                  <pre className="mt-2 max-h-[360px] overflow-auto whitespace-pre-wrap rounded bg-slate-100 p-2 text-sm dark:bg-slate-800" data-testid="analysis-result">
-                    {displayText}
-                  </pre>
+                  <SafeMarkdown text={displayText ?? ""} />
+                  {showReidentified && (
+                    <p className="mt-1 text-xs text-teal-700 underline dark:text-teal-300">
+                      Re-identified locally in your browser. This text was never sent to the cloud.
+                    </p>
+                  )}
+                  <details className="mt-2 text-xs text-slate-500">
+                    <summary className="cursor-pointer">View raw response text</summary>
+                    <pre className="mt-1 max-h-[240px] overflow-auto whitespace-pre-wrap rounded bg-slate-100 p-2 dark:bg-slate-800">{result}</pre>
+                  </details>
                   {fullResultText && fullResultText.length > DISPLAY_CAP && (
                     <Button size="sm" variant="secondary" className="mt-2" onClick={() => setShowFullResult((v) => !v)}>
                       {showFullResult ? "Show less" : "Show more"}

@@ -132,6 +132,12 @@ Live SDK verification is recorded in [`docs/firebase-api-notes.md`](docs/firebas
 and [`docs/contract-test-log.md`](docs/contract-test-log.md). The exact demo
 environment is in [`docs/demo-environment.md`](docs/demo-environment.md).
 
+## Screenshots and demo artifacts
+
+Judge-facing screenshots are in [`docs/screenshots/`](docs/screenshots/): landing (light/dark), workspace findings (light/dark), payload, approval, blocked result, Inspector, Benchmark, Playground, Settings, and a 390 px mobile workspace.
+
+A local, silent 18-second walkthrough is at [`docs/screenshots/demo-walkthrough.webm`](docs/screenshots/demo-walkthrough.webm). It shows the real flow — rules-only scan, payload, approval, and the honest App Check block — and does not fake a cloud run. The public ≤3-minute YouTube video with captions is still a human submission step.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).

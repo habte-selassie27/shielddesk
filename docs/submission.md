@@ -41,7 +41,8 @@ If the Devpost page changes, the official page wins.
 | Live demo URL | _fill after deploy_ |
 | GitHub repo URL | _fill after making the repo public_ |
 | Demo video URL | _fill after public YouTube upload with captions_ |
-| Screenshots | Landing, Workspace findings, Payload + approval, Inspector, Benchmark (in `docs/screenshots/`) |
+| Screenshots | Captured in `docs/screenshots/`: landing (light/dark), workspace findings (light/dark), payload, approval, blocked result, Inspector, Benchmark, Playground, Settings, 390 px mobile. |
+| Backup video | Local silent walkthrough: `docs/screenshots/demo-walkthrough.webm` (18 s). Still upload a public ≤3:00 YouTube video with captions. |
 | "What's still broken" | Copy the honest limitations from README; mention local-model availability and detector misses. |
 
 ## Pre-submit

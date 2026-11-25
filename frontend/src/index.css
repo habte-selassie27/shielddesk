@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Class-based dark mode so the Settings/ThemeToggle switch actually works. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -10,6 +13,11 @@
     --background: #0a0a0a;
     --foreground: #ededed;
   }
+}
+
+.dark {
+  --background: #0b0f14;
+  --foreground: #e6edf3;
 }
 
 body {

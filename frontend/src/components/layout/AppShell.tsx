@@ -6,6 +6,8 @@ import { CapabilityBadge } from "@/src/components/ui/CapabilityBadge";
 import { ConnectivityBadge } from "@/src/components/ui/ConnectivityBadge";
 import { DataLocationStrip } from "@/src/components/ui/DataLocationStrip";
 import { Badge } from "@/src/components/ui/primitives";
+import { ThemeToggle } from "@/src/components/ui/ThemeToggle";
+import { SettingsStore } from "@/src/storage/indexeddb";
 import type { CapabilityStatus, ConnectivityStatus } from "@/src/domain/types";
 
 const NAV = [
@@ -71,6 +73,44 @@ export function AppShell({
             <ConnectivityBadge status={connectivity.status} />
           </div>
         </header>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-2 text-xs dark:border-slate-800 dark:bg-slate-900">
+          <span className="font-medium">Capability</span>
+          <CapabilityBadge status={capability.status} />
+          <Badge tone={connectivity.status === "online" ? "blue" : "amber"}>
+            Cloud {connectivity.status === "online" ? "reachable" : "offline"}
+          </Badge>
+          <Badge tone={capability.appCheck === "token_ok" ? "green" : "amber"}>
+            App Check {capability.appCheck ?? "unknown"}
+          </Badge>
+          <button
+            type="button"
+            className="rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800"
+            onClick={() => window.dispatchEvent(new Event("shielddesk:recheck-capability"))}
+          >
+            Re-check
+          </button>
+          <label className="ml-auto flex items-center gap-1.5">
+            <input
+              type="checkbox"
+              checked={demoMode}
+              onChange={(e) => {
+                const next = e.target.checked;
+                void SettingsStore.set("demoMode", next);
+                window.dispatchEvent(new CustomEvent<boolean>("shielddesk:demo-mode", { detail: next }));
+              }}
+            />
+            Demo Mode
+          </label>
+          <ThemeToggle />
+          <details className="relative">
+            <summary className="cursor-pointer rounded-md border border-slate-300 px-2 py-1 dark:border-slate-600">Help</summary>
+            <div className="absolute right-0 z-20 mt-1 w-44 rounded-lg border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+              <Link className="block py-1 hover:underline" to="/app/privacy">How it works</Link>
+              <Link className="block py-1 hover:underline" to="/app/settings">SDK verification</Link>
+              <a className="block py-1 hover:underline" href="https://firebase.google.com/docs/ai-logic" target="_blank" rel="noreferrer">Firebase AI Logic docs</a>
+            </div>
+          </details>
+        </div>
         <DataLocationStrip demoMode={demoMode} />
         <main id="main-content" className="flex-1 p-4 md:p-6">{children}</main>
         <nav className="flex justify-around border-t border-slate-200 bg-white py-2 dark:border-slate-800 dark:bg-slate-900 md:hidden" aria-label="Mobile">

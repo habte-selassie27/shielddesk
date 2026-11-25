@@ -7,6 +7,7 @@ import { Button } from "@/src/components/ui/Button";
 import { ThemeToggle } from "@/src/components/ui/ThemeToggle";
 import { probeCapability, prepareLocalModel, getChromeVersion, configuredLocalModelLabel } from "@/src/inference/capability";
 import { configuredCloudModelLabel } from "@/src/inference/adapter";
+import { clearAppCheckProbe } from "@/src/inference/firebaseClient";
 import { getConfig } from "@/src/inference/config";
 import { observeAuth, signInAnonymouslyNow, signOutNow, type User } from "@/src/features/session";
 import { isSyncConfigured } from "@/src/inference/sync";
@@ -32,7 +33,10 @@ export default function SettingsPage() {
     return observeAuth(setUser);
   }, []);
 
-  const recheck = () => probeCapability().then(setCapability);
+  const recheck = async () => {
+    clearAppCheckProbe();
+    setCapability(await probeCapability());
+  };
 
   const prepare = async () => {
     setProgress(0);

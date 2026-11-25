@@ -19,6 +19,33 @@
 - Open `/spike` (link from Settings → SDK verification) and run A–E. Copy the JSON report into `docs/firebase-api-notes.md` and record the observed source for each mode here.
 - Verify `result.response.inferenceSource` is reported for all four modes in `Playground` and record the values here.
 
+## Why the capability pills can be red
+
+**Local AI unavailable — Chrome 138.** On-device inference via Firebase AI Logic
+requires desktop Chrome **139+** with the Prompt API flag. The app reads
+`navigator.userAgent`, sees 138, and reports `unavailable` rather than attempting
+a doomed call. Update Chrome (or use the demo machine's 139+ profile) and enable
+`chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`. Rules-based scanning
+in the Workspace keeps working regardless.
+
+**App Check token_failed — repeated 403s in the console.** With
+`VITE_APPCHECK_DEBUG_TOKEN=true`, the SDK generates a **new** debug token for each
+browser profile/session and logs it to the console. That exact token must be
+registered in Firebase console → App Check → Apps → Manage debug tokens. A token
+registered from an earlier session will not authorise a different profile. To make
+it stable, set `.env.local` to a **registered token string** instead of `true`:
+
+```
+VITE_APPCHECK_DEBUG_TOKEN=<the token you registered>
+```
+
+Then press **Re-check** in the top bar or Settings (this clears the 30-second
+probe cache). Never paste the token into chat, source files or git.
+
+Note: `only_on_device` inference does **not** require App Check; the adapter was
+fixed so local-only runs no longer fail with 403 when the token is missing. Cloud
+runs still fail closed until a token is registered.
+
 ## Honest fallback for judges without local AI
 
 1. Load the sample document and scan locally (rules only).

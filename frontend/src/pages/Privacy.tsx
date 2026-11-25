@@ -40,9 +40,14 @@ export default function Privacy() {
               ))}
             </div>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Color-coded findings below.</p>
+            <p className="mt-1 text-xs text-amber-700 dark:text-amber-300" role="status">
+              {capability.status === "supported"
+                ? "On-device model is ready. The scan stays on this device."
+                : `On-device scan is unavailable (${capability.status}). ${capability.message ?? "Rule-based detection in the Workspace still works."}`}
+            </p>
           </div>
-          <Button onClick={runLocalDetection} disabled={capability.status === "checking"}>
-            Run local model scan (synthetic doc)
+          <Button onClick={runLocalDetection} disabled={capability.status !== "supported"}>
+            Run on-device scan (synthetic text)
           </Button>
         </div>
       </Card>

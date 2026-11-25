@@ -57,8 +57,9 @@ export async function executeInference(options: ExecuteInferenceOptions): Promis
   // Defense in depth: even a caller that skips the router cannot defeat the kill switch.
   if (getConfig().killCloudRuns && mode !== "only_on_device") throw new Error("cloud_killed");
   if (!getFirebaseApp()) throw new Error("not-configured");
-  // App Check must be initialized before any AI Logic call.
-  initAppCheck();
+  // App Check protects cloud calls only. Requiring a token for ONLY_ON_DEVICE
+  // would make a local-only run fail closed on machines with no token — wrong.
+  if (mode !== "only_on_device") initAppCheck();
 
   // When no cloud model id is configured, the SDK uses its default and cannot
   // carry a systemInstruction in inCloudParams, so include it as prompt guidance.

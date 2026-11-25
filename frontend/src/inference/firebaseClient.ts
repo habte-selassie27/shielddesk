@@ -141,14 +141,38 @@ export function initAppCheck(): AppCheck | null {
   }
 }
 
-/** Report whether an App Check token can be acquired. NEVER expose the token. */
+/**
+ * Report whether an App Check token can be acquired. NEVER expose the token.
+ * Cached briefly: capability is checked from the shell, Settings and focus events,
+ * and an unregistered debug token would otherwise produce a 403 on every check.
+ */
+let appCheckProbe: { at: number; value: "token_ok" | "token_failed" | "unknown" } | null = null;
+
+/** Call after the user registers a new debug token so the next check is live. */
+export function clearAppCheckProbe(): void {
+  appCheckProbe = null;
+}
+
+let appCheckProbeInFlight: Promise<"token_ok" | "token_failed" | "unknown"> | null = null;
+
 export async function probeAppCheckStatus(): Promise<"token_ok" | "token_failed" | "unknown"> {
-  const ac = initAppCheck();
-  if (!ac) return "unknown";
+  if (appCheckProbe && Date.now() - appCheckProbe.at < 30_000) return appCheckProbe.value;
+  if (appCheckProbeInFlight) return appCheckProbeInFlight;
+  appCheckProbeInFlight = (async () => {
+    const ac = initAppCheck();
+    if (!ac) return "unknown" as const;
+    try {
+      const result = await getToken(ac, false);
+      return result.token ? "token_ok" as const : "token_failed" as const;
+    } catch {
+      return "token_failed" as const;
+    }
+  })();
   try {
-    const result = await getToken(ac, false);
-    return result.token ? "token_ok" : "token_failed";
-  } catch {
-    return "token_failed";
+    const value = await appCheckProbeInFlight;
+    appCheckProbe = { at: Date.now(), value };
+    return value;
+  } finally {
+    appCheckProbeInFlight = null;
   }
 }

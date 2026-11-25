@@ -2,6 +2,7 @@
 import * as React from "react";
 import { AppShell } from "@/src/components/layout/AppShell";
 import { probeCapability } from "@/src/inference/capability";
+import { clearAppCheckProbe } from "@/src/inference/firebaseClient";
 import { refreshRemoteConfig } from "@/src/inference/config";
 import { SettingsStore } from "@/src/storage/indexeddb";
 import type { CapabilityStatus, ConnectivityStatus } from "@/src/domain/types";
@@ -15,9 +16,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [showCapabilityDialog, setShowCapabilityDialog] = React.useState(false);
 
   React.useEffect(() => {
-    const recheck = () => void probeCapability().then(setCapability);
-    const onFocus = () => recheck();
-    recheck();
+    const refresh = () => void probeCapability().then(setCapability);
+    const recheck = () => { clearAppCheckProbe(); refresh(); };
+    const onFocus = () => refresh();
+    refresh();
     void SettingsStore.get<boolean>("capabilityDialogSeen").then((seen) => {
       if (!seen) setShowCapabilityDialog(true);
     }).catch(() => undefined);

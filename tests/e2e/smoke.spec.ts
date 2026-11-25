@@ -99,6 +99,14 @@ test("Demo Mode labels scripted output and does not claim a real source", async 
   await expect(page.getByText(/no inference ran/)).toBeVisible();
 });
 
+test("spike harness is labeled and reports environment facts", async ({ page }) => {
+  await page.goto("/spike");
+  await expect(page.getByText("VERIFICATION HARNESS")).toBeVisible();
+  await page.getByRole("button", { name: "Check environment" }).click();
+  await expect(page.getByText("LanguageModel.availability()")).toBeVisible();
+  await expect(page.getByRole("button", { name: "B · ONLY_IN_CLOUD" })).toBeVisible();
+});
+
 test("keyboard navigation reaches the workspace", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");

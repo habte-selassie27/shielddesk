@@ -13,6 +13,7 @@
 - Chrome desktop **139+** with `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` set to Enabled.
 - On-device model downloaded early (can take several minutes). Confirm `LanguageModel.availability()` returns `available` before recording.
 - Firebase web config in `.env.local`, an App Check site key (production provider or registered debug token), and AI Logic enabled with enforcement on.
+- Open `/spike` (link from Settings → SDK verification) and run A–E. Copy the JSON report into `docs/firebase-api-notes.md` and record the observed source for each mode here.
 - Verify `result.response.inferenceSource` is reported for all four modes in `Playground` and record the values here.
 
 ## Honest fallback for judges without local AI

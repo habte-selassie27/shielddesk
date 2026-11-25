@@ -14,6 +14,7 @@ const Playground = React.lazy(() => import("./pages/Playground"));
 const Audit = React.lazy(() => import("./pages/Audit"));
 const Benchmark = React.lazy(() => import("./pages/Benchmark"));
 const Settings = React.lazy(() => import("./pages/Settings"));
+const Spike = React.lazy(() => import("./pages/Spike"));
 
 const withShell = (page: React.ReactNode) => <AppLayout>{page}</AppLayout>;
 
@@ -22,6 +23,7 @@ export default function App() {
     <React.Suspense fallback={<div className="p-6" role="status">Loading…</div>}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/spike" element={<Spike />} />
         <Route path="/app" element={withShell(<Overview />)} />
         <Route path="/app/workspace" element={withShell(<Workspace />)} />
         <Route path="/app/workspace/:id" element={withShell(<AnalysisStudio />)} />

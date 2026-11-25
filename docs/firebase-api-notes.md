@@ -59,6 +59,27 @@ Chrome exposes `LanguageModel.availability()` with `available | downloadable | d
 - Hybrid: Gemini Live API, server prompt templates, token counting.
 - On-device: chat, tools/function calling, image generation, audio/video/PDF input.
 
+## Spike harness (run before release)
+
+Open `/spike` in the demo browser. It is explicitly labeled as a verification harness and uses the fixed prompt `Reply with the word OK. Do not add anything else.` — no document text is involved.
+
+| Step | Harness action | What to record |
+|---|---|---|
+| A | Check environment | Firebase config present, SDK version from `package.json`, App Check token state, `LanguageModel.availability()`, capability state |
+| B | `only_in_cloud` | Observed source (must be `IN_CLOUD`), latency, exact error code if blocked |
+| C | `only_on_device` | Observed source (must be `ON_DEVICE`) or exact error code, latency |
+| D | `prefer_on_device` | Which source actually answered |
+| E | `prefer_in_cloud` | Which source actually answered |
+| F | Capability row | Raw availability value and what each state means on this machine |
+| G | Not implemented | Streaming is optional and not needed for the product |
+| H | This file | Paste the copied JSON report below and keep the verified symbol names current |
+
+### Recorded results (fill after a successful run)
+
+```text
+PENDING — do not ship until A–E have been executed against the real SDK.
+```
+
 ## Decisions recorded
 
 - `runCloudAnalysis` uses `ONLY_IN_CLOUD` for deep analysis: no silent fallback.

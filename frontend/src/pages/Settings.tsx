@@ -1,6 +1,7 @@
 // app/app/settings/page.tsx
 "use client";
 import * as React from "react";
+import { Link } from "react-router-dom";
 import { Card, Label, Badge } from "@/src/components/ui/primitives";
 import { Button } from "@/src/components/ui/Button";
 import { ThemeToggle } from "@/src/components/ui/ThemeToggle";
@@ -70,6 +71,16 @@ export default function SettingsPage() {
             <Button size="sm" variant="secondary" onClick={prepare}>Prepare local model (large download)</Button>
           )}
         </div>
+      </Card>
+
+      <Card>
+        <h2 className="font-semibold">SDK verification</h2>
+        <p className="mt-2 text-sm text-slate-500">
+          Open the labeled spike harness to run all four real hybrid modes with a fixed synthetic prompt and record the observed sources.
+        </p>
+        <Link to="/spike" className="mt-2 inline-block rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">
+          Open /spike
+        </Link>
       </Card>
 
       <Card>

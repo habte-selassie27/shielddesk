@@ -7,7 +7,7 @@ ShieldDesk is a privacy-first hybrid AI document workspace. Raw text stays in yo
 ## How to test (60 seconds)
 
 1. In desktop Chrome, open the deployed URL (or run `npm run dev` and open `http://localhost:3000`). No sign-up is needed — the app signs in anonymously.
-2. Go to **Workspace** → **Load sample document (synthetic)**.
+2. Go to **Workspace** → **Create document**, then paste or drop your own text (or a synthetic test document you control).
 3. Click **Scan locally**. Findings appear with type, severity and source.
 4. Open the **Payload** tab to see exactly what would be sent, then click **Approve this payload**.
 5. Click **Run cloud analysis**. Open **Inspector** to compare requested mode with **observed source**.
@@ -109,9 +109,16 @@ Backend persistence beyond metadata, richer policy packs, document chunking, PDF
 npm install
 cp .env.example .env.local   # fill Firebase web config; add App Check site key
 npm run dev                   # frontend :3000
-npm run backend               # optional metadata API :4000
+npm run migrate               # optional: apply sql/*.sql to DATABASE_URL
+npm run backend               # optional metadata API :4000 (Tier B)
 npm run build
 ```
+
+The optional Tier B backend is metadata-only and implements the contract in
+`Backend.md` §12: verified Firebase ID token + App Check, strict zod validators,
+cursor pagination, summaries, audit/approval endpoints, `DELETE /me`, and SQL
+migrations. Keep `VITE_ENABLE_BACKEND=false` unless deployed; the frontend works
+fully without it.
 
 Add the deployed domain to Firebase authorized domains and configure a production App Check provider before release.
 
@@ -136,7 +143,7 @@ environment is in [`docs/demo-environment.md`](docs/demo-environment.md).
 
 Judge-facing screenshots are in [`docs/screenshots/`](docs/screenshots/): landing (light/dark), workspace findings (light/dark), payload, approval, blocked result, Inspector, Benchmark, Playground, Settings, and a 390 px mobile workspace.
 
-A local, silent 18-second walkthrough is at [`docs/screenshots/demo-walkthrough.webm`](docs/screenshots/demo-walkthrough.webm). It shows the real flow — rules-only scan, payload, approval, and the honest App Check block — and does not fake a cloud run. The public ≤3-minute YouTube video with captions is still a human submission step.
+A local, silent 16-second walkthrough is at [`docs/screenshots/demo-walkthrough.webm`](docs/screenshots/demo-walkthrough.webm). It shows the real flow — rules-only scan, payload, approval, and the honest App Check block — and does not fake a cloud run. The public ≤3-minute YouTube video with captions is still a human submission step.
 
 ## License
 

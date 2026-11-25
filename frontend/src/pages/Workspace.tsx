@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { Card, Input, Label } from "@/src/components/ui/primitives";
 import { Button } from "@/src/components/ui/Button";
 import { DocumentStore, type StoredDocument } from "@/src/storage/indexeddb";
-import { makeDemoDocumentText, DEMO_DOCUMENT_TITLE } from "@/src/features/demo";
+import { EventAuditStore, auditDocumentCreated } from "@/src/features/audit";
 
 function newId() {
   return `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -34,6 +34,7 @@ export default function WorkspacePage() {
       findings: [],
     };
     await DocumentStore.put(doc);
+    await EventAuditStore.append(auditDocumentCreated(doc.id));
     refresh();
   };
 
@@ -96,11 +97,6 @@ export default function WorkspacePage() {
               }}
             />
           </div>
-        </div>
-        <div className="mt-3">
-          <Button variant="secondary" onClick={() => createDoc(makeDemoDocumentText(), DEMO_DOCUMENT_TITLE)}>
-            Load sample document (synthetic)
-          </Button>
         </div>
       </Card>
       <Card>

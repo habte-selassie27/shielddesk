@@ -16,12 +16,16 @@ const files = execFileSync("git", ["ls-files", "-z", "frontend/src", "backend/sr
 
 const findings: string[] = [];
 for (const name of files) {
-  const lines = readFileSync(name, "utf8").split(/\r?\n/);
-  lines.forEach((line, index) => {
-    if (/console\.log\s*\(/.test(line) || /console\.(info|debug|trace)\s*\(/.test(line)) {
-      findings.push(`${name}:${index + 1}`);
-    }
-  });
+  try {
+    const lines = readFileSync(name, "utf8").split(/\r?\n/);
+    lines.forEach((line, index) => {
+      if (/console\.log\s*\(/.test(line) || /console\.(info|debug|trace)\s*\(/.test(line)) {
+        findings.push(`${name}:${index + 1}`);
+      }
+    });
+  } catch {
+    // A deleted file may still be listed by git before the change is committed.
+  }
 }
 
 if (findings.length > 0) {

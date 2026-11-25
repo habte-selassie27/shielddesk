@@ -1,4 +1,15 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+import { DEMO_DOCUMENT } from "../../frontend/src/features/demo";
+
+/** Creates a local document by pasting synthetic text — no sample-loading feature. */
+async function openSensitiveDocument(page: Page): Promise<void> {
+  await page.goto("/app/workspace");
+  await page.getByLabel("Document title").fill("Vendor review");
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await page.getByRole("link", { name: "Vendor review" }).click();
+  await expect(page.getByLabel("Document text")).toBeVisible();
+  await page.getByLabel("Document text").fill(DEMO_DOCUMENT);
+}
 
 test("landing loads with the privacy explanation", async ({ page }) => {
   await page.goto("/");
@@ -11,10 +22,8 @@ test("workspace route loads", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Workspace" })).toBeVisible();
 });
 
-test("sample -> local scan -> payload -> approval -> fail-closed cloud run", async ({ page }) => {
-  await page.goto("/app/workspace");
-  await page.getByRole("button", { name: /Load sample document/ }).click();
-  await page.getByRole("link", { name: /Synthetic credit review/ }).click();
+test("paste -> local scan -> payload -> approval -> fail-closed cloud run", async ({ page }) => {
+  await openSensitiveDocument(page);
 
   await page.getByRole("button", { name: "Scan locally" }).click();
   await expect(page.getByRole("heading", { name: /Findings \(\d+\)/ })).toBeVisible();
@@ -35,9 +44,7 @@ test("sample -> local scan -> payload -> approval -> fail-closed cloud run", asy
 });
 
 test("secret lock requires a typed UNLOCK confirmation", async ({ page }) => {
-  await page.goto("/app/workspace");
-  await page.getByRole("button", { name: /Load sample document/ }).click();
-  await page.getByRole("link", { name: /Synthetic credit review/ }).click();
+  await openSensitiveDocument(page);
   await page.getByRole("button", { name: "Scan locally" }).click();
 
   const secretRow = page.locator("li").filter({ hasText: "Credential / API key" }).first();
@@ -52,9 +59,7 @@ test("secret lock requires a typed UNLOCK confirmation", async ({ page }) => {
 });
 
 test("editing after approval invalidates the approval", async ({ page }) => {
-  await page.goto("/app/workspace");
-  await page.getByRole("button", { name: /Load sample document/ }).click();
-  await page.getByRole("link", { name: /Synthetic credit review/ }).click();
+  await openSensitiveDocument(page);
   await page.getByRole("button", { name: "Scan locally" }).click();
   await page.getByRole("button", { name: "Build sanitized payload" }).click();
   await page.getByRole("button", { name: "Approve this payload" }).click();
@@ -73,9 +78,7 @@ test("only_on_device never sends an AI network request", async ({ page }) => {
     if (/generativelanguage|firebaseio|aiplatform|googleapis.*ai/.test(url)) aiRequests.push(url);
     await route.continue();
   });
-  await page.goto("/app/workspace");
-  await page.getByRole("button", { name: /Load sample document/ }).click();
-  await page.getByRole("link", { name: /Synthetic credit review/ }).click();
+  await openSensitiveDocument(page);
   await page.getByRole("button", { name: "Scan locally" }).click();
 
   // Start observing only after the document is loaded; local analysis is the action under test.
@@ -88,9 +91,7 @@ test("only_on_device never sends an AI network request", async ({ page }) => {
 test("Demo Mode labels scripted output and does not claim a real source", async ({ page }) => {
   await page.goto("/app/settings");
   await page.getByLabel("Demo Mode (scripted, labeled outputs)").check();
-  await page.goto("/app/workspace");
-  await page.getByRole("button", { name: /Load sample document/ }).click();
-  await page.getByRole("link", { name: /Synthetic credit review/ }).click();
+  await openSensitiveDocument(page);
   await page.getByRole("button", { name: "Scan locally" }).click();
   await page.getByRole("button", { name: "Build sanitized payload" }).click();
   await page.getByRole("button", { name: "Approve this payload" }).click();

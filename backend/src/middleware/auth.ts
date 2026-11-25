@@ -7,7 +7,6 @@
 
 import { cert, getApp, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { getAppCheck } from "firebase-admin/app-check";
 import type { NextFunction, Request, Response } from "express";
 import { adminCredentials, config } from "../config";
 
@@ -62,22 +61,3 @@ export async function requireFirebaseAuth(req: Request, res: Response, next: Nex
   }
 }
 
-/** Verify an App Check token from the X-Firebase-AppCheck header. */
-export async function requireAppCheck(req: Request, res: Response, next: NextFunction): Promise<void> {
-  if (!config.requireAppCheck) {
-    next();
-    return;
-  }
-  const header = req.headers["x-firebase-appcheck"];
-  const token = typeof header === "string" ? header : null;
-  if (!token) {
-    res.status(403).json({ ok: false, error: "app_check_failed" });
-    return;
-  }
-  try {
-    await getAppCheck(initAdmin() ?? undefined).verifyToken(token);
-    next();
-  } catch {
-    res.status(403).json({ ok: false, error: "app_check_failed" });
-  }
-}

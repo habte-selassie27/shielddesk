@@ -1,11 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
-  RunCreate, DocumentCreate, AuditCreate, ApprovalCreate, parseStrict,
+  RunCreate, AuditCreate, ApprovalCreate, parseStrict,
 } from "../../backend/src/validators";
 import { rateLimit, resetRateLimit } from "../../backend/src/middleware/rateLimit";
 import { config } from "../../backend/src/config";
 
-const HASH = "a".repeat(64);
 const ID = "doc_12345678";
 
 const validRun = {
@@ -16,6 +15,7 @@ const validRun = {
   model: "sdk-default",
   status: "succeeded",
   inputChars: 120,
+  createdAt: 1_700_000_000_000,
 };
 
 describe("Tier B validators — no raw text reaches the backend (INV-04)", () => {
@@ -27,12 +27,12 @@ describe("Tier B validators — no raw text reaches the backend (INV-04)", () =>
     for (const key of ["text", "document", "title", "mapping", "original", "payload"]) {
       expect(RunCreate.safeParse({ ...validRun, [key]: "john.miller@acme.example" }).success).toBe(false);
     }
-    expect(DocumentCreate.safeParse({ id: ID, titleHash: HASH, revision: 1, charsOriginal: 10, text: "secret" }).success).toBe(false);
+    expect(AuditCreate.safeParse({ id: ID, kind: "cloud_run", at: 1, meta: {}, text: "secret" }).success).toBe(false);
   });
 
   it("rejects oversized free-text in audit meta", () => {
     const long = "x".repeat(65);
-    expect(AuditCreate.safeParse({ id: ID, kind: "cloud-run", at: 1, meta: { note: long } }).success).toBe(false);
+    expect(AuditCreate.safeParse({ id: ID, kind: "cloud_run", at: 1, meta: { note: long } }).success).toBe(false);
   });
 
   it("rejects malformed hashes and non-hex approval payload hashes", () => {

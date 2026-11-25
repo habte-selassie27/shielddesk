@@ -6,6 +6,7 @@
 import type { Finding, FindingCategory } from "@/src/domain/types";
 import { ModelFindingListSchema } from "@/src/domain/schemas";
 import { executeInference } from "@/src/inference/adapter";
+import { getConfig } from "@/src/inference/config";
 import { mergeFindings } from "@/src/privacy/scanner";
 
 const ALLOWED: FindingCategory[] = [
@@ -40,6 +41,7 @@ export interface AiScanOutcome {
   inspectedChars: number;
   modelMs: number;
   modelSource: string;
+  metrics: { suggested: number; verified: number; discardedHallucinated: number };
 }
 
 function parseJson(raw: string): unknown {
@@ -65,12 +67,12 @@ function parseJson(raw: string): unknown {
  * never falls back to a cloud model because the input is raw document text.
  */
 export async function detectWithLocalModel(text: string, existing: Finding[]): Promise<AiScanOutcome> {
-  const inspected = text.slice(0, 12_000);
+  const inspected = text.slice(0, getConfig().maxLocalChars);
   const startedAt = performance.now();
   const outcome = await executeInference({
     mode: "only_on_device",
     prompt: `${DETECTION_PROMPT}\n\n<document>\n${inspected}\n</document>`,
-    timeoutMs: 90_000,
+    timeoutMs: getConfig().localSuggestTimeoutMs,
   });
 
   const parsed = ModelFindingListSchema.safeParse(parseJson(outcome.text));
@@ -79,12 +81,35 @@ export async function detectWithLocalModel(text: string, existing: Finding[]): P
   }
 
   const proposed: Finding[] = [];
+  let discardedHallucinated = 0;
   for (const item of parsed.data.findings) {
     if (!ALLOWED.includes(item.category)) continue;
     const needle = item.text;
-    if (needle.length < 2 || needle.length > 200) continue;
+    // A bare number or a single character is never a useful sensitive span.
+    if (needle.length < 3 || needle.length > 200 || /^\d+$/.test(needle)) continue;
     const index = inspected.indexOf(needle);
-    if (index === -1) continue; // model hallucinated: discard
+    if (index === -1) {
+      // Case-insensitive fallback; still require the value to exist verbatim-ish.
+      const lower = inspected.toLowerCase();
+      const ci = lower.indexOf(needle.toLowerCase());
+      if (ci === -1) {
+        discardedHallucinated += 1;
+        continue;
+      }
+      proposed.push({
+        id: `model-${item.category}-${ci}-${ci + needle.length}`,
+        start: ci,
+        end: ci + needle.length,
+        category: item.category,
+        replacement: "",
+        value: inspected.slice(ci, ci + needle.length),
+        source: "model",
+        accepted: true,
+        confidence: "low",
+        reason: item.reason?.slice(0, 200) || "On-device model proposal (verify before approval)",
+      });
+      continue;
+    }
     proposed.push({
       id: `model-${item.category}-${index}-${index + needle.length}`,
       start: index,
@@ -108,5 +133,10 @@ export async function detectWithLocalModel(text: string, existing: Finding[]): P
     inspectedChars: inspected.length,
     modelMs: Math.round(performance.now() - startedAt),
     modelSource: outcome.inferenceSource,
+    metrics: {
+      suggested: parsed.data.findings.length,
+      verified: deduped.length,
+      discardedHallucinated,
+    },
   };
 }

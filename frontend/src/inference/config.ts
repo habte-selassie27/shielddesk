@@ -18,6 +18,16 @@ export interface AppConfig {
   enablePlayground: boolean;
   enableLocalAiScan: boolean;
   bannerMessage: string;
+  /** Emergency brake: block every mode that can reach the cloud (INV-21). */
+  killCloudRuns: boolean;
+  cloudTimeoutMs: number;
+  localSuggestTimeoutMs: number;
+  localSummaryTimeoutMs: number;
+  playgroundTimeoutMs: number;
+  capabilityPingTimeoutMs: number;
+  /** Where the current values came from, shown in Settings. */
+  source: "defaults" | "remote";
+  lastFetchAt: number | null;
 }
 
 /** Display-only fallback. The actual model id always comes from config or the SDK. */
@@ -34,6 +44,14 @@ const DEFAULTS: AppConfig = {
   enablePlayground: true,
   enableLocalAiScan: true,
   bannerMessage: "",
+  killCloudRuns: false,
+  cloudTimeoutMs: 45_000,
+  localSuggestTimeoutMs: 20_000,
+  localSummaryTimeoutMs: 30_000,
+  playgroundTimeoutMs: 30_000,
+  capabilityPingTimeoutMs: 8_000,
+  source: "defaults",
+  lastFetchAt: null,
 };
 
 function readEnv(key: string): string | undefined {
@@ -73,6 +91,12 @@ export function getConfig(): AppConfig {
     enableBackend: boolFromEnv("VITE_ENABLE_BACKEND", false),
     enablePlayground: boolFromEnv("VITE_ENABLE_PLAYGROUND", true),
     enableLocalAiScan: boolFromEnv("VITE_ENABLE_LOCAL_AI_SCAN", true),
+    killCloudRuns: boolFromEnv("VITE_KILL_CLOUD_RUNS", false),
+    cloudTimeoutMs: numberFromEnv("VITE_CLOUD_TIMEOUT_MS", 45_000),
+    localSuggestTimeoutMs: numberFromEnv("VITE_LOCAL_SUGGEST_TIMEOUT_MS", 20_000),
+    localSummaryTimeoutMs: numberFromEnv("VITE_LOCAL_SUMMARY_TIMEOUT_MS", 30_000),
+    playgroundTimeoutMs: numberFromEnv("VITE_PLAYGROUND_TIMEOUT_MS", 30_000),
+    capabilityPingTimeoutMs: numberFromEnv("VITE_CAPABILITY_PING_TIMEOUT_MS", 8_000),
   };
   return cached;
 }
@@ -107,6 +131,9 @@ export async function refreshRemoteConfig(): Promise<AppConfig> {
       const raw = str(key);
       return raw === "" ? fallback : raw === "true";
     };
+    // Fail closed: an unparseable kill switch must never turn inference back on.
+    const killRaw = str("kill_cloud_runs");
+    const killCloudRuns = killRaw === "" ? false : killRaw === "true";
     const current = getConfig();
     return applyConfigOverrides({
       cloudModel: str("cloud_model") || current.cloudModel,
@@ -116,6 +143,9 @@ export async function refreshRemoteConfig(): Promise<AppConfig> {
       enablePlayground: bool("enable_playground", current.enablePlayground),
       enableLocalAiScan: bool("enable_local_ai_scan", current.enableLocalAiScan),
       bannerMessage: str("banner_message"),
+      killCloudRuns,
+      source: "remote",
+      lastFetchAt: Date.now(),
     });
   } catch {
     // Remote Config is optional. Never surface a config failure as an AI error.

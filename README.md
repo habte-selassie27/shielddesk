@@ -6,7 +6,7 @@ ShieldDesk is a privacy-first hybrid AI document workspace. Raw text stays in yo
 
 ## How to test (60 seconds)
 
-1. Open the deployed URL (or run `npm run dev` and open `http://localhost:3000`).
+1. In desktop Chrome, open the deployed URL (or run `npm run dev` and open `http://localhost:3000`). No sign-up is needed — the app signs in anonymously.
 2. Go to **Workspace** → **Load sample document (synthetic)**.
 3. Click **Scan locally**. Findings appear with type, severity and source.
 4. Open the **Payload** tab to see exactly what would be sent, then click **Approve this payload**.
@@ -37,6 +37,22 @@ Verified against the official Web SDK docs; see [`docs/firebase-api-notes.md`](d
 - The observed source is read from `result.response.inferenceSource` (`ON_DEVICE` / `IN_CLOUD`). Missing or unknown values make the run **untrusted** and the output is discarded. Latency is never used to guess a source.
 - App Check is initialized before any AI call. Cloud runs require `token_ok`; otherwise they are blocked.
 - Anonymous Auth and Remote Config are wired; Remote Config only carries non-sensitive flags and limits.
+
+## Where Firebase AI Logic is called
+
+| What | File | Function | SDK calls |
+|---|---|---|---|
+| App + App Check + AI init | `frontend/src/inference/firebaseClient.ts`, `modes.ts` | `getFirebaseApp`, `initAppCheck`, `createModel` | `initializeApp`, `initializeAppCheck`, `getAI` |
+| Hybrid model construction | `frontend/src/inference/modes.ts` | `sdkMode`, `createModel`, `initializeOnDevice` | `getGenerativeModel` with `InferenceMode` |
+| Local-only suggestions | `frontend/src/inference/local.ts` → `adapter.ts` | `detectWithLocalModel`, `runLocalOnly`, `executeInference` | `generateContent` (`only_on_device`) |
+| Approved cloud analysis | `frontend/src/inference/gateway.ts` → `adapter.ts` | `runCloudAnalysis`, `runApprovedCloud`, `executeInference` | `generateContent` (`only_in_cloud`) |
+| Hybrid Playground (four modes) | `frontend/src/pages/Playground.tsx` → `adapter.ts` | `executeInference` | `generateContent` (all four modes) |
+
+Verify the runtime imports yourself:
+
+```bash
+grep -rn "firebase/ai" frontend/src/inference
+```
 
 ## Architecture
 

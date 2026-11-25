@@ -2,6 +2,9 @@
   "name": "shielddesk",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite --config frontend/vite.config.ts",
     "build": "tsc -p frontend && vite --config frontend/vite.config.ts build",

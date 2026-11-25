@@ -81,6 +81,23 @@ describe("inference router policy (Part 10.3, INV-20/21/24)", () => {
     ).toEqual({ go: false, reason: "approval_used" });
   });
 
+  it("blocks every cloud-capable mode when the kill switch is on, but keeps local-only", () => {
+    const cases: Array<[InferenceModeId, Sensitivity]> = [
+      ["only_in_cloud", "sanitized_approved"],
+      ["prefer_on_device", "non_sensitive"],
+      ["prefer_in_cloud", "non_sensitive"],
+    ];
+    for (const [mode, sensitivity] of cases) {
+      expect(decide({ mode, sensitivity, caps: caps(), approval, killCloudRuns: true })).toEqual({
+        go: false,
+        reason: "cloud_killed",
+      });
+    }
+    expect(
+      decide({ mode: "only_on_device", sensitivity: "raw_sensitive", caps: caps(), killCloudRuns: true }),
+    ).toEqual({ go: true, mode: "only_on_device" });
+  });
+
   it("allows an approved cloud run with all checks satisfied", () => {
     expect(decide({ mode: "only_in_cloud", sensitivity: "sanitized_approved", caps: caps(), approval, now: 1 })).toEqual({
       go: true,

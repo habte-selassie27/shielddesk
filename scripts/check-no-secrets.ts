@@ -1,45 +1,50 @@
 // scripts/check-no-secrets.ts
-// Fails if a credential-shaped string appears in a source file.
-// Synthetic fixtures must contain EXAMPLE / TEST / DEMO in the same line.
+// Fails if a credential-shaped string appears in a TRACKED file.
+// Synthetic fixtures are allow-listed only when marked with `# synthetic`.
 
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const ROOT = process.cwd();
-const SKIP_DIRS = new Set(["node_modules", "dist", ".git", ".next", "build", "coverage", "test-results", "playwright-report"]);
-const SKIP_FILES = new Set([".env.local", "package-lock.json", "tsconfig.tsbuildinfo"]);
 const PATTERNS: RegExp[] = [
   /AKIX[0-9A-Z]{16}/,
   /AIZA[0-9A-Za-z_-]{35}/,
   /gh[pousr]_[A-Za-z0-9]{20,}/,
   /sk-(?:live|test)_[A-Za-z0-9]{16,}/,
   /-----BEGINX (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
+  /FIREBASE_APPCHECK_DEBUG_TOKEN\s*=\s*['"][0-9a-f-]{20,}/,
 ];
 
-function walk(dir: string, out: string[]): void {
-  for (const entry of readdirSync(dir)) {
-    if (SKIP_DIRS.has(entry)) continue;
-    const path = join(dir, entry);
-    if (statSync(path).isDirectory()) walk(path, out);
-    else if (!SKIP_FILES.has(entry)) out.push(path);
+function trackedFiles(): string[] {
+  try {
+    const out = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return out.split("\0").filter(Boolean);
+  } catch {
+    console.error("check:secrets requires a git checkout (git ls-files failed).");
+    process.exit(2);
   }
 }
 
-const files: string[] = [];
-walk(ROOT, files);
-const findings: string[] = [];
+const files = trackedFiles().filter((name) => {
+  if (name.endsWith(".env.local")) return false;
+  if (name === "package-lock.json") return false;
+  if (name.endsWith(".tsbuildinfo")) return false;
+  if (name.startsWith("frontend/dist/") || name.includes("/dist/")) return false;
+  return /\.(ts|tsx|js|mjs|cjs|json|md|html|css|yml|yaml|txt|sql|rules)$/.test(name) || name.startsWith(".env");
+});
 
-for (const file of files) {
-  const name = relative(ROOT, file);
-  if (name.startsWith(".env") && name !== ".env.example") continue;
+const findings: string[] = [];
+for (const name of files) {
   let content: string;
   try {
-    content = readFileSync(file, "utf8");
+    content = readFileSync(`${ROOT}/${name}`, "utf8");
   } catch {
     continue;
   }
+  const fixture = name.startsWith("tests/fixtures/") || name.startsWith("public/samples/");
   content.split(/\r?\n/).forEach((line, index) => {
-    if (/EXAMPLE|TEST|DEMO|placeholder|YOUR_/i.test(line)) return;
+    if (fixture && /synthetic/i.test(line)) return;
+    if (!fixture && /EXAMPLE|TEST|DEMO|placeholder|YOUR_/i.test(line)) return;
     if (PATTERNS.some((pattern) => pattern.test(line))) {
       findings.push(`${name}:${index + 1}`);
     }
@@ -47,8 +52,8 @@ for (const file of files) {
 }
 
 if (findings.length > 0) {
-  console.error("Credential-shaped strings found in tracked source:");
+  console.error("Credential-shaped strings found in tracked files:");
   for (const finding of findings) console.error(`  ${finding}`);
   process.exit(1);
 }
-console.log(`check:secrets passed (${files.length} files scanned)`);
+console.log(`check:secrets passed (${files.length} tracked files scanned)`);

@@ -35,6 +35,8 @@ export interface RouteRequest {
   /** Present when sensitivity === 'sanitized_approved'. */
   approval?: { usedAt?: number; revokedAt?: number; expiresAt: number };
   now?: number;
+  /** Injected from config. When true, every mode that can reach the cloud is blocked. */
+  killCloudRuns?: boolean;
 }
 
 export type RouteDecision =
@@ -44,6 +46,10 @@ export type RouteDecision =
 export function decide(request: RouteRequest): RouteDecision {
   const policy = isModeAllowed(request.mode, request.sensitivity);
   if (!policy.allowed) return { go: false, reason: policy.reason ?? "mode_not_allowed" };
+
+  // INV-21: the emergency brake blocks ALL cloud-capable modes, including prefer_*.
+  const canLeaveDevice = request.mode !== "only_on_device";
+  if (request.killCloudRuns && canLeaveDevice) return { go: false, reason: "cloud_killed" };
 
   if (request.mode === "only_on_device") {
     if (request.caps.status === "unavailable") return { go: false, reason: "local_model_not_available" };

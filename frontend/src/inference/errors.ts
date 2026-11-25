@@ -18,6 +18,7 @@ export type ErrorCode =
   | "timeout"
   | "offline"
   | "not_configured"
+  | "cloud_killed"
   | "payload_too_large"
   | "unknown";
 
@@ -37,6 +38,7 @@ export const ErrorCodes: Record<ErrorCode, string> = {
   timeout: "The request timed out. Nothing was changed. Approve again to retry.",
   offline: "You appear to be offline. Cloud features are paused; local features still work.",
   not_configured: "Firebase is not configured. Set the VITE_FIREBASE_* variables in .env.local.",
+  cloud_killed: "Cloud inference is paused by the emergency kill switch. Only on-device features are available.",
   payload_too_large: "The payload is too large for one cloud request. Shorten the document; chunking is not available yet.",
   unknown: "Something went wrong. No raw document text was sent.",
 };
@@ -57,6 +59,7 @@ export function toErrorCode(error: unknown): ErrorCode {
   const e = error as { name?: string; code?: string | number; message?: string };
   // Inspect keywords only to classify; never include the message in user-facing copy.
   const haystack = `${e.name ?? ""} ${e.code ?? ""} ${e.message ?? ""}`.toLowerCase();
+  if (haystack.includes("cloud_killed") || haystack.includes("kill switch")) return "cloud_killed";
   if (haystack.includes("quota") || haystack.includes("429") || haystack.includes("resource_exhausted")) return "quota";
   if (haystack.includes("timeout") || haystack.includes("deadline") || haystack.includes("abort")) return "timeout";
   if (haystack.includes("app-check") || haystack.includes("appcheck") || haystack.includes("401")) return "app_check_failed";

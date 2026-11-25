@@ -7,6 +7,7 @@ import { createModel, initializeOnDevice } from "@/src/inference/modes";
 import { readObservedSource } from "@/src/inference/observed";
 import { toErrorCode } from "@/src/inference/errors";
 import { getConfig, DEFAULT_CLOUD_MODEL_LABEL } from "@/src/inference/config";
+import { withTimeout } from "@/src/inference/timeout";
 import { getFirebaseApp, initAppCheck } from "@/src/inference/firebaseClient";
 
 export interface InferenceResult {
@@ -38,12 +39,23 @@ function toMode(source: InferenceSource): Mode {
   return source === "ON_DEVICE" ? "local" : source === "IN_CLOUD" ? "cloud" : "unknown";
 }
 
+function defaultTimeoutMs(mode: InferenceModeId): number {
+  const cfg = getConfig();
+  switch (mode) {
+    case "only_on_device": return cfg.localSuggestTimeoutMs;
+    case "only_in_cloud": return cfg.cloudTimeoutMs;
+    default: return cfg.playgroundTimeoutMs;
+  }
+}
+
 /**
  * Execute one prompt through Firebase AI Logic in an explicit mode and verify the
  * SDK-reported source. Local-only and cloud-only modes never silently fall back.
  */
 export async function executeInference(options: ExecuteInferenceOptions): Promise<ExecuteInferenceResult> {
-  const { mode, systemInstruction, onDeviceProgress, timeoutMs } = options;
+  const { mode, systemInstruction, onDeviceProgress } = options;
+  // Defense in depth: even a caller that skips the router cannot defeat the kill switch.
+  if (getConfig().killCloudRuns && mode !== "only_on_device") throw new Error("cloud_killed");
   if (!getFirebaseApp()) throw new Error("not-configured");
   // App Check must be initialized before any AI Logic call.
   initAppCheck();
@@ -60,19 +72,14 @@ export async function executeInference(options: ExecuteInferenceOptions): Promis
   }
 
   const start = performance.now();
-  const generation = model.generateContent(effectivePrompt);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = timeoutMs
-    ? new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
-      })
-    : undefined;
-  let result;
-  try {
-    result = timeout ? await Promise.race([generation, timeout]) : await generation;
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
+  const controller = new AbortController();
+  const effectiveTimeout = options.timeoutMs ?? defaultTimeoutMs(mode);
+  const result = await withTimeout(
+    model.generateContent(effectivePrompt),
+    effectiveTimeout,
+    undefined,
+    controller,
+  );
   const latencyMs = Math.round(performance.now() - start);
   const observedSource = readObservedSource(result);
 

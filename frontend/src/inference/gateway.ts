@@ -73,9 +73,21 @@ function reasonToCode(reason: string): ErrorCode {
     case "local_model_not_available": return "local_model_not_available";
     case "local_model_downloading": return "local_model_downloading";
     case "app_check_failed": return "app_check_failed";
+    case "cloud_killed": return "cloud_killed";
     case "payload_too_large": return "payload_too_large";
     default: return "unknown";
   }
+}
+
+/**
+ * Synchronous single-use lock. `markUsed` is async, so two rapid clicks could both
+ * pass the async approval check before either write lands. This set closes that window.
+ */
+const consumedApprovals = new Set<string>();
+
+/** Test-only helper: clears the in-process replay lock between cases. */
+export function resetApprovalLocks(): void {
+  consumedApprovals.clear();
 }
 
 export interface CloudRunArgs {
@@ -131,11 +143,16 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
     return block("payload_too_large");
   }
 
+  if (consumedApprovals.has(approval.id)) return block("approval_used");
+
   const check = await verifyApproval(payload, approval, currentRevision, {
     now,
     documentId: deps.documentId ?? approval.documentId,
   });
   if (!check.ok) return block(reasonToCode(check.reason ?? "unknown"));
+
+  // Re-check after the async verification: a concurrent caller may have claimed it.
+  if (consumedApprovals.has(approval.id)) return block("approval_used");
 
   const decision = decide({
     mode: "only_in_cloud",
@@ -147,10 +164,14 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
       expiresAt: approval.expiresAt,
     },
     now,
+    killCloudRuns: getConfig().killCloudRuns,
   });
   if (!decision.go) return block(reasonToCode(decision.reason));
 
-  // Mark used BEFORE dispatch: a stalled request cannot be replayed (INV-13).
+  // Claim synchronously BEFORE any further await, then persist. A stalled request
+  // cannot be replayed and a failed call requires a new approval (INV-13).
+  consumedApprovals.add(approval.id);
+  approval.usedAt = now;
   if (deps.approvals) await deps.approvals.markUsed(approval.id, now);
 
   let outcome: Awaited<ReturnType<InferenceExecutor["execute"]>>;

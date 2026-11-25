@@ -1,0 +1,50 @@
+{
+  "parameters": {
+    "cloud_model": {
+      "defaultValue": "",
+      "description": "Cloud model id for Firebase AI Logic. Empty uses the SDK default. Never a hard-coded name in feature code.",
+      "valueType": "STRING"
+    },
+    "enable_playground": {
+      "defaultValue": "true",
+      "description": "Show the Hybrid Playground.",
+      "valueType": "BOOLEAN"
+    },
+    "enable_local_ai_scan": {
+      "defaultValue": "true",
+      "description": "Allow on-device AI to suggest additional sensitive spans.",
+      "valueType": "BOOLEAN"
+    },
+    "approval_ttl_seconds": {
+      "defaultValue": "600",
+      "description": "Approval lifetime in seconds.",
+      "valueType": "NUMBER"
+    },
+    "max_payload_chars": {
+      "defaultValue": "24000",
+      "description": "Maximum sanitized payload size in characters.",
+      "valueType": "NUMBER"
+    },
+    "max_local_chars": {
+      "defaultValue": "8000",
+      "description": "Maximum document characters sent to the on-device model.",
+      "valueType": "NUMBER"
+    },
+    "banner_message": {
+      "defaultValue": "",
+      "description": "Optional banner shown in the app shell.",
+      "valueType": "STRING"
+    },
+    "kill_cloud_runs": {
+      "defaultValue": "false",
+      "description": "Emergency brake: block all cloud inference (fail closed).",
+      "valueType": "BOOLEAN"
+    },
+    "demo_mode_enabled": {
+      "defaultValue": "false",
+      "description": "Allow the labeled scripted demo mode.",
+      "valueType": "BOOLEAN"
+    }
+  },
+  "version": {}
+}

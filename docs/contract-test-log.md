@@ -30,7 +30,9 @@ Fixed prompt for every step: `Reply with the word OK. Do not add anything else.`
 
 Important nuance: `LanguageModel.availability()` said `downloadable`, but `initializeDeviceModel()` prepared the model and all three on-device runs succeeded. ShieldDesk still reports the raw capability value (`downloadable`) and keeps `only_on_device` blocked in the product until the state is `available` or the user runs **Prepare local model**. This is deliberately conservative (INV-20/21); the spike proves the SDK can succeed earlier.
 
-**Still required for the demo machine:** register the local App Check debug token in Firebase console → App Check → Apps → Manage debug tokens, re-check App Check, then re-run B–E to verify `IN_CLOUD`.
+### Re-check (2026-11-25, later run)
+
+Steps C/D/E again observed `ON_DEVICE` (1011/1002/2131 ms). Step B was still blocked with `app_check_failed` in the headless Playwright browser: each fresh browser context generates its **own** App Check debug token, so a token registered from the demo Chrome profile does not authorise this separate context. This is an environment limitation, not an app fallback — the gateway blocks and does not retry. The developer reports registration is complete in the demo Chrome profile; that profile's `IN_CLOUD` observation has not been captured in this repository, so no `IN_CLOUD` row is claimed here.
 
 ## Why this file exists
 

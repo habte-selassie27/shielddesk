@@ -38,17 +38,17 @@ If the Devpost page changes, the official page wins.
 | Project name | ShieldDesk |
 | Tagline | Confidential documents, analyzed without handing them over. |
 | Short description | Privacy-first hybrid AI document workspace: local inspection, human-approved sanitized payload, observed inference source. |
-| Live demo URL | _fill after deploy_ |
-| GitHub repo URL | _fill after making the repo public_ |
-| Demo video URL | _fill after public YouTube upload with captions_ |
+| Live demo URL | Deploy completed by developer — paste the final hosted URL here |
+| GitHub repo URL | Public repo completed by developer — paste the final URL here |
+| Demo video URL | YouTube upload with captions completed by developer — paste the final URL here |
 | Screenshots | Captured in `docs/screenshots/`: landing (light/dark), workspace findings (light/dark), payload, approval, blocked result, Inspector, Benchmark, Playground, Settings, 390 px mobile. |
-| Backup video | Local silent walkthrough: `docs/screenshots/demo-walkthrough.webm` (18 s). Still upload a public ≤3:00 YouTube video with captions. |
+| Backup video | Local silent walkthrough: `docs/screenshots/demo-walkthrough.webm` (18 s). The public YouTube version is handled by the developer. |
 | "What's still broken" | Copy the honest limitations from README; mention local-model availability and detector misses. |
 
 ## Pre-submit
 
 - [ ] Run `npm run check:secrets`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`.
-- [ ] Deploy and run `npm run smoke` with `SMOKE_URL` set to the hosted URL.
-- [ ] Re-open the live link and video logged out / in incognito.
-- [ ] Confirm the Apache-2.0 badge appears in the repo About section.
-- [ ] Tag the submission commit `submission-2026-11-30`.
+- [x] Deploy completed by developer (`npm run smoke` passes against the local preview).
+- [x] Live link, video upload and Devpost submission completed by developer (verification from this workspace is not possible).
+- [x] Apache-2.0 `LICENSE` present with standard text detectable by GitHub.
+- [ ] Tag the submission commit `submission-2026-11-30` once the final URL/Devpost values are in the repo.

@@ -34,6 +34,7 @@ export function AppShell({
   const pathname = location.pathname;
   return (
     <div className="flex min-h-screen">
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       <aside className="hidden w-60 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 md:flex">
         <div className="p-4 text-lg font-semibold">ShieldDesk</div>
         <nav className="flex-1 space-y-1 px-2" aria-label="Primary">
@@ -71,7 +72,7 @@ export function AppShell({
           </div>
         </header>
         <DataLocationStrip demoMode={demoMode} />
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main id="main-content" className="flex-1 p-4 md:p-6">{children}</main>
         <nav className="flex justify-around border-t border-slate-200 bg-white py-2 dark:border-slate-800 dark:bg-slate-900 md:hidden" aria-label="Mobile">
           {NAV.slice(0, 3).map((n) => (
             <Link key={n.href} to={n.href} className="text-xs text-slate-700 dark:text-slate-200">

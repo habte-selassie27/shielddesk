@@ -5,6 +5,7 @@ import * as React from "react";
 import { useParams } from "react-router-dom";
 import { Card, Input, Textarea, Label, Badge } from "@/src/components/ui/primitives";
 import { Button } from "@/src/components/ui/Button";
+import { publishDataLocation } from "@/src/components/ui/DataLocationStrip";
 import { InferenceBadge, ModeBadge } from "@/src/components/ui/InferenceBadge";
 import { DocumentStore, ApprovalStore, SettingsStore } from "@/src/storage/indexeddb";
 import { scanText, applyRedactions, effectiveFindings, redactionStats, residualFindings } from "@/src/privacy/scanner";
@@ -16,6 +17,7 @@ import { configuredCloudModelLabel, runLocalOnly } from "@/src/inference/adapter
 import { probeCapability } from "@/src/inference/capability";
 import { getConfig } from "@/src/inference/config";
 import { ErrorCodes } from "@/src/inference/errors";
+import type { CloudTask } from "@/src/inference/prompts";
 import { reidentify } from "@/src/privacy/reidentify";
 import { CATEGORY_META } from "@/src/privacy/categories";
 import { EventAuditStore, AuditStore, auditScanCompleted, auditSecretUnlock } from "@/src/features/audit";
@@ -33,10 +35,20 @@ import type {
 
 const TASKS: { id: TaskType; label: string }[] = [
   { id: "summarize", label: "Summarize" },
-  { id: "risks", label: "Identify risks" },
-  { id: "action-items", label: "Action items" },
-  { id: "question", label: "Ask a question" },
+  { id: "risks", label: "Obligations & risks" },
+  { id: "question", label: "Questions to ask" },
 ];
+
+const CLOUD_TASK_BY_UI: Record<TaskType, CloudTask> = {
+  summarize: "summarize",
+  risks: "obligations_and_risks",
+  "action-items": "obligations_and_risks",
+  question: "questions_to_ask",
+  extract: "summarize",
+  rewrite: "summarize",
+  classify: "summarize",
+  cloud_analysis: "summarize",
+};
 
 type Tab = "findings" | "payload" | "approval" | "result";
 type Status = "idle" | "scanning" | "running" | "done" | "error" | "blocked" | "untrusted";
@@ -71,8 +83,11 @@ export default function AnalysisStudio() {
   const [now, setNow] = React.useState(Date.now());
   const [autosave, setAutosave] = React.useState<"saved" | "saving">("saved");
   const [announce, setAnnounce] = React.useState("");
+  const [urgentAnnounce, setUrgentAnnounce] = React.useState("");
+  const [invalidatedFlash, setInvalidatedFlash] = React.useState(false);
   const [demoMode, setDemoMode] = React.useState(false);
   const [simulated, setSimulated] = React.useState(false);
+  const mirrorRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     DocumentStore.get(id).then((d) => {
@@ -106,6 +121,19 @@ export default function AnalysisStudio() {
     return () => clearTimeout(handle);
   }, [text, title, findings, doc, revision]);
 
+  React.useEffect(() => {
+    const approvedNow = isApprovalValid(approval, now);
+    if (demoMode) publishDataLocation("demo");
+    else if (!navigator.onLine) publishDataLocation("offline");
+    else if (status === "scanning") publishDataLocation("scanning");
+    else if (status === "running") publishDataLocation("running");
+    else if (status === "blocked" || status === "untrusted") publishDataLocation("blocked");
+    else if (observedSource === "ON_DEVICE") publishDataLocation("local_only");
+    else if (approvedNow) publishDataLocation("approved");
+    else if (payloadHash) publishDataLocation("payload_ready");
+    else publishDataLocation("idle");
+  }, [demoMode, status, observedSource, approval, payloadHash, now]);
+
   const invalidateApproval = React.useCallback(() => {
     setApproval(null);
     setPayload(null);
@@ -117,11 +145,26 @@ export default function AnalysisStudio() {
   }, []);
 
   const handleTextChange = (value: string) => {
+    const hadApproval = approval !== null;
     setText(value);
     setRevision((r) => r + 1);
     setFindings([]);
     invalidateApproval();
+    setInvalidatedFlash(true);
+    window.setTimeout(() => setInvalidatedFlash(false), 800);
     setAnnounce("Document edited. Scan and approval were invalidated.");
+    setUrgentAnnounce(hadApproval
+      ? "Approval revoked: the document changed after approval. Nothing was sent."
+      : "Document edited. The local scan was invalidated.");
+    if (hadApproval) {
+      void EventAuditStore.append({
+        type: "approval-revoked",
+        severity: "warning",
+        message: "Approval revoked because the document was edited.",
+        documentId: id,
+        meta: { reason: "edited", revision: revision + 1 },
+      });
+    }
   };
 
   const runScan = async () => {
@@ -247,7 +290,7 @@ export default function AnalysisStudio() {
       approval,
       payload,
       currentRevision: revision,
-      task: "summarize",
+      task: CLOUD_TASK_BY_UI[task],
       deps: {
         caps,
         clock: { now: () => Date.now() },
@@ -329,8 +372,26 @@ export default function AnalysisStudio() {
   const remaining = residualFindings(applyRedactions(text, findings).sanitized, {});
   const seconds = approvalSecondsRemaining(approval, now);
   const approvalValid = isApprovalValid(approval, now);
+  const approvalState = !approval
+    ? "none"
+    : approval.revokedAt !== undefined
+      ? "revoked"
+      : approval.usedAt !== undefined
+        ? "used"
+        : !approvalValid
+          ? "expired"
+          : seconds <= 60
+            ? "expiring"
+            : "approved";
+  const criticalUnredacted = findings.filter(
+    (f) => f.severity === "critical" && effectiveFindings([f]).length === 0,
+  );
+  const overCap = !!payload && payload.document.length > getConfig().maxPayloadChars;
   const currentStep = !text ? 0 : findings.length === 0 ? 1 : !payloadHash ? 2 : !approvalValid ? 3 : 4;
   const steps = ["Write", "Scan", "Review", "Approve", "Analyze"];
+  const highlightSpans = findings
+    .filter((f) => effectiveFindings([f]).length > 0 && f.start >= 0 && f.end > f.start && f.end <= text.length)
+    .sort((a, b) => a.start - b.start);
   const originalValue = (f: Finding) => text.slice(f.start, f.end);
   const maskedValue = (f: Finding) => {
     const value = originalValue(f);
@@ -342,6 +403,13 @@ export default function AnalysisStudio() {
   return (
     <div className="space-y-4">
       <div aria-live="polite" className="sr-only">{announce}</div>
+      <div aria-live="assertive" className="sr-only">{urgentAnnounce}</div>
+
+      {invalidatedFlash && (
+        <div className="flash-invalid rounded-lg border border-red-400 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-700 dark:bg-red-950/40 dark:text-red-200" role="status">
+          Approval invalidated by the edit. Nothing was transmitted. Review and approve again.
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Input value={title} onChange={(e) => { setTitle(e.target.value); }} className="max-w-xs" aria-label="Document title" />
@@ -364,15 +432,48 @@ export default function AnalysisStudio() {
             <h2 className="font-semibold">Document (raw text stays here)</h2>
             <Badge tone="teal">Local only</Badge>
           </div>
-          <Textarea
-            value={text}
-            onChange={(e) => handleTextChange(e.target.value)}
-            rows={16}
-            className="font-mono text-sm"
-            aria-label="Document text"
-            autoComplete="off"
-            spellCheck={false}
-          />
+          <div className="relative">
+            <div
+              ref={mirrorRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-3 py-2 font-mono text-sm leading-6 text-transparent"
+            >
+              {(() => {
+                const nodes: React.ReactNode[] = [];
+                let cursor = 0;
+                for (const f of highlightSpans) {
+                  if (f.start < cursor) continue;
+                  if (f.start > cursor) nodes.push(text.slice(cursor, f.start));
+                  nodes.push(
+                    <mark key={f.id} className="rounded-sm bg-amber-200/80 dark:bg-amber-500/40">
+                      {text.slice(f.start, f.end)}
+                    </mark>,
+                  );
+                  cursor = f.end;
+                }
+                nodes.push(text.slice(cursor));
+                return nodes;
+              })()}
+            </div>
+            <Textarea
+              value={text}
+              onChange={(e) => handleTextChange(e.target.value)}
+              onScroll={(e) => {
+                if (mirrorRef.current) mirrorRef.current.scrollTop = e.currentTarget.scrollTop;
+              }}
+              rows={16}
+              className="relative bg-transparent font-mono text-sm leading-6 dark:bg-transparent"
+              aria-label="Document text"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+            />
+          </div>
+          {highlightSpans.length > 0 && (
+            <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+              {highlightSpans.length} highlighted spans · a plain list is available in the Findings tab.
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={runScan} disabled={status === "scanning" || !text}>
               {status === "scanning" ? "Scanning…" : "Scan locally"}
@@ -474,6 +575,11 @@ export default function AnalysisStudio() {
                   </Button>
                 </div>
               </div>
+              {criticalUnredacted.length > 0 && (
+                <div className="mt-2 rounded-lg border border-red-300 bg-red-50 p-2 text-xs text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
+                  {criticalUnredacted.length} critical finding(s) are not redacted. Approving would send sensitive values to the cloud.
+                </div>
+              )}
               {remaining.length > 0 && (
                 <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
                   {remaining.length} potential entities remain in the sanitized text. Review before approving.
@@ -492,10 +598,20 @@ export default function AnalysisStudio() {
                   <pre className="mt-2 max-h-[380px] overflow-auto rounded bg-slate-100 p-2 font-mono text-xs dark:bg-slate-800" data-testid="payload-preview">
                     {composePrompt(payload)}
                   </pre>
+                  {overCap && (
+                    <div className="mt-2 rounded-lg border border-red-300 bg-red-50 p-2 text-xs text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
+                      This payload exceeds the {getConfig().maxPayloadChars}-character cloud limit. Shorten the document; chunking is not available yet.
+                    </div>
+                  )}
+                  {criticalUnredacted.length > 0 && (
+                    <div className="mt-2 rounded-lg border border-red-300 bg-red-50 p-2 text-xs text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
+                      {criticalUnredacted.length} critical value(s) are not redacted. Review the Findings tab before approving.
+                    </div>
+                  )}
                   <p className="mt-2 text-xs text-slate-500">Hash: {payloadHash} · {payload.document.length} chars</p>
                   <p className="mt-1 text-xs text-slate-500">Model: {configuredCloudModelLabel()}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <Button size="sm" onClick={createNewApproval} disabled={!!approval && approvalValid}>
+                    <Button size="sm" onClick={createNewApproval} disabled={(!!approval && approvalValid) || overCap || criticalUnredacted.length > 0}>
                       {approvalValid ? "Already approved" : "Approve this payload"}
                     </Button>
                     <Button size="sm" variant="secondary" onClick={() => navigator.clipboard?.writeText(composePrompt(payload))}>
@@ -515,9 +631,19 @@ export default function AnalysisStudio() {
               ) : (
                 <div className="mt-2 space-y-2 rounded-lg border border-slate-200 p-3 dark:border-slate-700" data-testid="approval-card">
                   <div className="flex items-center gap-2">
-                    <Badge tone={approvalValid ? "green" : "amber"}>{approvalValid ? "Valid" : "Expired / used"}</Badge>
-                    <span className="text-sm">{seconds}s remaining</span>
+                    <Badge tone={approvalState === "approved" || approvalState === "expiring" ? "green" : "amber"}>
+                      {approvalState === "approved" ? "Approved" : approvalState === "expiring" ? "Expiring soon" : approvalState === "expired" ? "Expired" : approvalState === "used" ? "Used" : "Revoked"}
+                    </Badge>
+                    {(approvalState === "approved" || approvalState === "expiring") && (
+                      <span className="text-sm">{seconds}s remaining</span>
+                    )}
                   </div>
+                  {approvalState === "expiring" && (
+                    <p className="text-xs text-amber-700 dark:text-amber-300">Less than a minute left. Run now or approve again.</p>
+                  )}
+                  {approvalState === "expired" && (
+                    <p className="text-xs text-amber-700 dark:text-amber-300">This approval expired. Re-approve the payload to continue.</p>
+                  )}
                   <dl className="grid grid-cols-2 gap-1 text-xs text-slate-500">
                     <dt>Payload hash</dt><dd className="font-mono">{shortHash(approval.payloadHash)}</dd>
                     <dt>Revision</dt><dd>{approval.revision}</dd>
@@ -528,9 +654,17 @@ export default function AnalysisStudio() {
                     Any edit to the document, findings or payload invalidates this approval.
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" onClick={runCloud} disabled={!approvalValid || status === "running"}>
+                    <Button
+                      size="sm"
+                      onClick={runCloud}
+                      disabled={approvalState !== "approved" && approvalState !== "expiring" ? true : status === "running" || overCap || criticalUnredacted.length > 0}
+                      title={overCap ? "Payload exceeds the cloud size limit" : criticalUnredacted.length > 0 ? "Critical values are not redacted" : approvalState === "expired" ? "Approval expired — re-approve" : undefined}
+                    >
                       {status === "running" ? "Running…" : "Run cloud analysis"}
                     </Button>
+                    {(approvalState === "expired" || approvalState === "used" || approvalState === "revoked") && (
+                      <Button size="sm" onClick={createNewApproval}>Re-approve</Button>
+                    )}
                     <Button size="sm" variant="secondary" onClick={revoke}>Revoke</Button>
                   </div>
                 </div>

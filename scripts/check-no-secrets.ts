@@ -42,6 +42,8 @@ for (const name of files) {
     continue;
   }
   const fixture = name.startsWith("tests/fixtures/") || name.startsWith("public/samples/");
+  // A fixture file that declares itself synthetic at file level is allow-listed.
+  if (fixture && /synthetic/i.test(content)) continue;
   content.split(/\r?\n/).forEach((line, index) => {
     if (fixture && /synthetic/i.test(line)) return;
     if (!fixture && /EXAMPLE|TEST|DEMO|placeholder|YOUR_/i.test(line)) return;

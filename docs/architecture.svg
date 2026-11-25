@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" width="980" height="520" role="img" aria-labelledby="t d">
+  <title id="t">ShieldDesk architecture</title>
+  <desc id="d">Raw text stays in the browser. Only an approved sanitized payload reaches Firebase AI Logic; the backend receives metadata only.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, sans-serif; fill: #0f172a; }
+    .box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 12; }
+    .device { fill: #f0fdfa; stroke: #0d9488; }
+    .cloud { fill: #eff6ff; stroke: #3b82f6; }
+    .gate { fill: #fffbeb; stroke: #d97706; }
+    .small { font-size: 12px; fill: #475569; }
+    .label { font-size: 14px; font-weight: 600; }
+    .title { font-size: 20px; font-weight: 700; }
+    .arrow { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#a); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="34" class="title">ShieldDesk — privacy boundary</text>
+
+  <rect x="24" y="54" width="600" height="410" class="box device"/>
+  <text x="44" y="82" class="label">BROWSER — device trust boundary</text>
+
+  <rect x="48" y="104" width="250" height="108" class="box"/>
+  <text x="64" y="128" class="label">UI + features</text>
+  <text x="64" y="152" class="small">Workspace · Findings · Payload</text>
+  <text x="64" y="172" class="small">Approval · Inspector · Playground</text>
+  <text x="64" y="192" class="small">Audit · Benchmark · Settings</text>
+
+  <rect x="348" y="104" width="250" height="108" class="box"/>
+  <text x="364" y="128" class="label">Privacy engine (pure TS)</text>
+  <text x="364" y="152" class="small">Deterministic detectors + checksums</text>
+  <text x="364" y="172" class="small">Merge · placeholders · redaction</text>
+  <text x="364" y="192" class="small">Re-identification (local only)</text>
+
+  <rect x="48" y="250" width="250" height="108" class="box"/>
+  <text x="64" y="274" class="label">Storage — IndexedDB</text>
+  <text x="64" y="298" class="small">Raw document text (only here)</text>
+  <text x="64" y="318" class="small">Findings · runs · audit metadata</text>
+  <text x="64" y="338" class="small">Placeholder map (memory by default)</text>
+
+  <rect x="348" y="250" width="250" height="108" class="box"/>
+  <text x="364" y="274" class="label">Inference layer</text>
+  <text x="364" y="298" class="small">Capability · router policy · timeouts</text>
+  <text x="364" y="318" class="small">Gateway (only door to the cloud)</text>
+  <text x="364" y="338" class="small">Observed source · error taxonomy</text>
+
+  <rect x="150" y="392" width="370" height="52" class="box gate"/>
+  <text x="170" y="414" class="label">APPROVAL GATE</text>
+  <text x="170" y="433" class="small">SHA-256 hash + revision + expiry + single-use nonce</text>
+
+  <path class="arrow" d="M 298 158 L 348 158"/>
+  <path class="arrow" d="M 348 204 L 173 250"/>
+  <path class="arrow" d="M 473 212 L 473 250"/>
+  <path class="arrow" d="M 473 358 L 473 392"/>
+  <path class="arrow" d="M 520 418 L 664 418"/>
+
+  <rect x="664" y="300" width="292" height="104" class="box cloud"/>
+  <text x="682" y="324" class="label">Firebase AI Logic</text>
+  <text x="682" y="348" class="small">Hybrid modes · observed source</text>
+  <text x="682" y="368" class="small">App Check · Auth · Remote Config</text>
+  <text x="682" y="388" class="small">Only the approved payload is sent</text>
+
+  <rect x="664" y="430" width="292" height="52" class="box"/>
+  <text x="682" y="452" class="label">Optional backend</text>
+  <text x="682" y="470" class="small">Metadata only — never raw text</text>
+  <path class="arrow" d="M 810 404 L 810 430"/>
+</svg>

@@ -78,6 +78,8 @@ export default function AnalysisStudio() {
   const [unlockText, setUnlockText] = React.useState("");
   const [showReidentified, setShowReidentified] = React.useState(false);
   const [unknownTokens, setUnknownTokens] = React.useState<string[]>([]);
+  const [warnings, setWarnings] = React.useState<string[]>([]);
+  const [showFullResult, setShowFullResult] = React.useState(false);
   const [caps, setCaps] = React.useState<CapabilityStatus>({ status: "checking" });
   const [localNotice, setLocalNotice] = React.useState<string | null>(null);
   const [now, setNow] = React.useState(Date.now());
@@ -141,6 +143,7 @@ export default function AnalysisStudio() {
     setResult(null);
     setObservedSource(null);
     setSimulated(false);
+    setWarnings([]);
     setStatus("idle");
   }, []);
 
@@ -278,6 +281,7 @@ export default function AnalysisStudio() {
       setResult(DEMO_SCRIPTED_RESULT);
       setObservedSource(null);
       setSimulated(true);
+      setWarnings([]);
       setLatencyMs(null);
       setStatus("done");
       setTab("result");
@@ -308,6 +312,8 @@ export default function AnalysisStudio() {
       return;
     }
     setResult(response.value.text);
+    setWarnings(response.value.warnings);
+    setShowFullResult(false);
     setObservedSource(response.value.observedSource);
     setLatencyMs(response.value.latencyMs);
     setStatus("done");
@@ -387,6 +393,11 @@ export default function AnalysisStudio() {
     (f) => f.severity === "critical" && effectiveFindings([f]).length === 0,
   );
   const overCap = !!payload && payload.document.length > getConfig().maxPayloadChars;
+  const fullResultText = showReidentified && reidentified !== null ? reidentified : result;
+  const DISPLAY_CAP = 20_000;
+  const displayText = fullResultText && !showFullResult && fullResultText.length > DISPLAY_CAP
+    ? `${fullResultText.slice(0, DISPLAY_CAP)}\n\n… output truncated. Use “Show more” to see the rest.`
+    : fullResultText;
   const currentStep = !text ? 0 : findings.length === 0 ? 1 : !payloadHash ? 2 : !approvalValid ? 3 : 4;
   const steps = ["Write", "Scan", "Review", "Approve", "Analyze"];
   const highlightSpans = findings
@@ -699,9 +710,19 @@ export default function AnalysisStudio() {
                       </>
                     )}
                   </div>
+                  {warnings.map((warning) => (
+                    <p key={warning} className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+                      {warning}
+                    </p>
+                  ))}
                   <pre className="mt-2 max-h-[360px] overflow-auto whitespace-pre-wrap rounded bg-slate-100 p-2 text-sm dark:bg-slate-800" data-testid="analysis-result">
-                    {showReidentified && reidentified !== null ? reidentified : result}
+                    {displayText}
                   </pre>
+                  {fullResultText && fullResultText.length > DISPLAY_CAP && (
+                    <Button size="sm" variant="secondary" className="mt-2" onClick={() => setShowFullResult((v) => !v)}>
+                      {showFullResult ? "Show less" : "Show more"}
+                    </Button>
+                  )}
                   <label className="mt-2 flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"

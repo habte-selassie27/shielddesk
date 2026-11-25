@@ -36,6 +36,25 @@ export default tseslint.config(
       ],
     },
   },
+  // Firebase SDK imports belong in inference/ only (AGENTS.md §4.2).
+  {
+    files: [
+      "frontend/src/components/**/*.{ts,tsx}",
+      "frontend/src/pages/**/*.{ts,tsx}",
+      "frontend/src/layouts/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["firebase/*"], message: "Firebase SDK imports are only allowed in inference/." },
+            { group: ["firebase/ai"], message: "Firebase AI Logic may only be imported inside inference/." },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ["frontend/src/storage/**/*.ts"],
     rules: {

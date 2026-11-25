@@ -1,26 +1,53 @@
 # Submission tracker
 
-The official BuildHybridAI 2026 rubric page could not be retrieved while building. Fill this in from the official rules before submitting; until then treat the weights below as assumptions.
+Source: `AGENTS.md` Part 1.3 (official Devpost page), `Infra.md` Parts 14–18.
+If the Devpost page changes, the official page wins.
 
-| Criterion | Official weight | Assumed weight |
-|---|---|---|
-| Real hybrid inference use | unknown | 25% |
-| Privacy design / responsible AI | unknown | 25% |
-| Technical quality | unknown | 20% |
-| Product / UX polish | unknown | 15% |
-| Presentation / demo | unknown | 15% |
+## Deadlines
 
-- Submission deadline (with timezone): **unknown — fill from official rules**
-- Required artifacts (video length, repo, live link, form fields): **unknown**
-- Required tech: Firebase AI Logic (confirmed from brief); App Check required for AI Logic since 2026-11-02.
-- Team size / eligibility: **unknown**
-- Prize tracks: **unknown**
+| Item | Value |
+|---|---|
+| Official deadline | **Dec 1, 2026, 01:00 GMT+3** |
+| Internal submit target | **Mon Nov 30, 2026, ~18:00 EAT** |
+| Feature freeze | **Sun Nov 29, 20:00** |
+| Submit early | ≥ 4 hours before the deadline |
 
-## Fields to complete
+## Judging criteria (weights not published — treat as roughly equal)
 
-- Project: ShieldDesk
-- Tagline: Confidential documents, analyzed without handing them over.
-- Links: live demo, GitHub repo, demo video.
-- Screenshots: Landing, Workspace findings, Payload + approval, Inspector, Benchmark.
-- "What's still broken": honest list from README limitations.
-- Submit early; verify links logged out.
+| Criterion | What we do about it |
+|---|---|
+| Technological Implementation | All four hybrid modes, observed source, gateway, Inspector, tests |
+| Design | One coherent flow, explicit states, accessibility, polish |
+| Potential Impact | Paralegal persona, measured leak rate, published benchmark |
+| Quality of the Idea | Hybrid routing as the privacy mechanism, not a cost trick |
+
+## Hard requirements
+
+- Gen AI app using **Firebase AI Logic**; App Check required (debug tokens accepted).
+- Platform: **Web (Chrome)** with Gemini Nano via Firebase AI Logic.
+- Public repo with a detectable open-source license (Apache-2.0) shown in About.
+- Repo must show Firebase AI Logic imported and called at runtime, with run instructions.
+- Demo video **≤ 3 minutes**, public on YouTube, English or English subtitles.
+- Text description covering Firebase AI Logic usage, features and value proposition.
+- Hosted URL strongly encouraged; free to use; all materials in English.
+
+## Fields to fill before submitting
+
+| Field | Value |
+|---|---|
+| Project name | ShieldDesk |
+| Tagline | Confidential documents, analyzed without handing them over. |
+| Short description | Privacy-first hybrid AI document workspace: local inspection, human-approved sanitized payload, observed inference source. |
+| Live demo URL | _fill after deploy_ |
+| GitHub repo URL | _fill after making the repo public_ |
+| Demo video URL | _fill after public YouTube upload with captions_ |
+| Screenshots | Landing, Workspace findings, Payload + approval, Inspector, Benchmark (in `docs/screenshots/`) |
+| "What's still broken" | Copy the honest limitations from README; mention local-model availability and detector misses. |
+
+## Pre-submit
+
+- [ ] Run `npm run check:secrets`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`.
+- [ ] Deploy and run `npm run smoke` with `SMOKE_URL` set to the hosted URL.
+- [ ] Re-open the live link and video logged out / in incognito.
+- [ ] Confirm the Apache-2.0 badge appears in the repo About section.
+- [ ] Tag the submission commit `submission-2026-11-30`.

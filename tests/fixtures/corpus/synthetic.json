@@ -1,0 +1,942 @@
+{
+  "seed": 2026,
+  "note": "All values are synthetic test data.",
+  "documents": [
+    {
+      "id": "vendor_001",
+      "genre": "vendor",
+      "text": "VENDOR RECORD 1\nThis synthetic document is used for detector evaluation only.\nField: contact1@northwind.example end.\nField: +1 (555) 0112-3145 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk-TEST-SHORT1ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "contact1@northwind.example",
+          "start": 85,
+          "end": 111
+        },
+        {
+          "type": "phone",
+          "value": "+1 (555) 0112-3145",
+          "start": 124,
+          "end": 142
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 155,
+          "end": 182
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 195,
+          "end": 214
+        },
+        {
+          "type": "secret",
+          "value": "sk-TEST-SHORT1ABCDEF123456",
+          "start": 227,
+          "end": 258
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 271,
+          "end": 283
+        },
+        {
+          "type": "identifier",
+          "value": "123-45-6789",
+          "start": 296,
+          "end": 307
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 320,
+          "end": 337
+        }
+      ]
+    },
+    {
+      "id": "vendor_002",
+      "genre": "vendor",
+      "text": "VENDOR RECORD 2\nThis synthetic document is used for detector evaluation only.\nField: contact2@northwind.example end.\nField: +1 (555) 0122-3245 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk-TEST-SHORT2ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "contact2@northwind.example",
+          "start": 85,
+          "end": 111
+        },
+        {
+          "type": "phone",
+          "value": "+1 (555) 0122-3245",
+          "start": 124,
+          "end": 142
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 155,
+          "end": 182
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 195,
+          "end": 214
+        },
+        {
+          "type": "secret",
+          "value": "sk-TEST-SHORT2ABCDEF123456",
+          "start": 227,
+          "end": 258
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 271,
+          "end": 283
+        },
+        {
+          "type": "identifier",
+          "value": "123-45-6789",
+          "start": 296,
+          "end": 307
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 320,
+          "end": 337
+        }
+      ]
+    },
+    {
+      "id": "vendor_003",
+      "genre": "vendor",
+      "text": "VENDOR RECORD 3\nThis synthetic document is used for detector evaluation only.\nField: contact3@northwind.example end.\nField: +1 (555) 0132-3345 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk-TEST-SHORT3ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "contact3@northwind.example",
+          "start": 85,
+          "end": 111
+        },
+        {
+          "type": "phone",
+          "value": "+1 (555) 0132-3345",
+          "start": 124,
+          "end": 142
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 155,
+          "end": 182
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 195,
+          "end": 214
+        },
+        {
+          "type": "secret",
+          "value": "sk-TEST-SHORT3ABCDEF123456",
+          "start": 227,
+          "end": 258
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 271,
+          "end": 283
+        },
+        {
+          "type": "identifier",
+          "value": "123-45-6789",
+          "start": 296,
+          "end": 307
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 320,
+          "end": 337
+        }
+      ]
+    },
+    {
+      "id": "vendor_004",
+      "genre": "vendor",
+      "text": "VENDOR RECORD 4\nThis synthetic document is used for detector evaluation only.\nField: contact4@northwind.example end.\nField: +1 (555) 0142-3445 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk-TEST-SHORT4ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "contact4@northwind.example",
+          "start": 85,
+          "end": 111
+        },
+        {
+          "type": "phone",
+          "value": "+1 (555) 0142-3445",
+          "start": 124,
+          "end": 142
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 155,
+          "end": 182
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 195,
+          "end": 214
+        },
+        {
+          "type": "secret",
+          "value": "sk-TEST-SHORT4ABCDEF123456",
+          "start": 227,
+          "end": 258
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 271,
+          "end": 283
+        },
+        {
+          "type": "identifier",
+          "value": "123-45-6789",
+          "start": 296,
+          "end": 307
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 320,
+          "end": 337
+        }
+      ]
+    },
+    {
+      "id": "vendor_005",
+      "genre": "vendor",
+      "text": "VENDOR RECORD 5\nThis synthetic document is used for detector evaluation only.\nField: contact5@northwind.example end.\nField: +1 (555) 0152-3545 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk-TEST-SHORT5ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "contact5@northwind.example",
+          "start": 85,
+          "end": 111
+        },
+        {
+          "type": "phone",
+          "value": "+1 (555) 0152-3545",
+          "start": 124,
+          "end": 142
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 155,
+          "end": 182
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 195,
+          "end": 214
+        },
+        {
+          "type": "secret",
+          "value": "sk-TEST-SHORT5ABCDEF123456",
+          "start": 227,
+          "end": 258
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 271,
+          "end": 283
+        },
+        {
+          "type": "identifier",
+          "value": "123-45-6789",
+          "start": 296,
+          "end": 307
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 320,
+          "end": 337
+        }
+      ]
+    },
+    {
+      "id": "vendor_006",
+      "genre": "vendor",
+      "text": "VENDOR RECORD 6\nThis synthetic document is used for detector evaluation only.\nField: contact6@northwind.example end.\nField: +1 (555) 0162-3645 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk-TEST-SHORT6ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "contact6@northwind.example",
+          "start": 85,
+          "end": 111
+        },
+        {
+          "type": "phone",
+          "value": "+1 (555) 0162-3645",
+          "start": 124,
+          "end": 142
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 155,
+          "end": 182
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 195,
+          "end": 214
+        },
+        {
+          "type": "secret",
+          "value": "sk-TEST-SHORT6ABCDEF123456",
+          "start": 227,
+          "end": 258
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 271,
+          "end": 283
+        },
+        {
+          "type": "identifier",
+          "value": "123-45-6789",
+          "start": 296,
+          "end": 307
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 320,
+          "end": 337
+        }
+      ]
+    },
+    {
+      "id": "vendor_007",
+      "genre": "vendor",
+      "text": "VENDOR RECORD 7\nThis synthetic document is used for detector evaluation only.\nField: contact7@northwind.example end.\nField: +1 (555) 0172-3745 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk-TEST-SHORT7ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "contact7@northwind.example",
+          "start": 85,
+          "end": 111
+        },
+        {
+          "type": "phone",
+          "value": "+1 (555) 0172-3745",
+          "start": 124,
+          "end": 142
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 155,
+          "end": 182
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 195,
+          "end": 214
+        },
+        {
+          "type": "secret",
+          "value": "sk-TEST-SHORT7ABCDEF123456",
+          "start": 227,
+          "end": 258
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 271,
+          "end": 283
+        },
+        {
+          "type": "identifier",
+          "value": "123-45-6789",
+          "start": 296,
+          "end": 307
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 320,
+          "end": 337
+        }
+      ]
+    },
+    {
+      "id": "vendor_008",
+      "genre": "vendor",
+      "text": "VENDOR RECORD 8\nThis synthetic document is used for detector evaluation only.\nField: contact8@northwind.example end.\nField: +1 (555) 0182-3845 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk-TEST-SHORT8ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "contact8@northwind.example",
+          "start": 85,
+          "end": 111
+        },
+        {
+          "type": "phone",
+          "value": "+1 (555) 0182-3845",
+          "start": 124,
+          "end": 142
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 155,
+          "end": 182
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 195,
+          "end": 214
+        },
+        {
+          "type": "secret",
+          "value": "sk-TEST-SHORT8ABCDEF123456",
+          "start": 227,
+          "end": 258
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 271,
+          "end": 283
+        },
+        {
+          "type": "identifier",
+          "value": "123-45-6789",
+          "start": 296,
+          "end": 307
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 320,
+          "end": 337
+        }
+      ]
+    },
+    {
+      "id": "hr_001",
+      "genre": "hr",
+      "text": "HR RECORD 1\nThis synthetic document is used for detector evaluation only.\nField: hr1@clinic.example end.\nField: +44 20 7946 0158 end.\nField: 101-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "hr1@clinic.example",
+          "start": 81,
+          "end": 99
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0158",
+          "start": 112,
+          "end": 128
+        },
+        {
+          "type": "identifier",
+          "value": "101-45-6789",
+          "start": 141,
+          "end": 152
+        },
+        {
+          "type": "name",
+          "value": "Mr. Daniel Alemu",
+          "start": 165,
+          "end": 181
+        }
+      ]
+    },
+    {
+      "id": "hr_002",
+      "genre": "hr",
+      "text": "HR RECORD 2\nThis synthetic document is used for detector evaluation only.\nField: hr2@clinic.example end.\nField: +44 20 7946 0258 end.\nField: 102-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "hr2@clinic.example",
+          "start": 81,
+          "end": 99
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0258",
+          "start": 112,
+          "end": 128
+        },
+        {
+          "type": "identifier",
+          "value": "102-45-6789",
+          "start": 141,
+          "end": 152
+        },
+        {
+          "type": "name",
+          "value": "Mr. Daniel Alemu",
+          "start": 165,
+          "end": 181
+        }
+      ]
+    },
+    {
+      "id": "hr_003",
+      "genre": "hr",
+      "text": "HR RECORD 3\nThis synthetic document is used for detector evaluation only.\nField: hr3@clinic.example end.\nField: +44 20 7946 0358 end.\nField: 103-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "hr3@clinic.example",
+          "start": 81,
+          "end": 99
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0358",
+          "start": 112,
+          "end": 128
+        },
+        {
+          "type": "identifier",
+          "value": "103-45-6789",
+          "start": 141,
+          "end": 152
+        },
+        {
+          "type": "name",
+          "value": "Mr. Daniel Alemu",
+          "start": 165,
+          "end": 181
+        }
+      ]
+    },
+    {
+      "id": "hr_004",
+      "genre": "hr",
+      "text": "HR RECORD 4\nThis synthetic document is used for detector evaluation only.\nField: hr4@clinic.example end.\nField: +44 20 7946 0458 end.\nField: 104-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "hr4@clinic.example",
+          "start": 81,
+          "end": 99
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0458",
+          "start": 112,
+          "end": 128
+        },
+        {
+          "type": "identifier",
+          "value": "104-45-6789",
+          "start": 141,
+          "end": 152
+        },
+        {
+          "type": "name",
+          "value": "Mr. Daniel Alemu",
+          "start": 165,
+          "end": 181
+        }
+      ]
+    },
+    {
+      "id": "hr_005",
+      "genre": "hr",
+      "text": "HR RECORD 5\nThis synthetic document is used for detector evaluation only.\nField: hr5@clinic.example end.\nField: +44 20 7946 0558 end.\nField: 105-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "hr5@clinic.example",
+          "start": 81,
+          "end": 99
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0558",
+          "start": 112,
+          "end": 128
+        },
+        {
+          "type": "identifier",
+          "value": "105-45-6789",
+          "start": 141,
+          "end": 152
+        },
+        {
+          "type": "name",
+          "value": "Mr. Daniel Alemu",
+          "start": 165,
+          "end": 181
+        }
+      ]
+    },
+    {
+      "id": "hr_006",
+      "genre": "hr",
+      "text": "HR RECORD 6\nThis synthetic document is used for detector evaluation only.\nField: hr6@clinic.example end.\nField: +44 20 7946 0658 end.\nField: 106-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "hr6@clinic.example",
+          "start": 81,
+          "end": 99
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0658",
+          "start": 112,
+          "end": 128
+        },
+        {
+          "type": "identifier",
+          "value": "106-45-6789",
+          "start": 141,
+          "end": 152
+        },
+        {
+          "type": "name",
+          "value": "Mr. Daniel Alemu",
+          "start": 165,
+          "end": 181
+        }
+      ]
+    },
+    {
+      "id": "hr_007",
+      "genre": "hr",
+      "text": "HR RECORD 7\nThis synthetic document is used for detector evaluation only.\nField: hr7@clinic.example end.\nField: +44 20 7946 0758 end.\nField: 107-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "hr7@clinic.example",
+          "start": 81,
+          "end": 99
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0758",
+          "start": 112,
+          "end": 128
+        },
+        {
+          "type": "identifier",
+          "value": "107-45-6789",
+          "start": 141,
+          "end": 152
+        },
+        {
+          "type": "name",
+          "value": "Mr. Daniel Alemu",
+          "start": 165,
+          "end": 181
+        }
+      ]
+    },
+    {
+      "id": "hr_008",
+      "genre": "hr",
+      "text": "HR RECORD 8\nThis synthetic document is used for detector evaluation only.\nField: hr8@clinic.example end.\nField: +44 20 7946 0858 end.\nField: 108-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "hr8@clinic.example",
+          "start": 81,
+          "end": 99
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0858",
+          "start": 112,
+          "end": 128
+        },
+        {
+          "type": "identifier",
+          "value": "108-45-6789",
+          "start": 141,
+          "end": 152
+        },
+        {
+          "type": "name",
+          "value": "Mr. Daniel Alemu",
+          "start": 165,
+          "end": 181
+        }
+      ]
+    },
+    {
+      "id": "email_001",
+      "genre": "email",
+      "text": "EMAIL RECORD 1\nThis synthetic document is used for detector evaluation only.\nField: analyst1@brightpath.example end.\nField: 10.12.4.2 end.\nField: ghp-X-SHORT1ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst1@brightpath.example",
+          "start": 84,
+          "end": 111
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.2",
+          "start": 124,
+          "end": 133
+        },
+        {
+          "type": "secret",
+          "value": "ghp-X-SHORT1ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          "start": 146,
+          "end": 184
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 197,
+          "end": 216
+        }
+      ]
+    },
+    {
+      "id": "email_002",
+      "genre": "email",
+      "text": "EMAIL RECORD 2\nThis synthetic document is used for detector evaluation only.\nField: analyst2@brightpath.example end.\nField: 10.12.4.3 end.\nField: ghp-X-SHORT2ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst2@brightpath.example",
+          "start": 84,
+          "end": 111
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.3",
+          "start": 124,
+          "end": 133
+        },
+        {
+          "type": "secret",
+          "value": "ghp-X-SHORT2ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          "start": 146,
+          "end": 184
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 197,
+          "end": 216
+        }
+      ]
+    },
+    {
+      "id": "email_003",
+      "genre": "email",
+      "text": "EMAIL RECORD 3\nThis synthetic document is used for detector evaluation only.\nField: analyst3@brightpath.example end.\nField: 10.12.4.4 end.\nField: ghp-X-SHORT3ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst3@brightpath.example",
+          "start": 84,
+          "end": 111
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.4",
+          "start": 124,
+          "end": 133
+        },
+        {
+          "type": "secret",
+          "value": "ghp-X-SHORT3ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          "start": 146,
+          "end": 184
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 197,
+          "end": 216
+        }
+      ]
+    },
+    {
+      "id": "email_004",
+      "genre": "email",
+      "text": "EMAIL RECORD 4\nThis synthetic document is used for detector evaluation only.\nField: analyst4@brightpath.example end.\nField: 10.12.4.5 end.\nField: ghp-X-SHORT4ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst4@brightpath.example",
+          "start": 84,
+          "end": 111
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.5",
+          "start": 124,
+          "end": 133
+        },
+        {
+          "type": "secret",
+          "value": "ghp-X-SHORT4ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          "start": 146,
+          "end": 184
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 197,
+          "end": 216
+        }
+      ]
+    },
+    {
+      "id": "email_005",
+      "genre": "email",
+      "text": "EMAIL RECORD 5\nThis synthetic document is used for detector evaluation only.\nField: analyst5@brightpath.example end.\nField: 10.12.4.6 end.\nField: ghp-X-SHORT5ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst5@brightpath.example",
+          "start": 84,
+          "end": 111
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.6",
+          "start": 124,
+          "end": 133
+        },
+        {
+          "type": "secret",
+          "value": "ghp-X-SHORT5ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          "start": 146,
+          "end": 184
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 197,
+          "end": 216
+        }
+      ]
+    },
+    {
+      "id": "email_006",
+      "genre": "email",
+      "text": "EMAIL RECORD 6\nThis synthetic document is used for detector evaluation only.\nField: analyst6@brightpath.example end.\nField: 10.12.4.7 end.\nField: ghp-X-SHORT6ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst6@brightpath.example",
+          "start": 84,
+          "end": 111
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.7",
+          "start": 124,
+          "end": 133
+        },
+        {
+          "type": "secret",
+          "value": "ghp-X-SHORT6ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          "start": 146,
+          "end": 184
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 197,
+          "end": 216
+        }
+      ]
+    },
+    {
+      "id": "email_007",
+      "genre": "email",
+      "text": "EMAIL RECORD 7\nThis synthetic document is used for detector evaluation only.\nField: analyst7@brightpath.example end.\nField: 10.12.4.8 end.\nField: ghp-X-SHORT7ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst7@brightpath.example",
+          "start": 84,
+          "end": 111
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.8",
+          "start": 124,
+          "end": 133
+        },
+        {
+          "type": "secret",
+          "value": "ghp-X-SHORT7ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          "start": 146,
+          "end": 184
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 197,
+          "end": 216
+        }
+      ]
+    },
+    {
+      "id": "email_008",
+      "genre": "email",
+      "text": "EMAIL RECORD 8\nThis synthetic document is used for detector evaluation only.\nField: analyst8@brightpath.example end.\nField: 10.12.4.9 end.\nField: ghp-X-SHORT8ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst8@brightpath.example",
+          "start": 84,
+          "end": 111
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.9",
+          "start": 124,
+          "end": 133
+        },
+        {
+          "type": "secret",
+          "value": "ghp-X-SHORT8ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          "start": 146,
+          "end": 184
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 197,
+          "end": 216
+        }
+      ]
+    }
+  ]
+}

@@ -2,8 +2,8 @@
 // Deterministic synthetic-corpus evaluation. All values are fictional test data.
 // Results are COMPUTED from the real detectors, never hard-coded.
 
-import type { FindingCategory } from "@/src/domain/types";
-import { scanText, applyRedactions } from "@/src/privacy/scanner";
+import type { FindingCategory } from "../domain/types";
+import { scanText, applyRedactions } from "../privacy/scanner";
 
 export interface CorpusEntity {
   type: FindingCategory;
@@ -51,7 +51,7 @@ const HARD_NEGATIVES = [
   "Reference 12345 only",
 ];
 
-function buildCorpus(): SyntheticDoc[] {
+export function buildCorpus(): SyntheticDoc[] {
   const docs: SyntheticDoc[] = [];
   for (const genre of Object.keys(TEMPLATES)) {
     for (let i = 1; i <= 8; i += 1) {

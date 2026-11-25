@@ -20,11 +20,14 @@ import { CLOUD_ANALYSIS_SYSTEM, CLOUD_TASK_PROMPTS, PROMPT_VERSION, type CloudTa
 import { composePrompt } from "@/src/domain/payload";
 import { runApprovedCloud } from "@/src/inference/adapter";
 import { getConfig } from "@/src/inference/config";
+import { scanText } from "@/src/privacy/scanner";
 
 export interface CloudResult {
   text: string;
   observedSource: InferenceSource;
   latencyMs: number;
+  /** Non-fatal integrity findings, shown in the UI. Output is never auto-reidentified. */
+  warnings: string[];
 }
 
 export interface InferenceExecutor {
@@ -219,6 +222,21 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
     return block("unverified_source", "untrusted");
   }
 
+  // Post-checks (Backend.md §10): placeholder integrity and an output leak scan.
+  // These are warnings, not reasons to trust an unverified source (already excluded).
+  const issued = new Set(payload.document.match(/\[[A-Z]+_\d+\]/g) ?? []);
+  const unknownPlaceholders = Array.from(
+    new Set((outcome.text.match(/\[[A-Z]+_\d+\]/g) ?? []).filter((token) => !issued.has(token))),
+  );
+  const outputFindings = scanText(outcome.text).length;
+  const warnings: string[] = [];
+  if (unknownPlaceholders.length > 0) {
+    warnings.push(`The response used placeholders we did not issue: ${unknownPlaceholders.join(", ")}. They were left unchanged.`);
+  }
+  if (outputFindings > 0) {
+    warnings.push(`The response contains ${outputFindings} pattern(s) that look sensitive. Review it before sharing.`);
+  }
+
   const run: Run = {
     id: newId("run"),
     policy: "approved-hybrid",
@@ -254,10 +272,12 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
       inputChars: payload.document.length,
       promptVersion: PROMPT_VERSION,
       task: args.task,
+      outputFindings,
+      unknownPlaceholders: unknownPlaceholders.length,
     },
   });
 
-  return ok({ text: outcome.text, observedSource: outcome.observedSource, latencyMs: outcome.latencyMs });
+  return ok({ text: outcome.text, observedSource: outcome.observedSource, latencyMs: outcome.latencyMs, warnings });
 }
 
 export function unknownFailure(error: unknown): AppError {

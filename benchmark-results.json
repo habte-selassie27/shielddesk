@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-11-25T11:41:49.276Z",
+  "corpusSize": 24,
+  "method": "24 deterministic synthetic documents, span-overlap IoU >= 0.5, rule detector v1.",
+  "metrics": [
+    {
+      "type": "card",
+      "groundTruth": 16,
+      "detected": 16,
+      "truePositives": 16,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "type": "email",
+      "groundTruth": 24,
+      "detected": 24,
+      "truePositives": 24,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "type": "iban",
+      "groundTruth": 8,
+      "detected": 8,
+      "truePositives": 8,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "type": "identifier",
+      "groundTruth": 16,
+      "detected": 40,
+      "truePositives": 16,
+      "precision": 0.4,
+      "recall": 1,
+      "f1": 0.5714285714285715
+    },
+    {
+      "type": "ip",
+      "groundTruth": 16,
+      "detected": 16,
+      "truePositives": 16,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "type": "name",
+      "groundTruth": 16,
+      "detected": 16,
+      "truePositives": 16,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "type": "phone",
+      "groundTruth": 16,
+      "detected": 16,
+      "truePositives": 16,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    {
+      "type": "secret",
+      "groundTruth": 16,
+      "detected": 16,
+      "truePositives": 16,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    }
+  ],
+  "leakRate": 0,
+  "leakCount": 0,
+  "totalEntities": 128,
+  "failures": []
+}

@@ -56,6 +56,8 @@ grep -rn "firebase/ai" frontend/src/inference
 
 ## Architecture
 
+A visual version is in [`docs/architecture.svg`](docs/architecture.svg).
+
 ```
 BROWSER (trust boundary)
   UI (Landing, Overview, Workspace, Privacy, Inspector, Playground, Audit, Benchmark, Settings)
@@ -122,7 +124,13 @@ npm run test        # Vitest unit + integration (incl. gateway, router, approval
 npm run build
 npm run e2e         # Playwright demo/fail-closed/mobile scenarios
 npm run check:secrets
+npm run check:logs
+npm run corpus && npm run bench   # regenerate benchmark-results.json
 ```
+
+Live SDK verification is recorded in [`docs/firebase-api-notes.md`](docs/firebase-api-notes.md)
+and [`docs/contract-test-log.md`](docs/contract-test-log.md). The exact demo
+environment is in [`docs/demo-environment.md`](docs/demo-environment.md).
 
 ## License
 

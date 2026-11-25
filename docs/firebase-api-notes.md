@@ -18,8 +18,11 @@ initializeAppCheck(app, {
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 ```
 
-- App Check is enforced for AI Logic by the console setup flow. Local development uses the debug provider (`self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` or a registered token), **never** an allowlisted localhost reCAPTCHA domain.
-- `initializeAppCheck` must run before AI Logic calls.
+- App Check is enforced for AI Logic by the console setup flow. ShieldDesk selects the credential automatically:
+  - **Production:** `VITE_APPCHECK_SITE_KEY` (reCAPTCHA v3 site key) → `ReCaptchaV3Provider`.
+  - **Local dev:** `VITE_APPCHECK_DEBUG_TOKEN=true` makes the SDK generate a token; set it to a registered token string to pin one. The global `FIREBASE_APPCHECK_DEBUG_TOKEN` is set **before** `initializeAppCheck`. Debug mode is disabled in Vitest (`MODE === "test"`).
+  - **Never** allowlist `localhost` for reCAPTCHA.
+- `initializeAppCheck` must run before AI Logic calls. Cloud runs require `probeAppCheckStatus() === "token_ok"`; anything else blocks.
 
 ## Hybrid mode and model configuration
 

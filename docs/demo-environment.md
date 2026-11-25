@@ -12,7 +12,9 @@
 
 - Chrome desktop **139+** with `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` set to Enabled.
 - On-device model downloaded early (can take several minutes). Confirm `LanguageModel.availability()` returns `available` before recording.
-- Firebase web config in `.env.local`, an App Check site key (production provider or registered debug token), and AI Logic enabled with enforcement on.
+- Firebase web config in `.env.local` (done for project `accessbridge-7645c`), AI Logic enabled with App Check enforcement on.
+- For localhost: `VITE_APPCHECK_DEBUG_TOKEN=true`; open `/spike`, run **Check environment**, then look in the browser console for `Firebase App Check debug token: …`, register it in Firebase console → App Check → Apps → Manage debug tokens, and re-check. Alternatively paste the registered token string into `.env.local`.
+- For the deployed domain: set `VITE_APPCHECK_SITE_KEY` to the reCAPTCHA v3 site key and leave the debug token unset.
 - Open `/spike` (link from Settings → SDK verification) and run A–E. Copy the JSON report into `docs/firebase-api-notes.md` and record the observed source for each mode here.
 - Verify `result.response.inferenceSource` is reported for all four modes in `Playground` and record the values here.
 

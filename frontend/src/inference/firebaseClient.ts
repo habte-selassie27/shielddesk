@@ -4,7 +4,13 @@ import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import { getRemoteConfig, type RemoteConfig } from "firebase/remote-config";
-import { getToken, initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from "firebase/app-check";
+import {
+  CustomProvider,
+  getToken,
+  initializeAppCheck,
+  ReCaptchaV3Provider,
+  type AppCheck,
+} from "firebase/app-check";
 
 export interface FirebaseConfig {
   apiKey: string;
@@ -14,6 +20,7 @@ export interface FirebaseConfig {
   messagingSenderId?: string;
   storageBucket?: string;
   appCheckSiteKey?: string;
+  appCheckDebugToken?: string;
 }
 
 function env(key: string): string | undefined {
@@ -44,6 +51,7 @@ export function readFirebaseConfig(): FirebaseConfig | null {
       env("VITE_APPCHECK_SITE_KEY") ??
       env("VITE_FIREBASE_APP_CHECK_SITE_KEY") ??
       env("NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY"),
+    appCheckDebugToken: env("VITE_APPCHECK_DEBUG_TOKEN"),
   };
 }
 
@@ -89,19 +97,42 @@ export function getFirebaseRemoteConfig(): RemoteConfig | null {
   return remoteConfigInstance;
 }
 
+/** Dev only: a registered debug token, or "true" to have the SDK generate one. */
+function debugModeEnabled(): boolean {
+  const meta = (import.meta as { env?: { DEV?: boolean; MODE?: string } }).env;
+  return Boolean(meta?.DEV && meta?.MODE !== "test");
+}
+
 export function initAppCheck(): AppCheck | null {
   const app = getFirebaseApp();
   const cfg = readFirebaseConfig();
-  if (!app || !cfg?.appCheckSiteKey) return null;
+  if (!app || !cfg) return null;
   if (appCheckInstance) return appCheckInstance;
+
+  const useDebug = debugModeEnabled() && Boolean(cfg.appCheckDebugToken);
+  if (useDebug) {
+    // MUST be set before initializeAppCheck. "true" auto-generates a token that
+    // the SDK logs to the browser console for registration in Firebase console.
+    (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN =
+      cfg.appCheckDebugToken === "true" ? true : cfg.appCheckDebugToken;
+  }
+
+  // Production uses the registered reCAPTCHA site key. Local dev uses the debug
+  // provider; the CustomProvider is never consulted while debug mode is active.
+  const provider = cfg.appCheckSiteKey
+    ? new ReCaptchaV3Provider(cfg.appCheckSiteKey)
+    : useDebug
+      ? new CustomProvider({
+          getToken: async () => {
+            throw new Error("app_check_debug_token_required");
+          },
+        })
+      : null;
+  if (!provider) return null;
+
   try {
-    // Debug token must be set before initialization, on localhost only.
-    const debugToken = env("VITE_APPCHECK_DEBUG_TOKEN");
-    if (import.meta.env?.DEV && debugToken) {
-      (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string }).FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken;
-    }
     appCheckInstance = initializeAppCheck(app, {
-      provider: new ReCaptchaV3Provider(cfg.appCheckSiteKey),
+      provider,
       isTokenAutoRefreshEnabled: true,
     });
     return appCheckInstance;

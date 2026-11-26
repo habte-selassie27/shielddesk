@@ -48,6 +48,15 @@ Note: `only_on_device` inference does **not** require App Check; the adapter was
 fixed so local-only runs no longer fail with 403 when the token is missing. Cloud
 runs still fail closed until a token is registered.
 
+## Content Security Policy
+
+`firebase.json` ships an **enforcing** `Content-Security-Policy` for Hosting. It
+allows self-hosted scripts/styles, reCAPTCHA frames and Firebase/Google API
+connect sources; it does not allow inline scripts or external analytics. If a
+future SDK change breaks the hosted app, change the header key back to
+`Content-Security-Policy-Report-Only`, redeploy, fix the violation from the
+browser console, then switch back to enforcing.
+
 ## Honest fallback for judges without local AI
 
 1. Load the sample document and scan locally (rules only).

@@ -39,7 +39,7 @@ const model = getGenerativeModel(ai, {
 - `HybridParams.inCloudParams` is a `ModelParams`, which requires `model` when supplied.
 - `onDeviceParams.createOptions.initialPrompts` can carry a system instruction for the on-device model. ShieldDesk puts guidance in the prompt instead, to avoid coupling to that shape.
 - Default cloud model (JS SDK v13+): `gemini-3.5-flash-lite`. It can be overridden via `inCloudParams.model`. ShieldDesk reads the id from `VITE_CLOUD_MODEL` / Remote Config and leaves the SDK default when unset. No model id is hard-coded in feature code.
-- On-device web inference requires Firebase AI Logic JS SDK >= 12.5.0, Chrome desktop >= 139 and the flag `#prompt-api-for-gemini-nano-multimodal-input` enabled.
+- On-device web inference requires Firebase AI Logic JS SDK >= 12.5.0. The Chrome Prompt API ships on the **web in Chrome 148** (older notes said 139 + flag; that was the pre-ship/experimental path). The app probes `LanguageModel` directly, so an installed API is authoritative even if the user agent reports an older version. Hardware requirements: desktop OS, ~22 GB free disk, >4 GB VRAM or 16 GB RAM/4 cores, unmetered network for the initial download.
 - `model.initializeDeviceModel(onProgress?)` must be called after a user gesture and before prompts. It can auto-start a several-minute download. `ONLY_ON_DEVICE` waits for the download; prefer modes fall back immediately.
 - On-device limits: single-turn text generation, max 9216 tokens; structured output supported; no chat, tools, multimodal documents, or token counting.
 

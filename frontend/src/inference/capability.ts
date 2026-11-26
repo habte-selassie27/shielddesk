@@ -1,7 +1,7 @@
 // src/inference/capability.ts
-// Honest capability reporting. VERIFIED: on-device web inference requires Chrome desktop
-// 139+ with #prompt-api-for-gemini-nano-multimodal-input enabled, and availability is
-// reported by Chrome's LanguageModel.availability().
+// Honest capability reporting. Current Chrome docs (developer.chrome.com/docs/ai/prompt-api,
+// last updated 2026-10-21) ship the Prompt API on the WEB in Chrome 148. The observed
+// `LanguageModel` API is authoritative; the version is only used to explain why it is absent.
 
 import type { CapabilityStatus } from "@/src/domain/types";
 import { getConfig } from "@/src/inference/config";
@@ -49,18 +49,14 @@ export async function probeLocalCapability(): Promise<CapabilityStatus> {
     return { status: "unknown", message: "Capability check requires a browser.", checkedAt: Date.now() };
   }
   const version = parseChromeVersion();
-  if (version !== null && version < 139) {
-    return {
-      status: "unavailable",
-      message: `On-device inference requires Chrome 139+ (detected Chrome ${version}). Rule-based scanning still works.`,
-      checkedAt: Date.now(),
-    };
-  }
   const lm = languageModel();
   if (!lm) {
+    const hint = version !== null && version < 148
+      ? `The web Prompt API ships in Chrome 148+ (detected Chrome ${version}). `
+      : "This browser does not expose the Chrome Prompt API. ";
     return {
       status: "unavailable",
-      message: "This browser does not expose the Chrome Prompt API. Rule-based scanning still works; local-only AI runs are blocked.",
+      message: `${hint}Rule-based scanning still works; local-only AI runs are blocked.`,
       checkedAt: Date.now(),
     };
   }

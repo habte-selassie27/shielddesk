@@ -92,7 +92,7 @@ Open **Benchmark** in the app. It computes precision/recall/F1 on a deterministi
 
 ## Honest limitations
 
-- On-device inference requires Chrome desktop 139+ with the Prompt API flag and a downloaded model. Capability is probed, never assumed.
+- On-device inference on the web requires Chrome desktop 148+ (current Prompt API ship milestone) with the model downloaded and the device meeting Chrome's hardware requirements. Capability is probed, never assumed.
 - Detectors are regex + checksum rules with measurable false negatives. Names are heuristic.
 - Placeholders preserve document structure; the cloud can still see layout.
 - The placeholder map is memory-only by default and lost on reload.

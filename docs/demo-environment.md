@@ -11,8 +11,8 @@
 
 ## Required for a real hybrid demo
 
-- Chrome desktop **139+** with `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` set to Enabled.
-- On-device model downloaded early (can take several minutes). Confirm `LanguageModel.availability()` returns `available` before recording.
+- Use a **regular Chrome 148+** profile (e.g. Chrome 158). Chrome for Testing 139 does **not** expose the web Prompt API (`self.LanguageModel` is undefined), so it correctly shows `unavailable`.
+- On-device model downloaded early (can take several minutes). Confirm `await LanguageModel.availability()` returns `available` in DevTools before recording. Hardware: desktop OS, ~22 GB free disk, >4 GB VRAM or 16 GB RAM/4 cores.
 - Firebase web config in `.env.local` (done for project `accessbridge-7645c`), AI Logic enabled with App Check enforcement on.
 - For localhost: `VITE_APPCHECK_DEBUG_TOKEN=true`; open `/spike`, run **Check environment**, then look in the browser console for `Firebase App Check debug token: …`, register it in Firebase console → App Check → Apps → Manage debug tokens, and re-check. Alternatively paste the registered token string into `.env.local`.
 - For the deployed domain: set `VITE_APPCHECK_SITE_KEY` to the reCAPTCHA v3 site key and leave the debug token unset.
@@ -21,12 +21,14 @@
 
 ## Why the capability pills can be red
 
-**Local AI unavailable — Chrome 138.** On-device inference via Firebase AI Logic
-requires desktop Chrome **139+** with the Prompt API flag. The app reads
-`navigator.userAgent`, sees 138, and reports `unavailable` rather than attempting
-a doomed call. Update Chrome (or use the demo machine's 139+ profile) and enable
-`chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`. Rules-based scanning
-in the Workspace keeps working regardless.
+**Local AI unavailable — no `LanguageModel` API.** The web Prompt API ships in
+Chrome **148+** (current Chrome docs). Chrome for Testing 139 (the automated-testing
+build) does not expose `self.LanguageModel`, so the app reports `unavailable` rather
+than attempting a doomed call. Use your regular Chrome 158 profile; in DevTools,
+`await LanguageModel.availability()` should return `available` or `downloadable`.
+If it returns `unavailable`, check hardware requirements (~22 GB free disk,
+>4 GB VRAM or 16 GB RAM/4 cores, unmetered network) and `chrome://on-device-internals`.
+Rules-based scanning in the Workspace keeps working regardless.
 
 **App Check token_failed — repeated 403s in the console.** With
 `VITE_APPCHECK_DEBUG_TOKEN=true`, the SDK generates a **new** debug token for each

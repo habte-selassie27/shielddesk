@@ -110,6 +110,7 @@ export default function AnalysisStudio() {
   const [replaceText, setReplaceText] = React.useState("");
   const [caseSensitive, setCaseSensitive] = React.useState(false);
   const [fullscreen, setFullscreen] = React.useState(false);
+  const [assistantText, setAssistantText] = React.useState("");
 
   React.useEffect(() => {
     DocumentStore.get(id).then((d) => {
@@ -220,6 +221,31 @@ export default function AnalysisStudio() {
     }
     handleTextChange(result.text);
     setAnnounce(`Replaced ${result.count} occurrence(s) locally.`);
+  };
+
+  /** Local, deterministic assistance. Never calls an external model or bypasses the Firewall. */
+  const assistant = {
+    explainRisks: () => {
+      const byCategory = findings.reduce<Record<string, number>>((acc, f) => {
+        acc[f.category] = (acc[f.category] ?? 0) + 1;
+        return acc;
+      }, {});
+      const top = Object.entries(byCategory).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      setAssistantText(`Local rule-based review (no AI call): ${findings.length} finding(s) detected. ` +
+        (top.length ? `Most common: ${top.map(([c, n]) => `${c} ×${n}`).join(", ")}. ` : "") +
+        `${findings.filter((f) => f.severity === "critical" || f.severity === "high").length} are high/critical. ` +
+        "Heuristic rules can miss sensitive data — review the original document yourself.");
+    },
+    safePrompt: () => {
+      setAssistantText(payload
+        ? `Approved-safe prompt prepared from the sanitized payload. Only this text is eligible for transmission:\n\n${composePrompt(payload)}`
+        : "No sanitized payload yet. Scan the document, review findings and build the payload first.");
+    },
+    privacyStatus: () => {
+      setAssistantText(`Privacy status: original stored locally; scan ${findings.length > 0 ? "completed" : "not completed"}; ` +
+        `${findings.filter((f) => f.accepted).length} redactions selected; approval ${isApprovalValid(approval, now) ? "valid" : "not valid"}; ` +
+        `cloud transmission ${status === "done" && observedSource === "IN_CLOUD" ? "completed on approved payload" : "not sent"}.`);
+    },
   };
 
   const restoreVersion = (version: VersionSnapshot) => {
@@ -627,6 +653,21 @@ export default function AnalysisStudio() {
             blocked={status === "blocked" || status === "untrusted"}
             modelState={caps.status}
           />
+          <details className="mt-3 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+            <summary className="cursor-pointer text-xs font-medium">Workspace assistant (local rules only)</summary>
+            <p className="mt-1 text-xs text-slate-500">Deterministic, on-device explanations. No model call, no external request, no Firewall bypass.</p>
+            <div className="mt-2 flex flex-wrap gap-1">
+              <Button size="sm" variant="ghost" onClick={assistant.explainRisks}>Explain detected risks</Button>
+              <Button size="sm" variant="ghost" onClick={assistant.safePrompt}>Prepare safe prompt</Button>
+              <Button size="sm" variant="ghost" onClick={assistant.privacyStatus}>Privacy summary</Button>
+            </div>
+            {assistantText && (
+              <div className="mt-2">
+                <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded bg-slate-100 p-2 text-xs dark:bg-slate-800">{assistantText}</pre>
+                <Button size="sm" variant="ghost" onClick={() => void navigator.clipboard?.writeText(assistantText)}>Copy</Button>
+              </div>
+            )}
+          </details>
           <details className="mt-3 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
             <summary className="cursor-pointer text-xs font-medium">Document activity</summary>
             {activity.length === 0 ? (

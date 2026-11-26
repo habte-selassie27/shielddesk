@@ -43,6 +43,12 @@ describe("document library helpers (real state only)", () => {
     expect(filterDocuments(docs, "needs_review", "")).toHaveLength(2);
   });
 
+  it("keeps archived documents out of the library and visible in Archived", () => {
+    const docs = [doc({ title: "Active" }), doc({ title: "Old", archived: true })];
+    expect(filterDocuments(docs, "all", "").map((d) => d.title)).toEqual(["Active"]);
+    expect(filterDocuments(docs, "archived", "").map((d) => d.title)).toEqual(["Old"]);
+  });
+
   it("sorts by name and privacy", () => {
     const docs = [doc({ title: "Z", findings: [] }), doc({ title: "A", findings: [finding()] })];
     expect(sortDocuments(docs, "name")[0].title).toBe("A");

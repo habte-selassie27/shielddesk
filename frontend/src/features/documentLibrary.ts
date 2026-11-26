@@ -3,7 +3,7 @@
 
 import type { StoredDocument } from "@/src/storage/indexeddb";
 
-export type LibraryView = "all" | "recent" | "favorites" | "needs_review" | "protected";
+export type LibraryView = "all" | "recent" | "favorites" | "needs_review" | "protected" | "archived";
 export type LibrarySort = "updated" | "name" | "privacy";
 
 export interface PrivacyState {
@@ -31,7 +31,7 @@ export function filterDocuments(
   collection?: string,
 ): StoredDocument[] {
   const q = search.trim().toLowerCase();
-  let out = docs;
+  let out = view === "archived" ? docs : docs.filter((d) => !d.archived);
   if (collection && collection !== "all") out = out.filter((d) => d.category === collection);
   if (q) out = out.filter((d) => d.title.toLowerCase().includes(q) || d.text.toLowerCase().includes(q));
   const dayAgo = Date.now() - 86_400_000;
@@ -40,6 +40,7 @@ export function filterDocuments(
     case "favorites": return out.filter((d) => d.favorite === true);
     case "needs_review": return out.filter((d) => privacyState(d).state === "needs_review" || privacyState(d).state === "not_scanned");
     case "protected": return out.filter((d) => privacyState(d).state === "protected");
+    case "archived": return out.filter((d) => d.archived === true);
     default: return out;
   }
 }

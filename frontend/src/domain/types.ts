@@ -81,6 +81,8 @@ export interface Document {
   category?: string;
   /** Local-only flag for the Favorites library filter. */
   favorite?: boolean;
+  /** Local-only archive state; archived documents stay in IndexedDB. */
+  archived?: boolean;
   format?: string;
   findings?: Finding[];
   versions?: DocumentVersion[];

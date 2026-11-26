@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
 import {
-  AlertCircle, Check, Copy, Download, FileText, Folder, Grid2X2, LayoutList,
+  AlertCircle, Archive, ArchiveRestore, Check, Copy, Download, FileText, Folder, Grid2X2, LayoutList,
   Pencil, Plus, Search, ShieldCheck, Star, Trash2, UploadCloud, X,
 } from "lucide-react";
 import { Card, Badge } from "@/src/components/ui/primitives";
@@ -21,6 +21,7 @@ const VIEWS: Array<{ id: LibraryView; label: string; icon: React.ReactNode }> = 
   { id: "favorites", label: "Favorites", icon: <Star className="h-4 w-4" /> },
   { id: "needs_review", label: "Needs review", icon: <AlertCircle className="h-4 w-4" /> },
   { id: "protected", label: "Protected", icon: <ShieldCheck className="h-4 w-4" /> },
+  { id: "archived", label: "Archived", icon: <Archive className="h-4 w-4" /> },
 ];
 const COLLECTIONS = ["Personal", "Work", "Projects"];
 
@@ -128,6 +129,11 @@ export default function WorkspacePage() {
   const toggleFavorite = async (doc: StoredDocument) => {
     await saveDoc({ ...doc, favorite: !doc.favorite });
     setAnnounce(doc.favorite ? "Removed from favorites." : "Added to favorites.");
+  };
+
+  const toggleArchive = async (doc: StoredDocument) => {
+    await saveDoc({ ...doc, archived: !doc.archived });
+    setAnnounce(doc.archived ? "Document restored to the library." : "Document archived locally.");
   };
 
   const duplicate = async (doc: StoredDocument) => {
@@ -395,6 +401,9 @@ export default function WorkspacePage() {
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => { setRenamingId(doc.id); setRenameValue(doc.title); }} aria-label={`Rename ${doc.title}`}><Pencil className="h-4 w-4" /></Button>
                         <Button size="sm" variant="ghost" onClick={() => void duplicate(doc)} aria-label={`Duplicate ${doc.title}`}><Copy className="h-4 w-4" /></Button>
+                        <Button size="sm" variant="ghost" onClick={() => void toggleArchive(doc)} aria-label={doc.archived ? `Restore ${doc.title}` : `Archive ${doc.title}`}>
+                          {doc.archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
+                        </Button>
                         <Button size="sm" variant="ghost" onClick={() => setDeleteTarget(doc)} aria-label={`Delete ${doc.title}`}><Trash2 className="h-4 w-4 text-red-600" /></Button>
                       </div>
                     </div>

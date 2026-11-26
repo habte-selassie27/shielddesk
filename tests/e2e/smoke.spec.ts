@@ -156,6 +156,23 @@ test("inspector hybrid lab records an observed source", async ({ page }) => {
   await expect(page.getByRole("cell", { name: "ON_DEVICE" }).first()).toBeVisible({ timeout: 30_000 });
 });
 
+test("assistant explains risks from local rules without an AI call", async ({ page }) => {
+  await openSensitiveDocument(page);
+  await page.getByRole("button", { name: "Scan locally" }).click();
+  await page.getByText("Workspace assistant (local rules only)").click();
+  await page.getByRole("button", { name: "Explain detected risks" }).click();
+  await expect(page.getByText(/Local rule-based review \(no AI call\)/)).toBeVisible();
+});
+
+test("archive state moves a document to the Archived library", async ({ page }) => {
+  await page.goto("/app/workspace");
+  await page.getByLabel("Document title").fill("Old contract");
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await page.getByRole("button", { name: "Archive Old contract" }).click();
+  await page.getByRole("button", { name: "Archived" }).click();
+  await expect(page.getByRole("link", { name: "Old contract" })).toBeVisible();
+});
+
 test("spike harness is labeled and reports environment facts", async ({ page }) => {
   await page.goto("/spike");
   await expect(page.getByText("VERIFICATION HARNESS")).toBeVisible();

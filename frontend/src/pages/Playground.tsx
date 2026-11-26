@@ -10,6 +10,7 @@ import { executeInference } from "@/src/inference/adapter";
 import { scanText } from "@/src/privacy/scanner";
 import { probeCapability } from "@/src/inference/capability";
 import { getConfig } from "@/src/inference/config";
+import { firewallPreflight } from "@/src/features/inferenceOrchestrator";
 import type { CapabilityStatus, InferenceModeId, InferenceSource } from "@/src/domain/types";
 
 const MODES: { id: InferenceModeId; label: string; description: string }[] = [
@@ -50,17 +51,13 @@ export default function Playground() {
   };
 
   const guard = (): boolean => {
-    if (!declaredSafe) {
-      setBlockReason("You must confirm that this text is not confidential.");
-      return false;
-    }
-    const findings = scanText(text).filter((f) => f.severity === "high" || f.severity === "critical");
-    if (findings.length > 0) {
-      setBlockReason(`Blocked: ${findings.length} high/critical findings in this text. Use sanitized text instead.`);
-      return false;
-    }
-    setBlockReason(null);
-    return true;
+    const preflight = firewallPreflight({
+      text,
+      policy: "sanitized_hybrid",
+      declaredNonSensitive: declaredSafe,
+    });
+    setBlockReason(preflight.allowed ? null : `Blocked: ${preflight.reason}`);
+    return preflight.allowed;
   };
 
   const runOne = async (mode: InferenceModeId): Promise<RunRow> => {

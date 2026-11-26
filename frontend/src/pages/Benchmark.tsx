@@ -4,6 +4,42 @@ import * as React from "react";
 import { Card, Badge } from "@/src/components/ui/primitives";
 import { Button } from "@/src/components/ui/Button";
 import { computeBenchmark, type BenchmarkResult } from "@/src/features/benchmark";
+import { AuditStore } from "@/src/features/audit";
+
+function RealLatencyTable() {
+  const [rows, setRows] = React.useState<Array<{ label: string; n: number; median: number | null }>>([]);
+  React.useEffect(() => {
+    void AuditStore.list().then((runs) => {
+      const groups = new Map<string, number[]>();
+      for (const run of runs) {
+        const ms = run.latencyMs ?? run.durationMs;
+        if (typeof ms !== "number" || !run.observedSource) continue;
+        const list = groups.get(run.observedSource) ?? [];
+        list.push(ms);
+        groups.set(run.observedSource, list);
+      }
+      setRows(["ON_DEVICE", "IN_CLOUD"].map((label) => {
+        const values = (groups.get(label) ?? []).sort((a, b) => a - b);
+        const mid = Math.floor(values.length / 2);
+        const median = values.length === 0 ? null
+          : values.length % 2 ? values[mid] : Math.round((values[mid - 1] + values[mid]) / 2);
+        return { label, n: values.length, median };
+      }));
+    });
+  }, []);
+  return (
+    <table className="mt-2 w-full text-sm">
+      <thead><tr className="text-left text-slate-500"><th>Observed source</th><th>Runs</th><th>Median latency</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.label} className="border-t border-slate-200 dark:border-slate-700">
+            <td className="py-1">{r.label}</td><td>{r.n}</td><td>{r.median === null ? "—" : `${r.median} ms`}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
 export default function BenchmarkPage() {
   const [result, setResult] = React.useState<BenchmarkResult | null>(null);
@@ -76,9 +112,10 @@ export default function BenchmarkPage() {
       </Card>
 
       <Card>
-        <h2 className="font-semibold">Local vs cloud latency</h2>
-        <p className="mt-2 text-sm text-slate-500">
-          Median latency from your own observed runs appears on the Overview page. No on-device timing is reported unless a run actually observed ON_DEVICE.
+        <h2 className="font-semibold">Local vs cloud latency (your runs)</h2>
+        <RealLatencyTable />
+        <p className="mt-2 text-xs text-slate-500">
+          Real session measurements from recorded runs only. A mode with no observed executions shows "—"; it is never filled with an estimate.
         </p>
       </Card>
 

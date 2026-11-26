@@ -27,6 +27,7 @@ export interface CloudResult {
   text: string;
   observedSource: InferenceSource;
   latencyMs: number;
+  requestId?: string;
   /** Non-fatal integrity findings, shown in the UI. Output is never auto-reidentified. */
   warnings: string[];
 }
@@ -53,6 +54,14 @@ export interface GatewayDeps {
   executor?: InferenceExecutor;
   clock?: Clock;
   documentId?: string;
+  /** Shared lifecycle context propagated to the run record and audit events. */
+  requestContext?: {
+    requestId: string;
+    policy?: string;
+    findingsCount?: number;
+    redactionCount?: number;
+    approved?: boolean;
+  };
 }
 
 const defaultExecutor: InferenceExecutor = {
@@ -96,6 +105,29 @@ export function resetApprovalLocks(): void {
   consumedApprovals.clear();
 }
 
+function lifecycleFields(deps: GatewayDeps): Partial<Run> {
+  const c = deps.requestContext;
+  if (!c) return {};
+  return {
+    requestId: c.requestId,
+    privacyPolicy: c.policy,
+    findingsCount: c.findingsCount,
+    redactionCount: c.redactionCount,
+    approved: c.approved,
+  };
+}
+
+function lifecycleMeta(deps: GatewayDeps): Record<string, string | number | boolean> {
+  const c = deps.requestContext;
+  if (!c) return {};
+  const out: Record<string, string | number | boolean> = { requestId: c.requestId };
+  if (c.policy) out.policy = c.policy;
+  if (c.findingsCount !== undefined) out.findings = c.findingsCount;
+  if (c.redactionCount !== undefined) out.redactions = c.redactionCount;
+  if (c.approved !== undefined) out.approved = c.approved;
+  return out;
+}
+
 export interface CloudRunArgs {
   approval: Approval;
   payload: SanitizedPayload;
@@ -119,6 +151,7 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
     const failure = appFailure(code);
     const run: Run = {
       id: newId("run"),
+      ...lifecycleFields(deps),
       policy: "approved-hybrid",
       observedMode: "unknown",
       status,
@@ -141,7 +174,7 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
       at: now,
       documentId: deps.documentId ?? approval.documentId,
       runId: run.id,
-      meta: { code, requestedMode: "only_in_cloud", status },
+      meta: { code, requestedMode: "only_in_cloud", status, ...lifecycleMeta(deps) },
     });
     return err(failure);
   };
@@ -206,6 +239,7 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
     // Failed calls require a NEW approval. Never retry with different content.
     const run: Run = {
       id: newId("run"),
+      ...lifecycleFields(deps),
       policy: "approved-hybrid",
       observedMode: "unknown",
       status: "failed",
@@ -228,7 +262,7 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
       at: now,
       documentId: deps.documentId ?? approval.documentId,
       runId: run.id,
-      meta: { code, requestedMode: "only_in_cloud", status: "failed" },
+      meta: { code, requestedMode: "only_in_cloud", status: "failed", ...lifecycleMeta(deps) },
     });
     return err(appFailure(code));
   }
@@ -288,12 +322,19 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
       inputChars: payload.document.length,
       promptVersion: PROMPT_VERSION,
       task: args.task,
+      ...lifecycleMeta(deps),
       outputFindings,
       unknownPlaceholders: unknownPlaceholders.length,
     },
   });
 
-  return ok({ text: outcome.text, observedSource: outcome.observedSource, latencyMs: outcome.latencyMs, warnings });
+  return ok({
+    text: outcome.text,
+    observedSource: outcome.observedSource,
+    latencyMs: outcome.latencyMs,
+    warnings,
+    requestId: deps.requestContext?.requestId,
+  });
 }
 
 export function unknownFailure(error: unknown): AppError {

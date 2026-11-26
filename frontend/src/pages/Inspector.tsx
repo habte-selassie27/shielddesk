@@ -99,13 +99,14 @@ export default function InspectorPage() {
           <table className="w-full min-w-[680px] text-sm">
             <thead>
               <tr className="text-left text-slate-500">
-                <th className="py-2">Time</th><th>Task</th><th>Requested mode</th><th>Observed source</th><th>Model</th><th>Status</th><th>Latency</th><th />
+                <th className="py-2">Time</th><th>Request ID</th><th>Task</th><th>Requested mode</th><th>Observed source</th><th>Model</th><th>Status</th><th>Latency</th><th />
               </tr>
             </thead>
             <tbody>
               {filtered.map((r) => (
                 <tr key={r.id} className="border-t border-slate-200 dark:border-slate-700">
                   <td className="py-2 text-xs">{new Date(r.createdAt).toLocaleTimeString()}</td>
+                  <td className="font-mono text-[11px]">{r.requestId ? r.requestId.slice(0, 14) : "—"}</td>
                   <td>{r.task ?? "—"}</td>
                   <td><ModeBadge mode={r.requestedMode} /></td>
                   <td>{r.observedSource ? <InferenceBadge source={r.observedSource} /> : <Badge tone="amber">UNKNOWN</Badge>}</td>
@@ -133,6 +134,10 @@ export default function InspectorPage() {
               <Button size="sm" variant="ghost" onClick={() => setSelected(null)}>Close</Button>
             </div>
             <dl className="mt-4 space-y-2 text-sm">
+              <div><dt className="text-slate-500">Request id</dt><dd className="font-mono">{selected.requestId ?? "—"}</dd></div>
+              <div><dt className="text-slate-500">Privacy policy</dt><dd>{selected.privacyPolicy ?? selected.policy}</dd></div>
+              <div><dt className="text-slate-500">Findings / redactions</dt><dd>{selected.findingsCount ?? "—"} / {selected.redactionCount ?? "—"}</dd></div>
+              <div><dt className="text-slate-500">Fallback observed</dt><dd>{selected.fallback ? "yes" : "no"}</dd></div>
               <div><dt className="text-slate-500">Run id</dt><dd className="font-mono">{shortId(selected.id, 16)}</dd></div>
               <div><dt className="text-slate-500">Requested mode</dt><dd><ModeBadge mode={selected.requestedMode} /></dd></div>
               <div><dt className="text-slate-500">Observed source</dt><dd><InferenceBadge source={(selected.observedSource ?? "UNKNOWN") as InferenceSource} /></dd></div>

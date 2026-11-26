@@ -106,6 +106,8 @@ export type RunStatus = "pending" | "completed" | "succeeded" | "blocked" | "fai
 
 export interface Run {
   id: string;
+  /** Shared across Workspace action, Firewall decision, inference and Inspector trace. */
+  requestId?: string;
   policy: Policy;
   observedMode: Mode;
   status: RunStatus;
@@ -117,6 +119,11 @@ export interface Run {
   model?: string;
   inferenceSource?: string;
   redactionCount?: number;
+  /** Privacy decision context recorded with the execution (metadata only). */
+  privacyPolicy?: string;
+  findingsCount?: number;
+  approved?: boolean;
+  fallback?: boolean;
   payloadHash?: string;
   documentId?: string;
   errorCode?: string;

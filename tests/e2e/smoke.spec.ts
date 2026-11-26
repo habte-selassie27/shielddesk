@@ -102,6 +102,19 @@ test("Demo Mode labels scripted output and does not claim a real source", async 
   await expect(page.getByTestId("analysis-result")).toContainText(/no inference ran/);
 });
 
+test("one request ID links Workspace result to Inspector trace", async ({ page }) => {
+  await openSensitiveDocument(page);
+  await page.getByRole("button", { name: "Scan locally" }).click();
+  await page.getByRole("button", { name: "Build sanitized payload" }).click();
+  await page.getByRole("button", { name: "Approve this payload" }).click();
+  await page.getByRole("button", { name: "Run cloud analysis" }).click();
+  await expect(page.getByText(/Request ID: req_/)).toBeVisible();
+  const id = (await page.getByText(/Request ID: req_/).first().innerText()).match(/req_[a-z0-9-]+/)?.[0];
+  expect(id).toBeTruthy();
+  await page.getByRole("link", { name: "Inference Inspector" }).click();
+  await expect(page.getByRole("cell", { name: id!.slice(0, 14) })).toBeVisible();
+});
+
 test("privacy before/after shows original and sanitized payload", async ({ page }) => {
   await openSensitiveDocument(page);
   await page.getByRole("button", { name: "Scan locally" }).click();

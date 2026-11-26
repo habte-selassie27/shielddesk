@@ -172,7 +172,7 @@ export default function Privacy() {
                   </Badge>
                   <Badge tone="slate">{f.severity ?? "low"}</Badge>
                   <span className="text-xs text-slate-500">confidence: {f.confidence} · {f.source} · span {f.start}–{f.end}</span>
-                  <span className="font-mono text-xs text-slate-400">
+                  <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     {f.value ? `${f.value.slice(0, 2)}••••${f.value.slice(-1)}` : "—"}
                   </span>
                   <label className="ml-auto flex items-center gap-1 text-xs">

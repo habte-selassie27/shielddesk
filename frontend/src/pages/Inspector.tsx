@@ -158,7 +158,7 @@ export default function InspectorPage() {
                     <span className="absolute -left-[17px] top-1 h-2 w-2 rounded-full bg-teal-500" aria-hidden="true" />
                     <div className="font-medium">{step.label}</div>
                     <div className="text-slate-500">{step.detail}</div>
-                    <time className="text-slate-400">{new Date(step.at).toLocaleTimeString()}</time>
+                    <time className="text-slate-500 dark:text-slate-400">{new Date(step.at).toLocaleTimeString()}</time>
                   </li>
                 ))}
               </ol>

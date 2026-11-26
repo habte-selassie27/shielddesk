@@ -80,7 +80,7 @@ export default function OverviewPage() {
           <h2 className="font-semibold">Median latency</h2>
           <p className="mt-2 text-sm text-slate-500">On-device: {m.medianLatencyMs.local ?? "—"} ms</p>
           <p className="text-sm text-slate-500">Cloud: {m.medianLatencyMs.cloud ?? "—"} ms</p>
-          <p className="mt-2 text-xs text-slate-400">Observed from your own runs only. No estimated or fabricated values.</p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Observed from your own runs only. No estimated or fabricated values.</p>
         </Card>
         <Card>
           <h2 className="font-semibold">Recent activity</h2>
@@ -91,7 +91,7 @@ export default function OverviewPage() {
               {events.slice(0, 8).map((event) => (
                 <li key={event.id} className="flex justify-between gap-2">
                   <span>{event.type}: {event.message}</span>
-                  <span className="shrink-0 text-xs text-slate-400">{new Date(event.at).toLocaleTimeString()}</span>
+                  <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{new Date(event.at).toLocaleTimeString()}</span>
                 </li>
               ))}
             </ul>
@@ -109,7 +109,7 @@ export default function OverviewPage() {
                 <Link to={`/app/workspace/${d.id}`} className="text-teal-700 hover:underline dark:text-teal-300">
                   {d.title}
                 </Link>
-                <span className="ml-2 text-xs text-slate-400">rev {d.revision}</span>
+                <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">rev {d.revision}</span>
               </li>
             ))}
           </ul>

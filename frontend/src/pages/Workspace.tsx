@@ -199,7 +199,7 @@ export default function WorkspacePage() {
       <div className="grid gap-5 lg:grid-cols-[190px_minmax(0,1fr)]">
         <nav aria-label="Document libraries" className="space-y-4">
           <div>
-            <p className="px-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Workspace</p>
+            <p className="px-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Workspace</p>
             <ul className="mt-1 space-y-0.5">
               {VIEWS.map((v) => (
                 <li key={v.id}>
@@ -216,7 +216,7 @@ export default function WorkspacePage() {
             </ul>
           </div>
           <div>
-            <p className="px-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Collections</p>
+            <p className="px-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Collections</p>
             <ul className="mt-1 space-y-0.5">
               <li>
                 <button
@@ -279,7 +279,7 @@ export default function WorkspacePage() {
                 onDrop={(e) => { e.preventDefault(); setDragging(false); void importFile(e.dataTransfer.files?.[0]); }}
                 className={`flex min-h-[108px] flex-col items-center justify-center rounded-lg border-2 border-dashed p-3 text-center text-sm ${dragging ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30" : "border-slate-300 dark:border-slate-600"}`}
               >
-                <UploadCloud className="h-5 w-5 text-slate-400" aria-hidden="true" />
+                <UploadCloud className="h-5 w-5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 <span className="mt-1 text-xs text-slate-500">Drop .txt / .md here</span>
                 <input
                   ref={fileRef}
@@ -297,7 +297,7 @@ export default function WorkspacePage() {
           <Card className="p-0">
             <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-3 dark:border-slate-700">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-slate-400" aria-hidden="true" />
+                <Search className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -337,7 +337,7 @@ export default function WorkspacePage() {
               </div>
             ) : visible.length === 0 ? (
               <div className="p-10 text-center">
-                <FileText className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
+                <FileText className="mx-auto h-8 w-8 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 <p className="mt-3 font-medium">{docs.length === 0 ? "No documents yet" : "Nothing in this view"}</p>
                 <p className="mt-1 text-sm text-slate-500">
                   {docs.length === 0 ? "Create a document or import a text file above." : "Try another filter, collection or search term."}

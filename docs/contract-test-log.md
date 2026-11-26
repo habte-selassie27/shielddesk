@@ -42,3 +42,100 @@ rows above are filled with real observations, the SDK symbol names in
 `docs/firebase-api-notes.md` are documentation-verified but not runtime-proven
 on the demo machine. The app itself never claims otherwise: the Inspector shows
 only what the SDK reported for each real run.
+
+### @live run — 2026-11-26T09:09:19.836Z
+
+Base URL: `http://localhost:3000` (fixed non-sensitive prompt only; no document text used).
+
+```text
+A · Environment
+Check environment
+Firebase config present
+yes
+Firebase SDK (package.json)
+^13.4.0
+App Check token
+token_failed
+Online
+yes
+Cloud model from config
+SDK default
+F · LanguageModel.availability()
+downloadable
+Local capability state
+downloadable
+
+On-device model can be downloaded, but is not ready yet. Local-only runs are blocked.
+```
+
+Results table:
+
+```text
+Step	Requested mode	Observed source	Latency	Detail
+B	only_in_cloud	app_check_failed	— ms	Blocked or failed: app_check_failed. No fallback was attempted.
+C	only_on_device	
+●
+ON_DEVICE	1018 ms	SDK reported ON_DEVICE. Prompt stayed on this device.
+D	prefer_on_device	
+●
+ON_DEVICE	1002 ms	SDK reported ON_DEVICE. Prompt stayed on this device.
+E	prefer_in_cloud	
+●
+ON_DEVICE	1532 ms	SDK reported ON_DEVICE. Prompt stayed on this device.
+```
+
+SDK report:
+
+```json
+{
+  "environment": {
+    "configPresent": true,
+    "firebaseSdkVersion": "^13.4.0",
+    "appCheck": "token_failed",
+    "capability": {
+      "status": "downloadable",
+      "message": "On-device model can be downloaded, but is not ready yet. Local-only runs are blocked."
+    },
+    "rawAvailability": "downloadable",
+    "online": true,
+    "cloudModelConfigured": false
+  },
+  "results": [
+    {
+      "step": "B",
+      "mode": "only_in_cloud",
+      "label": "ONLY_IN_CLOUD",
+      "ok": false,
+      "errorCode": "app_check_failed",
+      "detail": "Blocked or failed: app_check_failed. No fallback was attempted."
+    },
+    {
+      "step": "C",
+      "mode": "only_on_device",
+      "label": "ONLY_ON_DEVICE",
+      "ok": true,
+      "observed": "ON_DEVICE",
+      "latencyMs": 1018,
+      "detail": "SDK reported ON_DEVICE. Prompt stayed on this device."
+    },
+    {
+      "step": "D",
+      "mode": "prefer_on_device",
+      "label": "PREFER_ON_DEVICE",
+      "ok": true,
+      "observed": "ON_DEVICE",
+      "latencyMs": 1002,
+      "detail": "SDK reported ON_DEVICE. Prompt stayed on this device."
+    },
+    {
+      "step": "E",
+      "mode": "prefer_in_cloud",
+      "label": "PREFER_IN_CLOUD",
+      "ok": true,
+      "observed": "ON_DEVICE",
+      "latencyMs": 1532,
+      "detail": "SDK reported ON_DEVICE. Prompt stayed on this device."
+    }
+  ]
+}
+```

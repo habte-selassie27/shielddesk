@@ -107,7 +107,7 @@ export default function SettingsPage() {
         <p className="mt-2 text-sm text-slate-500">
           Open the labeled spike harness to run all four real hybrid modes with a fixed synthetic prompt and record the observed sources.
         </p>
-        <Link to="/spike" className="mt-2 inline-block rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">
+        <Link to="/spike" className="mt-2 inline-block rounded-lg bg-teal-700 px-3 py-2 text-sm font-medium text-white hover:bg-teal-800">
           Open /spike
         </Link>
       </Card>

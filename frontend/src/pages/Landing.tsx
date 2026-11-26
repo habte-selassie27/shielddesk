@@ -14,7 +14,7 @@ export default function Landing() {
           ShieldDesk inspects on your device first. The cloud only sees a sanitized payload you reviewed and approved — and every run records where inference really happened.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link to="/app/workspace" className="rounded-lg bg-teal-600 px-5 py-2.5 font-medium text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <Link to="/app/workspace" className="rounded-lg bg-teal-700 px-5 py-2.5 font-medium text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
             Open the workspace
           </Link>
           <Link to="/app" className="self-center text-sm text-teal-700 underline dark:text-teal-300">How it works</Link>

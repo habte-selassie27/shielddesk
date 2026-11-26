@@ -73,7 +73,7 @@ export function AppShell({
             </Badge>
             <ConnectivityBadge status={connectivity.status} />
           </div>
-          <p className="text-xs text-slate-400">{capability.message}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{capability.message}</p>
         </div>
       </aside>
       <div className="flex flex-1 flex-col">

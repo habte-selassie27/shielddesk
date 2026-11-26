@@ -497,7 +497,7 @@ export default function AnalysisStudio() {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Input value={title} onChange={(e) => { setTitle(e.target.value); }} className="max-w-xs" aria-label="Document title" />
-        <span className="text-xs text-slate-400">{autosave === "saving" ? "Saving locally…" : "Saved on this device"} · revision {revision}</span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">{autosave === "saving" ? "Saving locally…" : "Saved on this device"} · revision {revision}</span>
       </div>
 
       <ol className="flex flex-wrap gap-2" aria-label="Workflow steps">
@@ -636,7 +636,7 @@ export default function AnalysisStudio() {
                 {activity.map((event) => (
                   <li key={event.id} className="flex justify-between gap-2 text-xs">
                     <span className="truncate">{event.type}: {event.message}</span>
-                    <time className="shrink-0 text-slate-400">{new Date(event.at).toLocaleTimeString()}</time>
+                    <time className="shrink-0 text-slate-500 dark:text-slate-400">{new Date(event.at).toLocaleTimeString()}</time>
                   </li>
                 ))}
               </ul>
@@ -649,7 +649,7 @@ export default function AnalysisStudio() {
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`rounded-lg px-3 py-1.5 text-sm capitalize ${tab === t ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"}`}
+                className={`rounded-lg px-3 py-1.5 text-sm capitalize ${tab === t ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"}`}
               >
                 {t}
               </button>
@@ -710,7 +710,7 @@ export default function AnalysisStudio() {
                         >
                           {revealed.has(f.id) ? "Hide" : "Reveal (local only)"}
                         </button>
-                        <span className="text-slate-400">→ {f.replacement}</span>
+                        <span className="text-slate-500 dark:text-slate-400">→ {f.replacement}</span>
                       </div>
                     </li>
                   ))}

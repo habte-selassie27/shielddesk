@@ -98,14 +98,14 @@ export default function AuditPage() {
                     <Badge tone={event.severity === "danger" ? "red" : event.severity === "warning" ? "amber" : event.severity === "success" ? "green" : "slate"}>
                       {event.type}
                     </Badge>
-                    <span className="text-xs text-slate-400">{shortId(event.id)}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">{shortId(event.id)}</span>
                   </div>
                   <p className="mt-1">{event.message}</p>
                   {event.meta && Object.keys(event.meta).length > 0 && (
                     <p className="mt-1 font-mono text-xs text-slate-500">{JSON.stringify(event.meta)}</p>
                   )}
                 </div>
-                <time className="text-xs text-slate-400">{new Date(event.at).toLocaleString()}</time>
+                <time className="text-xs text-slate-500 dark:text-slate-400">{new Date(event.at).toLocaleString()}</time>
               </li>
             ))}
           </ul>

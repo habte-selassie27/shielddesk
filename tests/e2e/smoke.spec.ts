@@ -100,6 +100,37 @@ test("Demo Mode labels scripted output and does not claim a real source", async 
   await expect(page.getByTestId("analysis-result")).toContainText(/no inference ran/);
 });
 
+test("privacy before/after shows original and sanitized payload", async ({ page }) => {
+  await openSensitiveDocument(page);
+  await page.getByRole("button", { name: "Scan locally" }).click();
+  await page.getByRole("button", { name: "Build sanitized payload" }).click();
+  const compare = page.getByTestId("privacy-before-after");
+  await expect(compare).toBeVisible();
+  await expect(compare).toContainText("Original document");
+  await expect(compare).toContainText("Sanitized payload (exact bytes)");
+  await expect(compare).toContainText("[EMAIL_1]");
+});
+
+test("editor find/replace and version history work locally", async ({ page }) => {
+  await openSensitiveDocument(page);
+  await page.getByRole("button", { name: "Find and replace" }).click();
+  await page.getByLabel("Find text").fill("John Miller");
+  await page.getByLabel("Replace text").fill("Maya Test");
+  await page.getByRole("button", { name: "Replace all" }).click();
+  await expect(page.getByLabel("Document text")).toHaveValue(/Maya Test/);
+  await page.getByRole("button", { name: "Version history" }).click();
+  await expect(page.getByRole("region", { name: "Version history" })).toBeVisible();
+});
+
+test("favorites filter reflects real document state", async ({ page }) => {
+  await page.goto("/app/workspace");
+  await page.getByLabel("Document title").fill("Favorite doc");
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await page.getByRole("button", { name: "Add favorite" }).first().click();
+  await page.getByRole("button", { name: "Favorites" }).click();
+  await expect(page.getByRole("link", { name: "Favorite doc" })).toBeVisible();
+});
+
 test("spike harness is labeled and reports environment facts", async ({ page }) => {
   await page.goto("/spike");
   await expect(page.getByText("VERIFICATION HARNESS")).toBeVisible();

@@ -7,6 +7,12 @@ import { Card, Input, Textarea, Label, Badge } from "@/src/components/ui/primiti
 import { Button } from "@/src/components/ui/Button";
 import { publishDataLocation } from "@/src/components/ui/DataLocationStrip";
 import { SafeMarkdown } from "@/src/components/ui/SafeMarkdown";
+import { PrivacyBeforeAfter } from "@/src/components/ui/PrivacyBeforeAfter";
+import { PrivacyStatusCard } from "@/src/components/ui/PrivacyStatusCard";
+import {
+  countWords, replaceAll, snapshotVersion, appendVersion, type VersionSnapshot,
+} from "@/src/features/documentLibrary";
+import { Maximize2, Minimize2, Search, History, X } from "lucide-react";
 import { InferenceBadge, ModeBadge } from "@/src/components/ui/InferenceBadge";
 import { DocumentStore, ApprovalStore, SettingsStore } from "@/src/storage/indexeddb";
 import { scanText, applyRedactions, effectiveFindings, redactionStats, residualFindings } from "@/src/privacy/scanner";
@@ -94,6 +100,16 @@ export default function AnalysisStudio() {
   const [demoMode, setDemoMode] = React.useState(false);
   const [simulated, setSimulated] = React.useState(false);
   const mirrorRef = React.useRef<HTMLDivElement>(null);
+  const docRef = React.useRef<Awaited<ReturnType<typeof DocumentStore.get>> | null>(null);
+  const editorRef = React.useRef<HTMLTextAreaElement>(null);
+  const [versions, setVersions] = React.useState<VersionSnapshot[]>([]);
+  const [activity, setActivity] = React.useState<Array<{ id: string; type: string; message: string; at: number }>>([]);
+  const [showHistory, setShowHistory] = React.useState(false);
+  const [findOpen, setFindOpen] = React.useState(false);
+  const [findText, setFindText] = React.useState("");
+  const [replaceText, setReplaceText] = React.useState("");
+  const [caseSensitive, setCaseSensitive] = React.useState(false);
+  const [fullscreen, setFullscreen] = React.useState(false);
 
   React.useEffect(() => {
     DocumentStore.get(id).then((d) => {
@@ -103,7 +119,14 @@ export default function AnalysisStudio() {
       setTitle(d.title);
       setRevision(d.revision);
       setFindings(d.findings ?? []);
+      docRef.current = d;
+      setVersions(d.versions ?? []);
     });
+    EventAuditStore.list().then((events) => {
+      setActivity(events.filter((e) => e.documentId === id).slice(0, 8).map((e) => ({
+        id: e.id, type: e.type, message: e.message, at: e.at,
+      })));
+    }).catch(() => undefined);
     probeCapability().then(setCaps);
     SettingsStore.get<boolean>("demoMode").then((value) => setDemoMode(Boolean(value))).catch(() => undefined);
     SettingsStore.get<boolean>("rememberMap").then((value) => setRememberMap(Boolean(value))).catch(() => undefined);
@@ -119,16 +142,27 @@ export default function AnalysisStudio() {
   }, [id]);
 
   React.useEffect(() => {
-    if (!doc) return;
+    if (!docRef.current) return;
     const handle = setTimeout(async () => {
       setAutosave("saving");
-      const updated = { ...doc, title, text, revision, findings, updatedAt: Date.now() };
-      await DocumentStore.put(updated);
-      setDoc(updated);
-      setAutosave("saved");
+      const base = docRef.current;
+      if (!base) return;
+      const updated = { ...base, title, text, revision, findings, updatedAt: Date.now() };
+      const nextVersions = appendVersion(base.versions, snapshotVersion(updated));
+      updated.versions = nextVersions;
+      try {
+        await DocumentStore.put(updated);
+        docRef.current = updated;
+        setDoc(updated);
+        setVersions(nextVersions);
+        setAutosave("saved");
+      } catch {
+        setAutosave("saved");
+        setAnnounce("Local save failed. Your text is still in memory; retry the edit.");
+      }
     }, 600);
     return () => clearTimeout(handle);
-  }, [text, title, findings, doc, revision]);
+  }, [text, title, findings, revision]);
 
   React.useEffect(() => {
     const approvedNow = isApprovalValid(approval, now);
@@ -178,6 +212,23 @@ export default function AnalysisStudio() {
     }
   };
 
+  const doReplaceAll = () => {
+    const result = replaceAll(text, findText, replaceText, caseSensitive);
+    if (result.count === 0) {
+      setAnnounce("No matches found.");
+      return;
+    }
+    handleTextChange(result.text);
+    setAnnounce(`Replaced ${result.count} occurrence(s) locally.`);
+  };
+
+  const restoreVersion = (version: VersionSnapshot) => {
+    handleTextChange(version.text);
+    setTitle(version.title ?? title);
+    setShowHistory(false);
+    setAnnounce(`Restored revision ${version.revision}. Nothing was transmitted.`);
+  };
+
   const runScan = async () => {
     if (!text.trim()) return;
     setStatus("scanning");
@@ -210,6 +261,13 @@ export default function AnalysisStudio() {
     }
     setFindings((prev) => prev.map((f) => (f.id === finding.id ? { ...f, accepted: !f.accepted } : f)));
     invalidateApproval();
+    void EventAuditStore.append({
+      type: "redaction",
+      severity: "info",
+      message: "Redaction decision changed locally.",
+      documentId: id,
+      meta: { category: finding.category, accepted: !finding.accepted },
+    });
   };
 
   const confirmUnlock = async () => {
@@ -453,11 +511,54 @@ export default function AnalysisStudio() {
       </ol>
 
       <div className="grid gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
+        <div className={fullscreen ? "fixed inset-3 z-50 overflow-auto" : "lg:col-span-7"}>
+        <Card className={fullscreen ? "min-h-full" : ""}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-semibold">Document (raw text stays here)</h2>
-            <Badge tone="teal">Local only</Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-semibold">Document editor</h2>
+              <Badge tone="teal">Raw text stays here</Badge>
+              <span className="text-xs text-slate-500">{autosave === "saving" ? "Saving locally…" : "Saved locally"}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              <Button size="sm" variant="ghost" onClick={() => setFindOpen((v) => !v)} aria-label="Find and replace"><Search className="h-4 w-4" /> Find</Button>
+              <Button size="sm" variant="ghost" onClick={() => setShowHistory((v) => !v)} aria-label="Version history"><History className="h-4 w-4" /> History</Button>
+              <Button size="sm" variant="ghost" onClick={() => setFullscreen((v) => !v)} aria-label={fullscreen ? "Exit full screen" : "Full screen"}>
+                {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </Button>
+            </div>
           </div>
+
+          {findOpen && (
+            <div className="mb-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+              <div className="flex flex-wrap items-center gap-2">
+                <input value={findText} onChange={(e) => setFindText(e.target.value)} placeholder="Find" aria-label="Find text" className="rounded border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-600 dark:bg-slate-800" />
+                <input value={replaceText} onChange={(e) => setReplaceText(e.target.value)} placeholder="Replace with" aria-label="Replace text" className="rounded border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-600 dark:bg-slate-800" />
+                <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={caseSensitive} onChange={(e) => setCaseSensitive(e.target.checked)} /> Match case</label>
+                <Button size="sm" variant="secondary" onClick={doReplaceAll} disabled={!findText}>Replace all</Button>
+                <Button size="sm" variant="ghost" onClick={() => setFindOpen(false)} aria-label="Close find"><X className="h-4 w-4" /></Button>
+              </div>
+            </div>
+          )}
+
+          {showHistory && (
+            <div className="mb-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700" role="region" aria-label="Version history">
+              <p className="text-xs font-medium">Version history (local snapshots)</p>
+              {versions.length === 0 ? (
+                <p className="mt-1 text-xs text-slate-500">No snapshots yet. They are created as you edit.</p>
+              ) : (
+                <ul className="mt-1 max-h-32 space-y-1 overflow-auto">
+                  {versions.slice(0, 8).map((v) => (
+                    <li key={v.revision} className="flex items-center gap-2 text-xs">
+                      <span className="font-mono">rev {v.revision}</span>
+                      <span className="text-slate-500">{new Date(v.savedAt).toLocaleString()}</span>
+                      <button type="button" className="ml-auto text-teal-700 underline dark:text-teal-300" onClick={() => restoreVersion(v)}>Restore</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
           <div className="relative">
             <div
               ref={mirrorRef}
@@ -482,6 +583,7 @@ export default function AnalysisStudio() {
               })()}
             </div>
             <Textarea
+              ref={editorRef}
               value={text}
               onChange={(e) => handleTextChange(e.target.value)}
               onScroll={(e) => {
@@ -509,11 +611,38 @@ export default function AnalysisStudio() {
             </Button>
           </div>
           {localNotice && <p className="mt-2 text-xs text-slate-500">{localNotice}</p>}
-          <p className="mt-2 text-xs text-slate-500">{text.length} chars · edits invalidate the scan and approval.</p>
+          <p className="mt-2 text-xs text-slate-500">
+            {countWords(text)} words · {text.length.toLocaleString()} chars · revision {revision} · edits invalidate the scan and approval.
+          </p>
         </Card>
+        </div>
 
         <Card className="lg:col-span-5">
-          <div role="tablist" aria-label="Workspace sections" className="mb-3 flex flex-wrap gap-1">
+          <PrivacyStatusCard
+            scanned={findings.length > 0}
+            findings={findings.length}
+            high={findings.filter((f) => f.severity === "high" || f.severity === "critical").length}
+            approved={approvalValid}
+            transmitted={status === "done" && observedSource === "IN_CLOUD"}
+            blocked={status === "blocked" || status === "untrusted"}
+            modelState={caps.status}
+          />
+          <details className="mt-3 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+            <summary className="cursor-pointer text-xs font-medium">Document activity</summary>
+            {activity.length === 0 ? (
+              <p className="mt-1 text-xs text-slate-500">No recorded activity for this document yet.</p>
+            ) : (
+              <ul className="mt-1 space-y-1">
+                {activity.map((event) => (
+                  <li key={event.id} className="flex justify-between gap-2 text-xs">
+                    <span className="truncate">{event.type}: {event.message}</span>
+                    <time className="shrink-0 text-slate-400">{new Date(event.at).toLocaleTimeString()}</time>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+          <div role="tablist" aria-label="Workspace sections" className="mb-3 mt-3 flex flex-wrap gap-1">
             {(["findings", "payload", "approval", "result"] as Tab[]).map((t) => (
               <button
                 key={t}
@@ -642,7 +771,15 @@ export default function AnalysisStudio() {
                 <p className="mt-2 text-sm text-slate-500">Build the payload on the Findings tab to see exactly what would be sent.</p>
               ) : (
                 <>
-                  <pre className="mt-2 max-h-[380px] overflow-auto rounded bg-slate-100 p-2 font-mono text-xs dark:bg-slate-800" data-testid="payload-preview">
+                  <div className="mt-2">
+                    <PrivacyBeforeAfter
+                      original={text}
+                      sanitized={payload.document}
+                      hash={fullPayloadHash ?? payloadHash}
+                      decision={approvalValid ? "Approved" : overCap || criticalUnredacted.length > 0 ? "Blocked" : "Pending approval"}
+                    />
+                  </div>
+                  <pre className="mt-2 max-h-[240px] overflow-auto rounded bg-slate-100 p-2 font-mono text-xs dark:bg-slate-800" data-testid="payload-preview">
                     {composePrompt(payload)}
                   </pre>
                   {overCap && (

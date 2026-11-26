@@ -41,7 +41,7 @@ If the Devpost page changes, the official page wins.
 | Live demo URL | Deploy completed by developer — paste the final hosted URL here |
 | GitHub repo URL | Public repo completed by developer — paste the final URL here |
 | Demo video URL | YouTube upload with captions completed by developer — paste the final URL here |
-| Screenshots | Captured in `docs/screenshots/`: landing (light/dark), workspace document list, workspace findings (light/dark), payload, approval, blocked result, Inspector, Benchmark, Playground, Settings, 390 px mobile. |
+| Screenshots | Captured in `docs/screenshots/`: landing (light/dark), workspace document library, editor with findings, Privacy before/after, payload, approval, blocked result, Inspector, Benchmark, Playground, Settings, 390 px mobile. |
 | Backup video | Local silent walkthrough: `docs/screenshots/demo-walkthrough.webm` (16 s). The public YouTube version is handled by the developer. |
 | "What's still broken" | Copy the honest limitations from README; mention local-model availability and detector misses. |
 

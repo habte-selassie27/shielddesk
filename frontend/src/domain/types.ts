@@ -79,6 +79,8 @@ export interface Document {
   updatedAt: number;
   createdAt?: number;
   category?: string;
+  /** Local-only flag for the Favorites library filter. */
+  favorite?: boolean;
   format?: string;
   findings?: Finding[];
   versions?: DocumentVersion[];

@@ -61,6 +61,16 @@ describe("cloud gateway (INV-01, 10-14, 20-23)", () => {
     expect(run.status).toBe("blocked");
   });
 
+  it("blocks when the server-side verifier rejects the approval (no SDK call)", async () => {
+    const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
+    const d = deps();
+    d.approvalVerifier = vi.fn(async () => ({ ok: false, reason: "used" }));
+    const result = await runCloudAnalysis({ approval, payload, currentRevision: 1, task: "summarize", deps: d });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("approval_used");
+    expect(d.executor?.execute).not.toHaveBeenCalled();
+  });
+
   it("blocks an expired approval", async () => {
     const approval = await createApproval(payload, 1, undefined, 1_000, 1_000);
     const d = deps();

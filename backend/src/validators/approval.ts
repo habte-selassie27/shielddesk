@@ -18,4 +18,11 @@ export const ApprovalPatch = z.object({
 });
 
 export type ApprovalCreateInput = z.infer<typeof ApprovalCreate>;
+export const ApprovalConsume = z.object({
+  payloadHash: hex64,
+  documentRevision: z.number().int().min(0),
+  at: z.number().int().min(0),
+}).strict();
+
 export type ApprovalPatchInput = z.infer<typeof ApprovalPatch>;
+export type ApprovalConsumeInput = z.infer<typeof ApprovalConsume>;

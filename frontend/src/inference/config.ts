@@ -15,6 +15,8 @@ export interface AppConfig {
   maxLocalChars: number;
   demoModeDefault: boolean;
   enableBackend: boolean;
+  /** Base URL for the optional metadata backend (approval verification). */
+  backendUrl: string;
   enablePlayground: boolean;
   enableLocalAiScan: boolean;
   bannerMessage: string;
@@ -41,6 +43,7 @@ const DEFAULTS: AppConfig = {
   maxLocalChars: 8_000,
   demoModeDefault: false,
   enableBackend: false,
+  backendUrl: "http://localhost:4000",
   enablePlayground: true,
   enableLocalAiScan: true,
   bannerMessage: "",
@@ -89,6 +92,7 @@ export function getConfig(): AppConfig {
     maxLocalChars: numberFromEnv("VITE_MAX_LOCAL_CHARS", 8_000),
     demoModeDefault: boolFromEnv("VITE_DEMO_MODE_DEFAULT", false),
     enableBackend: boolFromEnv("VITE_ENABLE_BACKEND", false),
+    backendUrl: (readEnv("VITE_BACKEND_URL") ?? "http://localhost:4000").trim(),
     enablePlayground: boolFromEnv("VITE_ENABLE_PLAYGROUND", true),
     enableLocalAiScan: boolFromEnv("VITE_ENABLE_LOCAL_AI_SCAN", true),
     killCloudRuns: boolFromEnv("VITE_KILL_CLOUD_RUNS", false),

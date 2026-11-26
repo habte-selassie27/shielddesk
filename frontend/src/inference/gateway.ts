@@ -20,6 +20,7 @@ import { CLOUD_ANALYSIS_SYSTEM, CLOUD_TASK_PROMPTS, PROMPT_VERSION, type CloudTa
 import { composePrompt } from "@/src/domain/payload";
 import { runApprovedCloud } from "@/src/inference/adapter";
 import { getConfig } from "@/src/inference/config";
+import { verifyApprovalOnServer, type ApprovalVerificationArgs } from "@/src/inference/approvalVerifier";
 import { scanText } from "@/src/privacy/scanner";
 
 export interface CloudResult {
@@ -47,6 +48,8 @@ export interface GatewayDeps {
   runs: { append(run: Run): Promise<void> };
   audit: AuditSink;
   approvals?: { markUsed(id: string, at: number): Promise<void> };
+  /** Injected verifier in tests; defaults to the backend boundary when enabled. */
+  approvalVerifier?: (args: ApprovalVerificationArgs) => Promise<{ ok: boolean; reason?: string }>;
   executor?: InferenceExecutor;
   clock?: Clock;
   documentId?: string;
@@ -157,6 +160,19 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
 
   // Re-check after the async verification: a concurrent caller may have claimed it.
   if (consumedApprovals.has(approval.id)) return block("approval_used");
+
+  // Second boundary: the backend independently verifies and consumes the approval
+  // before any prompt is dispatched. Frontend approval state is never trusted alone.
+  const verifier = deps.approvalVerifier ?? (getConfig().enableBackend ? verifyApprovalOnServer : null);
+  if (verifier) {
+    const verified = await verifier({
+      id: approval.id,
+      payloadHash: approval.payloadHash,
+      documentRevision: currentRevision,
+      at: now,
+    });
+    if (!verified.ok) return block(reasonToCode(verified.reason ?? "unknown"));
+  }
 
   const decision = decide({
     mode: "only_in_cloud",

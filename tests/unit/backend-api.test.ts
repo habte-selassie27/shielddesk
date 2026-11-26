@@ -13,7 +13,7 @@ vi.mock("../../backend/src/db", async () => {
       payload_hash text, input_chars int, output_chars int, error_code text, created_at bigint);
     CREATE UNIQUE INDEX runs_unique ON runs (user_id, id);
     CREATE TABLE approvals (id text PRIMARY KEY, user_id text, document_id text, document_revision int,
-      payload_hash text, created_at bigint, expires_at bigint, used_at bigint, revoked_at bigint);
+      payload_hash text, created_at timestamp, expires_at timestamp, used_at timestamp, revoked_at timestamp);
     CREATE UNIQUE INDEX approvals_unique ON approvals (user_id, id);
     CREATE TABLE audit_events (id text PRIMARY KEY, user_id text, kind text, at bigint,
       document_id text, run_id text, meta text);
@@ -104,6 +104,34 @@ describe("Tier B API contract (Backend.md §12.3)", () => {
     expect(appr.status).toBe(201);
     const patched = await request(app).patch("/api/v1/approvals/appr_12345678").send({ usedAt: 1_700_000_000_100 });
     expect(patched.status).toBe(200);
+  });
+
+  it("independently verifies and consumes an approval at the backend boundary", async () => {
+    await request(app).post("/api/v1/approvals").send({
+      id: "appr_87654321", documentId: "doc_12345678", documentRevision: 2,
+      payloadHash: HASH, createdAt: 1_700_000_000_000, expiresAt: 1_700_000_000_600,
+    });
+    const consume = await request(app).post("/api/v1/approvals/appr_87654321/consume").send({
+      payloadHash: HASH, documentRevision: 2, at: 1_700_000_000_100,
+    });
+    expect(consume.status).toBe(200);
+    expect(consume.body).toEqual({ ok: true, data: { consumed: true } });
+
+    const replay = await request(app).post("/api/v1/approvals/appr_87654321/consume").send({
+      payloadHash: HASH, documentRevision: 2, at: 1_700_000_000_200,
+    });
+    expect(replay.status).toBe(409);
+    expect(replay.body.error.code).toBe("approval_used");
+
+    await request(app).post("/api/v1/approvals").send({
+      id: "appr_aaaaaaaa", documentId: "doc_12345678", documentRevision: 1,
+      payloadHash: HASH, createdAt: 1_700_000_000_000, expiresAt: 1_700_000_000_600,
+    });
+    const wrongHash = await request(app).post("/api/v1/approvals/appr_aaaaaaaa/consume").send({
+      payloadHash: "b".repeat(64), documentRevision: 1, at: 1_700_000_000_200,
+    });
+    expect(wrongHash.status).toBe(409);
+    expect(wrongHash.body.error.code).toBe("approval_hash_mismatch");
   });
 
   it("deletes all server data for the uid", async () => {

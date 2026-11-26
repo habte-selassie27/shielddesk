@@ -9,6 +9,8 @@ async function openSensitiveDocument(page: Page): Promise<void> {
   await page.getByRole("link", { name: "Vendor review" }).click();
   await expect(page.getByLabel("Document text")).toBeVisible();
   await page.getByLabel("Document text").fill(DEMO_DOCUMENT);
+  // Wait for the local autosave (600 ms) before navigating away.
+  await page.waitForTimeout(800);
 }
 
 test("landing loads with the privacy explanation", async ({ page }) => {
@@ -129,6 +131,29 @@ test("favorites filter reflects real document state", async ({ page }) => {
   await page.getByRole("button", { name: "Add favorite" }).first().click();
   await page.getByRole("button", { name: "Favorites" }).click();
   await expect(page.getByRole("link", { name: "Favorite doc" })).toBeVisible();
+});
+
+test("privacy firewall scans a real document and previews transmission policy", async ({ page }) => {
+  await openSensitiveDocument(page);
+  await page.getByRole("link", { name: "Privacy Firewall" }).click();
+  await expect(page.getByLabel("Document to scan")).toBeVisible();
+  await page.getByLabel("Document to scan").selectOption({ label: "Vendor review" });
+  await expect(page.getByRole("button", { name: "Run local scan" })).toBeEnabled();
+  await page.getByRole("button", { name: "Run local scan" }).click();
+  await expect(page.getByText(/Deterministic scan complete/)).toBeVisible();
+  await page.getByRole("radio", { name: /Strict Local/ }).check();
+  await expect(page.getByText(/Local-only execution permitted/)).toBeVisible();
+  await page.getByRole("button", { name: "Build sanitized preview" }).click();
+  await expect(page.getByTestId("privacy-before-after")).toBeVisible();
+});
+
+test("inspector hybrid lab records an observed source", async ({ page }) => {
+  await page.goto("/app/inspector");
+  await expect(page.getByRole("heading", { name: "Hybrid Inference Lab" })).toBeVisible();
+  await page.getByLabel("Lab prompt").fill("Explain in one sentence why local inference protects privacy.");
+  await page.getByLabel("This text is not confidential").check();
+  await page.getByRole("button", { name: "only_on_device" }).click();
+  await expect(page.getByRole("cell", { name: "ON_DEVICE" }).first()).toBeVisible({ timeout: 30_000 });
 });
 
 test("spike harness is labeled and reports environment facts", async ({ page }) => {

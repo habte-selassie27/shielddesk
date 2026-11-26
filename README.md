@@ -141,7 +141,9 @@ environment is in [`docs/demo-environment.md`](docs/demo-environment.md).
 
 ## Screenshots and demo artifacts
 
-Judge-facing screenshots are in [`docs/screenshots/`](docs/screenshots/): landing (light/dark), workspace document list, workspace document library, editor with findings, the "Privacy: before & after" comparison, payload, approval, blocked result, Inspector, Benchmark, Playground, Settings, and a 390 px mobile workspace.
+Judge-facing screenshots are in [`docs/screenshots/`](docs/screenshots/): landing (light/dark), workspace document list, workspace document library, editor with findings, the "Privacy: before & after" comparison, payload, approval, Privacy Firewall decision center, Inference Inspector with Hybrid Lab, Overview lifecycle, blocked result, Benchmark, Playground, Settings, and a 390 px mobile workspace.
+
+The Workspace, Privacy Firewall and Inference Inspector share one typed lifecycle: a request is created in the Workspace, the Firewall detects/sanitizes/decides, Firebase AI Logic executes in a policy-permitted mode, and the Inspector records the SDK-observed source against the same request. Firewall decisions and inference executions are counted separately.
 
 A local, silent 16-second walkthrough is at [`docs/screenshots/demo-walkthrough.webm`](docs/screenshots/demo-walkthrough.webm). It shows the real flow — rules-only scan, payload, approval, and the honest App Check block — and does not fake a cloud run. The public ≤3-minute YouTube video with captions is still a human submission step.
 

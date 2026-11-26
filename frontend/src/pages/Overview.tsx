@@ -28,7 +28,9 @@ export default function OverviewPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Overview</h1>
         <div className="flex flex-wrap gap-2">
-          <Link to="/app/playground"><Button variant="secondary" size="sm">Open Playground</Button></Link>
+          <Link to="/app/workspace"><Button variant="secondary" size="sm">Workspace</Button></Link>
+          <Link to="/app/privacy"><Button variant="secondary" size="sm">Privacy Firewall</Button></Link>
+          <Link to="/app/inspector"><Button variant="secondary" size="sm">Inference Inspector</Button></Link>
           <Link to="/app/workspace"><Button size="sm">New document</Button></Link>
         </div>
       </div>
@@ -46,6 +48,18 @@ export default function OverviewPage() {
           <div className="mt-1 text-2xl font-bold">{m.blockedRuns}</div>
         </Card>
       </div>
+      <Card>
+        <h2 className="font-semibold">Privacy-aware hybrid AI lifecycle</h2>
+        <p className="mt-1 text-xs text-slate-500">
+          One request ID connects the Workspace action, Firewall decision, Firebase AI Logic execution and Inspector trace.
+        </p>
+        <div className="mt-3 grid gap-2 text-xs sm:grid-cols-4">
+          <div className="rounded-lg border border-slate-200 p-2 dark:border-slate-700"><div className="text-lg font-bold">{runs.length}</div><div className="text-slate-500">AI attempts</div></div>
+          <div className="rounded-lg border border-slate-200 p-2 dark:border-slate-700"><div className="text-lg font-bold">{m.completedRuns}</div><div className="text-slate-500">Completed</div></div>
+          <div className="rounded-lg border border-slate-200 p-2 dark:border-slate-700"><div className="text-lg font-bold">{runs.filter((r) => r.status === "failed" || r.status === "untrusted").length}</div><div className="text-slate-500">Failed / untrusted</div></div>
+          <div className="rounded-lg border border-slate-200 p-2 dark:border-slate-700"><div className="text-lg font-bold">{runs.filter((r) => (r.requestedMode === "prefer_on_device" && r.observedSource === "IN_CLOUD") || (r.requestedMode === "prefer_in_cloud" && r.observedSource === "ON_DEVICE")).length}</div><div className="text-slate-500">Observed fallbacks</div></div>
+        </div>
+      </Card>
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <div className="text-sm text-slate-500">Observed local</div>

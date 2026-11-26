@@ -10,11 +10,17 @@ import { probeAppCheckStatus } from "@/src/inference/firebaseClient";
 type Availability = "unavailable" | "downloadable" | "downloading" | "available";
 
 interface LanguageModelLike {
-  availability(): Promise<Availability>;
+  availability(options?: {
+    expectedOutputs?: Array<{ type: "text"; languages: string[] }>;
+  }): Promise<Availability>;
   create(options?: {
+    expectedOutputs?: Array<{ type: "text"; languages: string[] }>;
     monitor?: (listener: { addEventListener(type: string, cb: (event: { loaded: number }) => void): void }) => void;
   }): Promise<unknown>;
 }
+
+/** Chrome asks for an explicit output language for safety attestation. */
+const MODEL_OPTIONS = { expectedOutputs: [{ type: "text" as const, languages: ["en"] }] };
 
 interface WithLanguageModel {
   LanguageModel?: LanguageModelLike;
@@ -61,7 +67,7 @@ export async function probeLocalCapability(): Promise<CapabilityStatus> {
     };
   }
   try {
-    return { ...statusForAvailability(await lm.availability()), apiPresent: true, browserMajor: version };
+    return { ...statusForAvailability(await lm.availability(MODEL_OPTIONS)), apiPresent: true, browserMajor: version };
   } catch {
     return { status: "unknown", message: "The local model probe failed. Local-only runs are blocked.", checkedAt: Date.now() };
   }
@@ -73,6 +79,7 @@ export async function prepareLocalModel(onProgress?: (fraction: number) => void)
   if (!lm) return probeCapability();
   try {
     await lm.create({
+      ...MODEL_OPTIONS,
       monitor(listener) {
         listener.addEventListener("downloadprogress", (event) => onProgress?.(event.loaded));
       },

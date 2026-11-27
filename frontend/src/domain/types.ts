@@ -18,7 +18,10 @@ export type TaskType =
   | "extract"
   | "rewrite"
   | "classify"
-  | "cloud_analysis";
+  | "cloud_analysis"
+  | "local_scan_assist"
+  | "local_summary"
+  | "playground";
 
 export type FindingCategory =
   | "email"
@@ -59,6 +62,12 @@ export interface Finding {
   value?: string;
   /** Derived from category. Critical types are locked (INV-05). */
   severity?: Severity;
+  /** Versioned recognizer identity, e.g. 'regex.email.v1'. */
+  detectorId?: string;
+  /** Independent checksum / pattern validation outcome. */
+  validation?: "validated" | "pattern-only" | "heuristic" | "not_applicable";
+  /** Local clock timestamp of detection (never sent to the cloud). */
+  detectedAt?: number;
   /** Secrets/credentials cannot be excluded without an audited double-confirm. */
   locked?: boolean;
   /** Set only by the explicit UNLOCK confirmation path. */
@@ -154,6 +163,15 @@ export type AuditEventType =
   | "secret-unlock-confirmed"
   | "blocked-transmission"
   | "untrusted-run"
+  | "request-created"
+  | "scan-completed"
+  | "sanitized"
+  | "policy-decision"
+  | "approval-recorded"
+  | "inference-started"
+  | "source-observed"
+  | "cloud-fallback"
+  | "result-delivered"
   | "capability-checked"
   | "data-cleared"
   | "export-created";
@@ -180,7 +198,8 @@ export interface SanitizedPayload {
 }
 
 export interface CapabilityStatus {
-  status: "checking" | "supported" | "downloadable" | "downloading" | "unavailable" | "unknown";
+  status: "checking" | "supported" | "downloadable" | "downloading" | "unavailable"
+    | "initialization_failed" | "inference_failed" | "unknown";
   /** App Check token state. Never include the token itself. */
   appCheck?: "token_ok" | "token_failed" | "unknown";
   cloud?: "reachable" | "unreachable" | "unknown";

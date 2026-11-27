@@ -60,6 +60,153 @@ grep -rn "firebase/ai" frontend/src/inference
 
 A visual version is in [`docs/architecture.svg`](docs/architecture.svg).
 
+### System Design
+
+```mermaid
+graph TD
+    subgraph Browser["Browser (Trust Boundary: DEVICE)"]
+        UI["React UI (Workspace, Inspector, Playground, Audit, ...)"]
+        Domain["domain/ — types, ids, clock, result, approval, audit guard"]
+        Privacy["privacy/ — detectors, scanner, redactor, payload, approval, re-identify"]
+        Inference["inference/ — Firebase AI Logic adapter, router, gateway, capability, config"]
+        Storage["storage/ — IndexedDB (raw text only here)"]
+        UI --> Domain
+        UI --> Privacy
+        UI --> Inference
+        UI --> Storage
+        Privacy --> Domain
+        Inference --> Domain
+        Inference --> Privacy
+        Storage --> Domain
+    end
+
+    subgraph Firebase["Firebase (Cloud Boundary)"]
+        AILogic["Firebase AI Logic (Gemini Developer API)"]
+        AppCheck["App Check (reCAPTCHA)"]
+        Auth["Anonymous Auth"]
+        RemoteConfig["Remote Config"]
+    end
+
+    subgraph Backend["Optional Backend (Metadata Only)"]
+        Express["Express API"]
+        PG["PostgreSQL (no raw text, no titles, no mapping table)"]
+        Express --> PG
+    end
+
+    Inference -->|"approved sanitized payload ONLY"| AILogic
+    Inference -->|"token verification"| AppCheck
+    Inference -->|"anonymous sign-in"| Auth
+    Inference -->|"non-sensitive flags/limits"| RemoteConfig
+    Inference -->|"metadata ONLY (optional)"| Express
+```
+
+### Data Flow — Cloud Analysis
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant W as Workspace
+    participant P as Privacy Engine
+    participant A as Approval Service
+    participant G as Gateway
+    participant F as Firebase AI Logic
+
+    U->>W: Load document
+    W->>P: scan(text) — deterministic detectors
+    P-->>W: Findings[]
+    U->>W: Toggle redactions
+    W->>P: buildPayload(doc, findings)
+    P-->>W: SanitizedPayload {text, hash, map}
+    U->>W: Approve
+    W->>A: create(hash, revision, now+TTL)
+    A-->>W: Approval {nonce, expiresAt}
+    U->>W: Run cloud analysis
+    W->>G: runInferenceRequest(approval, payload)
+    G->>G: verifyApproval (hash, revision, expiry, nonce)
+    G->>G: router.decide(mode=ONLY_IN_CLOUD, sensitivity=sanitized)
+    G->>G: mark nonce used (before call)
+    G->>F: generateContent(approved payload)
+    F-->>G: response + inferenceSource
+    G->>G: verify observed == IN_CLOUD
+    G-->>W: result + observed source
+    W-->>U: Analysis result + Inspector entry
+```
+
+### Layering Rules (enforced by ESLint)
+
+```
+domain/     → imports nothing (pure types, ids, clock, result)
+privacy/    → imports domain/ only (pure, no network, no Firebase)
+inference/  → imports domain/ + privacy/ types; ONLY layer with Firebase imports
+storage/    → imports domain/ only (no Firebase)
+features/   → orchestrate privacy/ + inference/ + storage/
+components/ → import features/ + components/ui (never inference/ internals)
+pages/      → import features/ + components/ui
+```
+
+Firebase imports are **forbidden** outside `inference/`. `privacy/` and `domain/` never import `inference/` or `storage/`. Model identifiers are banned outside `config.ts`.
+
+### Component Architecture
+
+```
+AppShell (layout)
+├── Sidebar (navigation + capability badge)
+├── Topbar (capability pills, Demo Mode toggle, theme)
+├── DataLocationStrip (persistent trust banner)
+└── Page content
+    ├── Landing (hero, local-vs-cloud diagram, CTAs)
+    ├── Overview (stats, recent activity, quick actions)
+    ├── Workspace (stepper, editor, findings, payload, approval, result)
+    ├── Privacy Firewall (scan, review, policy enforcement)
+    ├── Inspector (execution history, filters, detail drawer, comparison)
+    ├── Playground (4 modes, task selector, results table, sessions)
+    ├── Audit (timeline, export, clear data)
+    ├── Benchmark (detector metrics, latency, leak rate, failure cases)
+    └── Settings (capability, model center, privacy, appearance, storage)
+```
+
+### Design Tokens
+
+```css
+:root {
+  --bg: #0b0f14;       /* deep charcoal, not pure black */
+  --panel: #111823;     /* card/panel surface */
+  --border: #1f2a37;    /* subtle borders */
+  --text: #e6edf3;      /* primary text */
+  --muted: #9fb0c3;     /* secondary text */
+  --green: #34d399;     /* on-device / safe */
+  --blue: #60a5fa;      /* cloud */
+  --amber: #fbbf24;     /* needs review / unknown */
+  --red: #f87171;       /* blocked / critical */
+  --accent: #7c9cff;    /* primary actions */
+  --radius: 12px;
+}
+```
+
+Color semantics: green = on-device/safe, blue = cloud, amber = needs review, red = blocked/critical. Status is always communicated by **text + icon**, never color alone.
+
+### Security Model
+
+| Threat | Mitigation |
+|---|---|
+| Accidental leak | Locked secrets, double-confirm, red banners, payload preview |
+| Approval replay | Hash + revision + expiry + single-use nonce |
+| TOCTOU (edit after approval) | Hash recomputed at send time (INV-14) |
+| Prompt injection | Document treated as data; placeholders only; output sanitized |
+| Fake local run | Observed-source check + e2e no-network test |
+| XSS via model output | Markdown rendered with DOMPurify; no raw HTML |
+| Telemetry leak | Log wrapper; lint rule; no third-party analytics |
+| Secrets in repo | `.gitignore`, `check:secrets` script, CI gate |
+
+### Performance Budget
+
+- Initial JS ≤ 300 KB gzipped (route-level code splitting)
+- Scan 10k chars < 300 ms; 100k chars < 1.5 s
+- No layout shift on highlight rendering
+- Reduced motion respected (`prefers-reduced-motion`)
+
+A visual version is in [`docs/architecture.svg`](docs/architecture.svg).
+
 ```
 BROWSER (trust boundary)
   UI (Landing, Overview, Workspace, Privacy, Inspector, Playground, Audit, Benchmark, Settings)

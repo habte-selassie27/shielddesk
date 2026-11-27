@@ -3,9 +3,11 @@
 // Model output is untrusted: every proposed string is verified against the
 // original document before it becomes a finding.
 
-import type { Finding, FindingCategory } from "@/src/domain/types";
+import type { CapabilityStatus, Finding, FindingCategory } from "@/src/domain/types";
 import { ModelFindingListSchema } from "@/src/domain/schemas";
-import { executeInference } from "@/src/inference/adapter";
+import { newId } from "@/src/domain/ids";
+import { runInferenceRequest } from "@/src/inference/gateway";
+import { probeCapability } from "@/src/inference/capability";
 import { getConfig } from "@/src/inference/config";
 import { mergeFindings } from "@/src/privacy/scanner";
 
@@ -66,14 +68,26 @@ function parseJson(raw: string): unknown {
  * Runs ONLY_ON_DEVICE inference. Throws if local execution is unavailable; it
  * never falls back to a cloud model because the input is raw document text.
  */
-export async function detectWithLocalModel(text: string, existing: Finding[]): Promise<AiScanOutcome> {
+export async function detectWithLocalModel(
+  text: string,
+  existing: Finding[],
+  caps?: CapabilityStatus,
+): Promise<AiScanOutcome> {
   const inspected = text.slice(0, getConfig().maxLocalChars);
   const startedAt = performance.now();
-  const outcome = await executeInference({
+  // Raw document text enters ONLY_ON_DEVICE through the same enforced gateway
+  // as every other request. It is never offered to a cloud-capable mode.
+  const result = await runInferenceRequest({
+    requestId: newId("req"),
     mode: "only_on_device",
-    prompt: `${DETECTION_PROMPT}\n\n<document>\n${inspected}\n</document>`,
-    timeoutMs: getConfig().localSuggestTimeoutMs,
+    task: "local_scan_assist",
+    text: `${DETECTION_PROMPT}\n\n<document>\n${inspected}\n</document>`,
+    sensitivity: "raw_sensitive",
+    policy: "strict_local",
+    caps: caps ?? await probeCapability(),
   });
+  if (!result.ok) throw new Error(result.error.code);
+  const outcome = result.value;
 
   const parsed = ModelFindingListSchema.safeParse(parseJson(outcome.text));
   if (!parsed.success) {
@@ -132,7 +146,7 @@ export async function detectWithLocalModel(text: string, existing: Finding[]): P
     findings: mergeFindings(existing, deduped, text),
     inspectedChars: inspected.length,
     modelMs: Math.round(performance.now() - startedAt),
-    modelSource: outcome.inferenceSource,
+    modelSource: outcome.observedSource,
     metrics: {
       suggested: parsed.data.findings.length,
       verified: deduped.length,

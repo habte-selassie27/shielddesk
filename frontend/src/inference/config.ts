@@ -27,6 +27,7 @@ export interface AppConfig {
   localSummaryTimeoutMs: number;
   playgroundTimeoutMs: number;
   capabilityPingTimeoutMs: number;
+  localModelInitTimeoutMs: number;
   /** Where the current values came from, shown in Settings. */
   source: "defaults" | "remote";
   lastFetchAt: number | null;
@@ -53,6 +54,7 @@ const DEFAULTS: AppConfig = {
   localSummaryTimeoutMs: 30_000,
   playgroundTimeoutMs: 30_000,
   capabilityPingTimeoutMs: 8_000,
+  localModelInitTimeoutMs: 60_000,
   source: "defaults",
   lastFetchAt: null,
 };
@@ -101,6 +103,7 @@ export function getConfig(): AppConfig {
     localSummaryTimeoutMs: numberFromEnv("VITE_LOCAL_SUMMARY_TIMEOUT_MS", 30_000),
     playgroundTimeoutMs: numberFromEnv("VITE_PLAYGROUND_TIMEOUT_MS", 30_000),
     capabilityPingTimeoutMs: numberFromEnv("VITE_CAPABILITY_PING_TIMEOUT_MS", 8_000),
+    localModelInitTimeoutMs: numberFromEnv("VITE_LOCAL_MODEL_INIT_TIMEOUT_MS", 60_000),
   };
   return cached;
 }

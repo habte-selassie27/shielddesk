@@ -5,17 +5,27 @@
 import type {
   Approval,
   AuditEvent,
+  AuditEventType,
   CapabilityStatus,
+  FindingCategory,
+  InferenceModeId,
   InferenceSource,
+  PrivacyPolicyConfig,
   Run,
+  RunStatus,
   SanitizedPayload,
+  Sensitivity,
+  TaskType,
 } from "@/src/domain/types";
 import { newId } from "@/src/domain/ids";
 import { systemClock, type Clock } from "@/src/domain/clock";
 import { err, ok, type Result, type AppError } from "@/src/domain/result";
 import { verifyApproval } from "@/src/domain/approval";
+import { decidePolicy, allowedModes, type PrivacyPolicy } from "@/src/domain/policy";
+import { evaluateCloudGate } from "@/src/privacy/policy";
 import { decide } from "@/src/inference/router";
-import { appFailure, toErrorCode, type ErrorCode } from "@/src/inference/errors";
+import { executeInference } from "@/src/inference/adapter";
+import { appFailure, toErrorCode, extractTimeoutDetail, type ErrorCode } from "@/src/inference/errors";
 import { CLOUD_ANALYSIS_SYSTEM, CLOUD_TASK_PROMPTS, PROMPT_VERSION, type CloudTask } from "@/src/inference/prompts";
 import { composePrompt } from "@/src/domain/payload";
 import { runApprovedCloud } from "@/src/inference/adapter";
@@ -28,13 +38,15 @@ export interface CloudResult {
   observedSource: InferenceSource;
   latencyMs: number;
   requestId?: string;
+  /** True when a PREFER_* mode executed on the other source. */
+  fallback?: boolean;
   /** Non-fatal integrity findings, shown in the UI. Output is never auto-reidentified. */
   warnings: string[];
 }
 
 export interface InferenceExecutor {
   execute(args: {
-    mode: "only_in_cloud";
+    mode: InferenceModeId;
     prompt: string;
     systemInstruction: string;
   }): Promise<{ text: string; observedSource: InferenceSource; latencyMs: number }>;
@@ -65,8 +77,8 @@ export interface GatewayDeps {
 }
 
 const defaultExecutor: InferenceExecutor = {
-  async execute({ prompt, systemInstruction }) {
-    const result = await runApprovedCloud(prompt, systemInstruction);
+  async execute({ mode, prompt, systemInstruction }) {
+    const result = await runApprovedCloud(prompt, systemInstruction, mode);
     return { text: result.text, observedSource: result.observedSource, latencyMs: result.latencyMs };
   },
 };
@@ -90,6 +102,9 @@ function reasonToCode(reason: string): ErrorCode {
     case "app_check_failed": return "app_check_failed";
     case "cloud_killed": return "cloud_killed";
     case "payload_too_large": return "payload_too_large";
+    case "user_gesture_required": return "user_gesture_required";
+    case "on_device_context_limit": return "on_device_context_limit";
+    case "on_device_multiturn_unsupported": return "on_device_multiturn_unsupported";
     default: return "unknown";
   }
 }
@@ -134,6 +149,8 @@ export interface CloudRunArgs {
   currentRevision: number;
   task: CloudTask;
   deps: GatewayDeps;
+  /** User-selected inference preference; defaults to ONLY_IN_CLOUD. */
+  mode?: InferenceModeId;
 }
 
 /**
@@ -142,10 +159,18 @@ export interface CloudRunArgs {
  */
 export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<CloudResult>> {
   const { approval, payload, currentRevision, deps } = args;
+  const mode = args.mode ?? "only_in_cloud";
   const systemInstruction = `${CLOUD_ANALYSIS_SYSTEM}\n\nTASK: ${CLOUD_TASK_PROMPTS[args.task]}`;
   const clock = deps.clock ?? systemClock;
   const now = clock.now();
   const executor = deps.executor ?? defaultExecutor;
+  const traceContext = deps.requestContext;
+  const emitTrace = async (type: AuditEventType, meta: Record<string, string | number | boolean>): Promise<void> => {
+    // Unit tests inject a raw executor without a lifecycle context; production
+    // Workspace runs always provide one.
+    if (!traceContext) return;
+    await emitLifecycle(deps.audit, type, traceContext.requestId, meta, now);
+  };
 
   const block = async (code: ErrorCode, status: Run["status"] = "blocked"): Promise<Result<CloudResult>> => {
     const failure = appFailure(code);
@@ -157,7 +182,7 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
       status,
       createdAt: now,
       task: "cloud_analysis",
-      requestedMode: "only_in_cloud",
+      requestedMode: mode,
       observedSource: "UNKNOWN",
       payloadHash: approval.payloadHash,
       approvalId: approval.id,
@@ -174,7 +199,7 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
       at: now,
       documentId: deps.documentId ?? approval.documentId,
       runId: run.id,
-      meta: { code, requestedMode: "only_in_cloud", status, ...lifecycleMeta(deps) },
+      meta: { code, requestedMode: mode, status, ...lifecycleMeta(deps) },
     });
     return err(failure);
   };
@@ -208,7 +233,7 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
   }
 
   const decision = decide({
-    mode: "only_in_cloud",
+    mode,
     sensitivity: "sanitized_approved",
     caps: deps.caps,
     approval: {
@@ -220,6 +245,8 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
     killCloudRuns: getConfig().killCloudRuns,
   });
   if (!decision.go) return block(reasonToCode(decision.reason));
+  await emitTrace("policy-decision", { allow: true, policy: traceContext?.policy ?? "approved-hybrid", mode });
+  await emitTrace("approval-recorded", { approved: true });
 
   // Claim synchronously BEFORE any further await, then persist. A stalled request
   // cannot be replayed and a failed call requires a new approval (INV-13).
@@ -227,10 +254,11 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
   approval.usedAt = now;
   if (deps.approvals) await deps.approvals.markUsed(approval.id, now);
 
+  await emitTrace("inference-started", { mode });
   let outcome: Awaited<ReturnType<InferenceExecutor["execute"]>>;
   try {
     outcome = await executor.execute({
-      mode: "only_in_cloud",
+      mode,
       prompt: composePrompt(payload),
       systemInstruction,
     });
@@ -245,7 +273,7 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
       status: "failed",
       createdAt: now,
       task: "cloud_analysis",
-      requestedMode: "only_in_cloud",
+      requestedMode: mode,
       observedSource: "UNKNOWN",
       payloadHash: approval.payloadHash,
       approvalId: approval.id,
@@ -262,15 +290,21 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
       at: now,
       documentId: deps.documentId ?? approval.documentId,
       runId: run.id,
-      meta: { code, requestedMode: "only_in_cloud", status: "failed", ...lifecycleMeta(deps) },
+      meta: { code, requestedMode: mode, status: "failed", ...lifecycleMeta(deps) },
     });
     return err(appFailure(code));
   }
 
-  if (outcome.observedSource !== "IN_CLOUD") {
+  await emitTrace("source-observed", { source: outcome.observedSource, mode });
+  if (outcome.observedSource === "UNKNOWN"
+    || (mode === "only_in_cloud" && outcome.observedSource !== "IN_CLOUD")) {
     // INV-21/22: an unverified source means the output is discarded.
     return block("unverified_source", "untrusted");
   }
+  const fallback = isFallback(mode, outcome.observedSource);
+  if (fallback) await emitTrace("cloud-fallback", { requestedMode: mode, observedSource: outcome.observedSource });
+
+  await emitTrace("result-delivered", { source: outcome.observedSource, outputChars: outcome.text.length });
 
   // Post-checks (Backend.md §10): placeholder integrity and an output leak scan.
   // These are warnings, not reasons to trust an unverified source (already excluded).
@@ -290,14 +324,15 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
   const run: Run = {
     id: newId("run"),
     policy: "approved-hybrid",
-    observedMode: "cloud",
+    observedMode: observedModeFor(outcome.observedSource),
     status: "succeeded",
     durationMs: outcome.latencyMs,
     latencyMs: outcome.latencyMs,
     createdAt: now,
     task: "cloud_analysis",
-    requestedMode: "only_in_cloud",
-    observedSource: "IN_CLOUD",
+    requestedMode: mode,
+    observedSource: outcome.observedSource,
+    fallback,
     model: getConfig().cloudModel || "sdk-default",
     payloadHash: approval.payloadHash,
     approvalId: approval.id,
@@ -315,8 +350,9 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
     documentId: deps.documentId ?? approval.documentId,
     runId: run.id,
     meta: {
-      requestedMode: "only_in_cloud",
-      observedSource: "IN_CLOUD",
+      requestedMode: mode,
+      observedSource: outcome.observedSource,
+      fallback,
       status: "succeeded",
       payloadHash: approval.payloadHash,
       inputChars: payload.document.length,
@@ -334,9 +370,271 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
     latencyMs: outcome.latencyMs,
     warnings,
     requestId: deps.requestContext?.requestId,
+    fallback,
   });
 }
 
 export function unknownFailure(error: unknown): AppError {
   return appFailure(toErrorCode(error));
+}
+
+// ---------------------------------------------------------------------------
+// Unified request gateway — the single door for EVERY AI request.
+// Workspace, Privacy Firewall, Playground and the Inspector Lab all enter here.
+// `runCloudAnalysis` above is the approval-specific specialization of this door.
+// ---------------------------------------------------------------------------
+
+export interface ModeExecutor {
+  execute(args: {
+    mode: InferenceModeId;
+    prompt: string;
+    systemInstruction?: string;
+  }): Promise<{ text: string; observedSource: InferenceSource; latencyMs: number }>;
+}
+
+const defaultModeExecutor: ModeExecutor = {
+  execute: ({ mode, prompt, systemInstruction }) => executeInference({ mode, prompt, systemInstruction }),
+};
+
+// Dynamic imports keep the domain/inference layers free of a static dependency
+// on features while still persisting every request by default (INV-01/13).
+const defaultRunSink = {
+  append: (run: Run): Promise<unknown> => import("@/src/features/audit").then((m) => m.AuditStore.append(run)),
+};
+const defaultAuditSink: AuditSink = {
+  append: (event) => import("@/src/features/audit").then((m) => m.EventAuditStore.append(event)),
+};
+
+/** One metadata-only lifecycle event. All stages share the same request id. */
+function emitLifecycle(
+  audit: AuditSink,
+  type: AuditEventType,
+  requestId: string,
+  meta: Record<string, string | number | boolean>,
+  at: number,
+): Promise<unknown> {
+  return audit.append({
+    type,
+    severity: "info",
+    message: `${type} · request ${requestId.slice(0, 14)}`,
+    at,
+    meta: { requestId, ...meta },
+  });
+}
+
+export interface UnifiedInferenceArgs {
+  /** Stable id assigned before any work; propagated to Run + Audit (INV-02/13). */
+  requestId: string;
+  mode: InferenceModeId;
+  task: TaskType;
+  /** The exact input passed to the model (raw only for ONLY_ON_DEVICE). */
+  text: string;
+  sensitivity: Sensitivity;
+  policy: PrivacyPolicy;
+  /** Required for cloud-capable modes on non-sensitive content. */
+  declaredNonSensitive?: boolean;
+  findingsCount?: number;
+  redactionCount?: number;
+  approved?: boolean;
+  /** Mandatory-category policy gate (POLICY C). Metadata only. */
+  findings?: Array<{ category: FindingCategory; accepted: boolean }>;
+  policyConfig?: PrivacyPolicyConfig;
+  documentId?: string;
+  systemInstruction?: string;
+  /** Approval context for an approved cloud run. */
+  approval?: { usedAt?: number; revokedAt?: number; expiresAt: number };
+  caps: CapabilityStatus;
+  runs?: { append(run: Run): Promise<void> };
+  audit?: AuditSink;
+  executor?: ModeExecutor;
+  clock?: Clock;
+}
+
+export interface UnifiedInferenceResult {
+  text: string;
+  observedSource: InferenceSource;
+  latencyMs: number;
+  requestId: string;
+  /** True when a PREFER_* mode executed on the other source (INV-07/17). */
+  fallback: boolean;
+  warnings: string[];
+}
+
+function runPolicyFor(policy: PrivacyPolicy, mode: InferenceModeId): Run["policy"] {
+  return policy === "strict_local" || mode === "only_on_device" ? "local-only" : "approved-hybrid";
+}
+
+function observedModeFor(source: InferenceSource): Run["observedMode"] {
+  return source === "ON_DEVICE" ? "local" : source === "IN_CLOUD" ? "cloud" : "unknown";
+}
+
+function isFallback(mode: InferenceModeId, source: InferenceSource): boolean {
+  return (mode === "prefer_on_device" && source === "IN_CLOUD")
+    || (mode === "prefer_in_cloud" && source === "ON_DEVICE");
+}
+
+/**
+ * The single authorized entry point for AI inference. It assigns a request id,
+ * runs deterministic privacy preflight, evaluates policy and SDK routing,
+ * executes through Firebase AI Logic, verifies the SDK-reported source, and
+ * records a complete metadata-only lifecycle in Runs and Audit.
+ */
+export async function runInferenceRequest(args: UnifiedInferenceArgs): Promise<Result<UnifiedInferenceResult>> {
+  const { requestId, mode, task, text, sensitivity, policy } = args;
+  const clock = args.clock ?? systemClock;
+  const now = clock.now();
+  const runs = args.runs ?? defaultRunSink;
+  const audit = args.audit ?? defaultAuditSink;
+  const executor = args.executor ?? defaultModeExecutor;
+  const canLeaveDevice = mode !== "only_on_device";
+
+  const record = async (
+    status: RunStatus,
+    code: ErrorCode | undefined,
+    observedSource: InferenceSource,
+    fallback: boolean,
+    outputChars?: number,
+  ): Promise<void> => {
+    const run: Run = {
+      id: newId("run"),
+      requestId,
+      policy: runPolicyFor(policy, mode),
+      observedMode: observedModeFor(observedSource),
+      status,
+      createdAt: now,
+      task,
+      requestedMode: mode,
+      observedSource,
+      privacyPolicy: policy,
+      findingsCount: args.findingsCount,
+      redactionCount: args.redactionCount,
+      approved: args.approved,
+      fallback,
+      documentId: args.documentId,
+      inputChars: text.length,
+      outputChars,
+      errorCode: code,
+    };
+    await runs.append(run);
+    await audit.append({
+      type: status === "blocked" ? "blocked-transmission" : status === "untrusted" ? "untrusted-run" : "inference",
+      severity: status === "succeeded" ? "success" : status === "failed" ? "danger" : "warning",
+      message: status === "succeeded"
+        ? `Inference observed ${observedSource} by the SDK.`
+        : appFailure(code ?? "unknown").message,
+      at: now,
+      documentId: args.documentId,
+      runId: run.id,
+      meta: {
+        requestId,
+        policy,
+        status,
+        requestedMode: mode,
+        observedSource,
+        fallback,
+        findings: args.findingsCount ?? 0,
+        redactions: args.redactionCount ?? 0,
+        approved: Boolean(args.approved),
+        ...(code ? { code } : {}),
+      },
+    });
+  };
+
+  const block = async (code: ErrorCode, status: RunStatus = "blocked"): Promise<Result<UnifiedInferenceResult>> => {
+    await record(status, code, "UNKNOWN", false);
+    return err(appFailure(code));
+  };
+
+  const emit = (type: AuditEventType, meta: Record<string, string | number | boolean> = {}): Promise<unknown> =>
+    emitLifecycle(audit, type, requestId, meta, now);
+
+  // Persisted lifecycle stage 1: the request exists before any work begins.
+  await emit("request-created", { task, mode, policy, inputChars: text.length });
+
+  // 1) Structural validation. Empty input never reaches the SDK.
+  if (text.trim().length === 0) return block("empty_input");
+  await emit("scan-completed", { findings: args.findingsCount ?? 0, sensitivity });
+
+  // 2) Privacy policy: original content cannot leave the device.
+  if (canLeaveDevice) {
+    if (!allowedModes(policy).includes(mode)) return block("mode_not_allowed");
+    const decision = decidePolicy({
+      policy,
+      originalPresent: sensitivity === "raw_sensitive",
+      sanitized: sensitivity !== "raw_sensitive",
+      approved: Boolean(args.approved),
+      findingsCount: args.findingsCount,
+    });
+    if (!decision.allow) {
+      return block(decision.requiresApproval ? "cloud_requires_approved_payload" : "policy_gate_failed");
+    }
+    // ALL prefer_* modes may leave the device. A declaration (or an approved
+    // sanitized payload) is mandatory — never inferred from capability (INV-24).
+    if (sensitivity !== "sanitized_approved" && !args.declaredNonSensitive) {
+      return block("prefer_modes_can_leave_device");
+    }
+    if (args.policyConfig) {
+      const gate = evaluateCloudGate({
+        policy: args.policyConfig,
+        findings: args.findings ?? [],
+        residual: [],
+      });
+      if (!gate.allowed) return block("policy_gate_failed");
+    }
+  }
+
+  if (sensitivity !== "raw_sensitive") {
+    await emit("sanitized", { redactions: args.redactionCount ?? 0, sensitivity });
+  }
+  await emit("policy-decision", { allow: true, policy, mode });
+
+  // 3) SDK routing policy: capability, kill switch, App Check, approval.
+  const decision = decide({
+    mode,
+    sensitivity,
+    caps: args.caps,
+    approval: args.approval,
+    now,
+    killCloudRuns: getConfig().killCloudRuns,
+  });
+  if (!decision.go) return block(reasonToCode(decision.reason));
+
+  if (args.approved) await emit("approval-recorded", { policy, approved: true });
+
+  // 4) Execute through Firebase AI Logic only after every gate has passed.
+  await emit("inference-started", { mode });
+  let outcome: Awaited<ReturnType<ModeExecutor["execute"]>>;
+  try {
+    outcome = await executor.execute({ mode, prompt: text, systemInstruction: args.systemInstruction });
+  } catch (error) {
+    const code = toErrorCode(error);
+    const detail = code === "timeout" ? extractTimeoutDetail(error) : undefined;
+    await record("failed", code, "UNKNOWN", false);
+    return err(appFailure(code, false, detail));
+  }
+
+  // 5) Observe the SDK-reported source. Never trust the requested mode or caps.
+  const source = outcome.observedSource;
+  await emit("source-observed", { source, mode });
+  if (source === "UNKNOWN"
+    || (mode === "only_on_device" && source !== "ON_DEVICE")
+    || (mode === "only_in_cloud" && source !== "IN_CLOUD")) {
+    await record("untrusted", "unverified_source", source, false);
+    return err(appFailure("unverified_source"));
+  }
+
+  const fallback = isFallback(mode, source);
+  if (fallback) await emit("cloud-fallback", { requestedMode: mode, observedSource: source });
+  await emit("result-delivered", { source, outputChars: outcome.text.length });
+  await record("succeeded", undefined, source, fallback, outcome.text.length);
+  return ok({
+    text: outcome.text,
+    observedSource: source,
+    latencyMs: outcome.latencyMs,
+    requestId,
+    fallback,
+    warnings: fallback
+      ? [`Requested ${mode} but the SDK reported ${source}. The fallback was recorded and is visible in the Inspector.`]
+      : [],
+  });
 }

@@ -21,12 +21,16 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "check:secrets": "tsx scripts/check-no-secrets.ts",
-    "backend": "tsx backend/src/index.ts",
-    "migrate": "tsx scripts/migrate.ts"
+    "backend": "node --env-file-if-exists=.env.local --import tsx backend/src/index.ts",
+    "migrate": "tsx scripts/migrate.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "drizzle-kit check"
   },
   "dependencies": {
     "cors": "^2.8.6",
+    "dexie": "^4.4.7",
     "dompurify": "^3.5.0",
+    "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "firebase": "^13.4.0",
     "firebase-admin": "^13.10.0",
@@ -58,6 +62,7 @@
     "@types/react-dom": "^19",
     "@types/supertest": "^7.2.1",
     "@vitejs/plugin-react": "^6.3.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",

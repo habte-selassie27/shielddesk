@@ -8,7 +8,8 @@ service cloud.firestore {
         let d = request.resource.data;
         return d.keys().hasOnly([
           'id','policy','observedMode','status','durationMs','latencyMs','createdAt',
-          'requestedMode','observedSource','payloadHash','inputChars','outputChars','errorCode'
+          'requestedMode','observedSource','payloadHash','inputChars','outputChars','errorCode',
+          'task','model','documentId'
         ])
           && d.keys().hasAll(['id','policy','observedMode','status','createdAt'])
           && d.policy in ['local-only','approved-hybrid']
@@ -18,11 +19,30 @@ service cloud.firestore {
           && (!('durationMs' in d) || (d.durationMs is int && d.durationMs >= 0))
           && (!('latencyMs' in d) || (d.latencyMs is int && d.latencyMs >= 0))
           && (!('inputChars' in d) || (d.inputChars is int && d.inputChars >= 0))
-          && (!('outputChars' in d) || (d.outputChars is int && d.outputChars >= 0));
+          && (!('outputChars' in d) || (d.outputChars is int && d.outputChars >= 0))
+          && (!('payloadHash' in d) || d.payloadHash is string);
       }
       allow read, delete: if owner(uid);
       allow create: if owner(uid) && validRun();
-      allow update: if false;
+      // Immutable records. Identical retries are allowed so delivery is idempotent.
+      allow update: if owner(uid) && validRun() && resource.data == request.resource.data;
+    }
+
+    match /users/{uid}/audit/{eventId} {
+      function validAudit() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['id','kind','at','docRef','runRef','meta'])
+          && d.keys().hasAll(['id','kind','at','meta'])
+          && d.id is string
+          && d.kind is string
+          && d.at is int
+          && d.meta is map
+          && (!('docRef' in d) || d.docRef is string)
+          && (!('runRef' in d) || d.runRef is string);
+      }
+      allow read, delete: if owner(uid);
+      allow create: if owner(uid) && validAudit();
+      allow update: if owner(uid) && validAudit() && resource.data == request.resource.data;
     }
   }
 }

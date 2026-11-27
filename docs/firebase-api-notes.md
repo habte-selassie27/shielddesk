@@ -45,7 +45,7 @@ const model = getGenerativeModel(ai, {
 
 ## Observed inference source
 
-`result.response.inferenceSource` returns `ON_DEVICE` or `IN_CLOUD` (JS SDK >= 12.5.0). ShieldDesk reads this field only. If it is missing or any other value, the source is `UNKNOWN` and the run is treated as untrusted; no source is inferred from latency.
+`result.response.inferenceSource` is typed as the lowercase strings `on_device` / `in_cloud` (see `@firebase/ai/dist/ai.d.ts`, `InferenceSource`). `readObservedSource()` normalizes both lowercase and uppercase spellings to `ON_DEVICE` / `IN_CLOUD`; any other or missing value becomes `UNKNOWN` and the run is treated as untrusted. No source is inferred from latency, capability or requested mode.
 
 ## Capability reporting
 
@@ -93,10 +93,26 @@ Verified from real calls: `InferenceMode.ONLY_ON_DEVICE`, `PREFER_ON_DEVICE`, `P
 
 Nuance: `LanguageModel.availability()` returned `downloadable`, but on-device calls succeeded after SDK initialization. The app still reports the raw capability and keeps `only_on_device` blocked until `available` (or after **Prepare local model**) — conservative by design.
 
+### Re-check (2026-11-26, regular Chrome profile)
+
+Real SDK runs in desktop Chrome with the model `available` / capability `supported`:
+
+| Step | Mode | Observed source | Latency | Outcome |
+|---|---|---|---|---|
+| A | environment | — | — | config present, SDK `^13.4.0`, App Check local probe `token_ok`, online, SDK-default cloud model, raw availability `available` |
+| B | `only_in_cloud` | — | — | **blocked** `app_check_failed`; HTTP 401 body: `Firebase App Check token is invalid.` (`UNAUTHENTICATED`) |
+| C | `only_on_device` | `ON_DEVICE` | 2467 ms | success |
+| D | `prefer_on_device` | `ON_DEVICE` | 1688 ms | success |
+| E | `prefer_in_cloud` | `ON_DEVICE` | 1983 ms | success |
+
+The `token_ok` probe is **local only**. A 401 from the AI endpoint means the pinned debug token is not registered for project `accessbridge-7645c`; registering it in Firebase console is the remaining step before `IN_CLOUD` can be claimed. No cloud fallback has been observed.
+
 Full dated log: [`contract-test-log.md`](contract-test-log.md).
 
 ## Decisions recorded
 
+- All AI requests — Workspace cloud/local runs, Privacy Firewall scan assist, Playground and Inspector Lab — enter `runInferenceRequest()` in `inference/gateway.ts`. Pages no longer call the adapter directly.
+- Fallback is detected by comparing the requested mode with the SDK-reported source, and is recorded as `Run.fallback` plus an audit event. It is never assumed from the mode.
 - `runCloudAnalysis` uses `ONLY_IN_CLOUD` for deep analysis: no silent fallback.
 - `runLocalOnly` uses `ONLY_ON_DEVICE`: no silent cloud fallback.
 - Requested mode and observed source are displayed side by side; observed is authoritative.

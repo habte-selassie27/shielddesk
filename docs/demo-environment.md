@@ -9,6 +9,12 @@
 - Demo Mode: verified to label scripted output `SIMULATED · Scripted demo output` and record no fake run.
 - Root `.env.local` is loaded by Vite via `envDir` in `frontend/vite.config.ts`; no values are committed.
 
+## Regular Chrome profile — observed 2026-11-26
+
+In desktop (non-headless) Chrome on this machine the on-device model is genuinely ready: `LanguageModel.availability()` = `available`, capability `supported`, with real `ON_DEVICE` results at 2467 ms (`only_on_device`), 1688 ms (`prefer_on_device`) and 1983 ms (`prefer_in_cloud`). This is the environment to use for the demo video.
+
+App Check's local probe reported `token_ok` with the pinned debug token from `.env.local`, but `only_in_cloud` was still rejected with HTTP 401 from the AI endpoint. The token must be registered in Firebase console → App Check → Apps → Manage debug tokens for project `accessbridge-7645c` before a cloud run will succeed.
+
 ## Required for a real hybrid demo
 
 - Use a **regular Chrome 148+** profile (e.g. Chrome 158). Chrome for Testing 139 does **not** expose the web Prompt API (`self.LanguageModel` is undefined), so it correctly shows `unavailable`.

@@ -7,7 +7,7 @@ ShieldDesk is a privacy-first hybrid AI document workspace. Raw text stays in yo
 ## How to test (60 seconds)
 
 1. In desktop Chrome, open the deployed URL (or run `npm run dev` and open `http://localhost:3000`). No sign-up is needed — the app signs in anonymously.
-2. Go to **Workspace** → **Create document**, then paste or drop your own text (or a synthetic test document you control).
+2. Go to **Workspace** → **Load sample document** to open a fully synthetic vendor agreement, or paste/drop your own text.
 3. Click **Scan locally**. Findings appear with type, severity and source.
 4. Open the **Payload** tab to see exactly what would be sent, then click **Approve this payload**.
 5. Click **Run cloud analysis**. Open **Inspector** to compare requested mode with **observed source**.
@@ -21,11 +21,11 @@ Professionals handling contracts, HR letters and financial records cannot paste 
 
 ## Solution
 
-1. **Local inspection.** Pure TypeScript detectors find emails, phone numbers, IBANs (mod-97), payment cards (Luhn), credentials, identifiers, IPs and names. Secrets are locked.
+1. **Local inspection.** Pure TypeScript recognizers find emails, phone numbers, IBANs (mod-97), payment cards (Luhn), credentials, identifiers, IPv4/IPv6 addresses, PEM private keys, bearer tokens, custom terms/regex and names. Secrets are locked. Manual spans and user-defined replacement labels are supported.
 2. **Human review.** The user toggles each finding. Locked secrets cannot be un-redacted without typing `UNLOCK`, which is audited.
 3. **Approval gate.** The payload is hashed with SHA-256. Approval binds to **hash + document revision + expiry (10 min) + single-use nonce**. Any edit invalidates it.
-4. **Hybrid inference.** Firebase AI Logic executes in an explicit mode. Only `ONLY_IN_CLOUD` may touch an approved payload; `ONLY_ON_DEVICE` is used for raw local analysis; `prefer_*` modes are restricted to sanitized or user-declared non-sensitive text.
-5. **Observability.** The Inspector shows requested mode, observed source, model, latency and status. The audit log stores metadata only.
+4. **Hybrid inference through one gateway.** Every request enters `runInferenceRequest()` — policy check, SDK routing policy, execution, observed-source verification and lifecycle recording. Only `ONLY_IN_CLOUD` may touch an approved payload; `ONLY_ON_DEVICE` is used for raw local analysis; `prefer_*` modes are restricted to sanitized or user-declared non-sensitive text, and a cloud fallback is recorded rather than assumed.
+5. **Observability.** The Inspector shows requested mode, observed source, model, latency, status and the full request lifecycle keyed by request ID. The audit log stores metadata only. See [`ARCHITECTURE.md`](ARCHITECTURE.md), [`PRIVACY.md`](PRIVACY.md), [`SECURITY.md`](SECURITY.md) and [`TESTING.md`](TESTING.md).
 
 ## Real hybrid inference (how Firebase AI Logic is used)
 
@@ -44,9 +44,11 @@ Verified against the official Web SDK docs; see [`docs/firebase-api-notes.md`](d
 |---|---|---|---|
 | App + App Check + AI init | `frontend/src/inference/firebaseClient.ts`, `modes.ts` | `getFirebaseApp`, `initAppCheck`, `createModel` | `initializeApp`, `initializeAppCheck`, `getAI` |
 | Hybrid model construction | `frontend/src/inference/modes.ts` | `sdkMode`, `createModel`, `initializeOnDevice` | `getGenerativeModel` with `InferenceMode` |
-| Local-only suggestions | `frontend/src/inference/local.ts` → `adapter.ts` | `detectWithLocalModel`, `runLocalOnly`, `executeInference` | `generateContent` (`only_on_device`) |
+| Single request door (all modes) | `frontend/src/inference/gateway.ts` | `runInferenceRequest` | delegates to `executeInference` |
+| Local-only suggestions | `frontend/src/inference/local.ts` → `gateway.ts` | `detectWithLocalModel` | `generateContent` (`only_on_device`) |
 | Approved cloud analysis | `frontend/src/inference/gateway.ts` → `adapter.ts` | `runCloudAnalysis`, `runApprovedCloud`, `executeInference` | `generateContent` (`only_in_cloud`) |
-| Hybrid Playground (four modes) | `frontend/src/pages/Playground.tsx` → `adapter.ts` | `executeInference` | `generateContent` (all four modes) |
+| Hybrid Playground (four modes) | `frontend/src/pages/Playground.tsx` → `gateway.ts` | `runInferenceRequest` | `generateContent` (all four modes) |
+| Inspector Lab | `frontend/src/pages/Inspector.tsx` → `gateway.ts` | `runInferenceRequest` | `generateContent` (all four modes) |
 
 Verify the runtime imports yourself:
 

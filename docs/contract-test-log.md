@@ -34,6 +34,27 @@ Important nuance: `LanguageModel.availability()` said `downloadable`, but `initi
 
 Steps C/D/E again observed `ON_DEVICE` (1011/1002/2131 ms). Step B was still blocked with `app_check_failed` in the headless Playwright browser: each fresh browser context generates its **own** App Check debug token, so a token registered from the demo Chrome profile does not authorise this separate context. This is an environment limitation, not an app fallback — the gateway blocks and does not retry. The developer reports registration is complete in the demo Chrome profile; that profile's `IN_CLOUD` observation has not been captured in this repository, so no `IN_CLOUD` row is claimed here.
 
+### Run — 2026-11-26 (regular Chrome profile, non-headless)
+
+Environment from `/spike`: config present; SDK `firebase@^13.4.0`; **App Check probe `token_ok`**; online; cloud model from config = SDK default; raw `LanguageModel.availability()` = `available`; local capability `supported` ("On-device model is ready on this device"). Pinned debug token from `.env.local` was used (`FIREBASE_APPCHECK_DEBUG_TOKEN` printed in the console).
+
+| Step | Mode | Observed source | Latency | Outcome |
+|---|---|---|---|---|
+| B | `only_in_cloud` | — | — | **blocked** with `app_check_failed` despite the local `token_ok` probe |
+| C | `only_on_device` | `ON_DEVICE` | 2467 ms | success |
+| D | `prefer_on_device` | `ON_DEVICE` | 1688 ms | success |
+| E | `prefer_in_cloud` | `ON_DEVICE` | 1983 ms | success |
+
+DevTools console for step B showed two `POST https://firebasevertexai.googleapis.com/v1beta/projects/accessbridge-7645c/models/gemini-3.5-flash-lite:generateContent` requests returning **401 (Unauthorized)**. The exact response body was:
+
+```json
+{"error":{"code":401,"message":"Firebase App Check token is invalid.","status":"UNAUTHENTICATED"}}
+```
+
+A local `getToken()` success (`token_ok`) only proves the SDK can mint a token; the AI backend rejects it. The browser App ID is `1:906130783192:web:9326c52ddff43306d850ad`. Verify the debug token is registered under **that web app in project `accessbridge-7645c`**, with no stray whitespace, then clear site data and re-run step B. No application code change is needed — the gateway correctly fails closed.
+
+This run does **not** close the `IN_CLOUD` row: no successful cloud inference has been observed in this repository yet. The three on-device rows are real and confirm that local inference works on this machine with model availability `available`.
+
 ## Why this file exists
 
 `AGENTS.md` §10.2 requires an API spike with observed sources before feature

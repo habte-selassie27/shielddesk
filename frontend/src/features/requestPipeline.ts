@@ -2,9 +2,14 @@
 // Shared, strongly typed privacy-aware hybrid AI request model.
 // The Workspace, Privacy Firewall and Inspector all read/write this shape.
 
-import type { AuditEvent, InferenceModeId, Run } from "@/src/domain/types";
+import type { AuditEvent, Run } from "@/src/domain/types";
+import { decidePolicy, allowedModes, policyLabel, POLICIES, type PrivacyPolicy } from "@/src/domain/policy";
 
-export type PrivacyPolicy = "strict_local" | "sanitized_hybrid" | "manual_approval";
+// Re-exported so existing feature/page imports keep working while the policy
+// decision itself lives in the domain layer (shared with the inference gateway).
+export { decidePolicy, allowedModes, policyLabel, POLICIES, type PrivacyPolicy };
+export type { PrivacyDecision } from "@/src/domain/policy";
+
 export type RequestStage =
   | "created" | "scanned" | "sanitized" | "policy" | "approved" | "invoked" | "observed" | "returned" | "blocked";
 
@@ -17,13 +22,6 @@ export interface AIRequest {
   status: "preparing" | "approved" | "completed" | "blocked";
 }
 
-export interface PrivacyDecision {
-  allow: boolean;
-  reason: string;
-  requiresApproval: boolean;
-  policy: PrivacyPolicy;
-}
-
 export interface TraceStep {
   stage: RequestStage;
   at: number;
@@ -31,74 +29,85 @@ export interface TraceStep {
   detail: string;
 }
 
-export const POLICIES: Array<{ id: PrivacyPolicy; label: string; description: string }> = [
-  { id: "strict_local", label: "Strict Local", description: "On-device only. No cloud fallback. Blocked if the model is unavailable." },
-  { id: "sanitized_hybrid", label: "Sanitized Hybrid", description: "Scan, redact, then allow the approved sanitized prompt to use hybrid modes." },
-  { id: "manual_approval", label: "Manual Approval", description: "Prepare the sanitized request and require explicit approval before transmission." },
-];
-
-export function policyLabel(policy: PrivacyPolicy): string {
-  return POLICIES.find((p) => p.id === policy)?.label ?? policy;
-}
-
-/** Privacy policy decides WHAT may leave; the SDK decides WHERE inference runs. */
-export function decidePolicy(args: {
-  policy: PrivacyPolicy;
-  originalPresent: boolean;
-  sanitized: boolean;
-  approved: boolean;
-}): PrivacyDecision {
-  const { policy } = args;
-  if (args.originalPresent && !args.sanitized) {
-    return { allow: false, reason: "Original confidential content cannot be transmitted.", requiresApproval: false, policy };
-  }
-  if (policy === "strict_local") {
-    return { allow: true, reason: "Local-only execution permitted; no cloud fallback allowed.", requiresApproval: false, policy };
-  }
-  if (policy === "manual_approval") {
-    return args.approved
-      ? { allow: true, reason: "Explicit approval recorded for this exact payload.", requiresApproval: false, policy }
-      : { allow: false, reason: "Manual approval is required before transmission.", requiresApproval: true, policy };
-  }
-  return args.sanitized
-    ? { allow: true, reason: "Approved sanitized payload permitted for hybrid inference.", requiresApproval: false, policy }
-    : { allow: false, reason: "Sanitization required before hybrid inference.", requiresApproval: true, policy };
-}
-
-/** Policy gates the mode set. ONLY_ON_DEVICE never leaves the device. */
-export function allowedModes(policy: PrivacyPolicy): InferenceModeId[] {
-  if (policy === "strict_local") return ["only_on_device"];
-  if (policy === "manual_approval") return ["only_in_cloud"];
-  return ["only_on_device", "prefer_on_device", "prefer_in_cloud", "only_in_cloud"];
-}
-
 /** Derive a human-readable execution trail from persisted run + audit metadata. */
 export function buildTrace(run: Run, events: AuditEvent[]): TraceStep[] {
   const at = run.createdAt;
+  const endAt = at + (run.latencyMs ?? run.durationMs ?? 0);
   const steps: TraceStep[] = [{
     stage: "created", at, label: "Request created",
-    detail: `${run.task ?? "AI task"} requested in Workspace.`,
+    detail: `${run.task ?? "AI task"} requested${run.requestId ? ` (${run.requestId})` : ""}.`,
   }];
-  const related = events.filter((e) => e.runId === run.id || e.documentId === run.documentId);
-  for (const event of related.slice(-8)) {
+
+  // Primary correlation is the shared request id; run/document ids are the
+  // backwards-compatible fallback for records written before it existed.
+  const related = events.filter((e) =>
+    (run.requestId !== undefined && e.meta?.requestId === run.requestId)
+    || e.runId === run.id
+    || (run.requestId === undefined && e.documentId !== undefined && e.documentId === run.documentId),
+  );
+  const stageFor = (type: AuditEvent["type"]): RequestStage => {
+    switch (type) {
+      case "request-created": return "created";
+      case "scan":
+      case "scan-completed": return "scanned";
+      case "payload-built":
+      case "sanitized": return "sanitized";
+      case "policy":
+      case "policy-decision": return "policy";
+      case "approval-created":
+      case "approval-recorded": return "approved";
+      case "inference-started": return "invoked";
+      case "source-observed":
+      case "cloud-fallback": return "observed";
+      case "result-delivered": return "returned";
+      case "blocked-transmission": return "blocked";
+      default: return "scanned";
+    }
+  };
+  for (const event of related.sort((a, b) => a.at - b.at).slice(-10)) {
+    steps.push({ stage: stageFor(event.type), at: event.at, label: event.type, detail: event.message });
+  }
+
+  // Stages that were not written as separate events are reconstructed from the
+  // run's own metadata — never invented or read from model output.
+  if (!steps.some((s) => s.stage === "sanitized") && (run.redactionCount ?? 0) > 0) {
     steps.push({
-      stage: "scanned", at: event.at, label: event.type,
-      detail: event.message,
+      stage: "sanitized", at, label: "Sanitized payload built",
+      detail: `${run.redactionCount} value(s) redacted locally; the placeholder map stayed on this device.`,
     });
   }
+  if (!steps.some((s) => s.stage === "policy") && (run.privacyPolicy || run.requestedMode)) {
+    steps.push({
+      stage: "policy", at, label: "Privacy policy decided",
+      detail: `Policy: ${run.privacyPolicy ?? run.policy}. Requested mode: ${run.requestedMode ?? "unknown"}.`,
+    });
+  }
+  if (!steps.some((s) => s.stage === "approved") && run.approved) {
+    steps.push({
+      stage: "approved", at, label: "User approved sanitized payload",
+      detail: "Approval bound to this payload hash, revision and expiry.",
+    });
+  }
+
   steps.push({
-    stage: "invoked", at: at + (run.latencyMs ?? run.durationMs ?? 0),
+    stage: "invoked", at: endAt,
     label: "Firebase AI Logic invoked",
     detail: `Requested ${run.requestedMode ?? "mode"}. Model: ${run.model ?? run.modelConfig ?? "SDK default"}.`,
   });
   steps.push({
-    stage: "observed", at: at + (run.latencyMs ?? run.durationMs ?? 0),
+    stage: "observed", at: endAt,
     label: "Inference source observed",
     detail: `${run.observedSource ?? "UNKNOWN"} — read from the SDK response, never inferred from latency.`,
   });
+  if (run.fallback) {
+    steps.push({
+      stage: "observed", at: endAt, label: "Execution fallback observed",
+      detail: `SDK reported ${run.observedSource} although ${run.requestedMode} was requested.`,
+    });
+  }
   steps.push({
     stage: run.status === "blocked" ? "blocked" : "returned",
-    at: at + (run.latencyMs ?? run.durationMs ?? 0),
+    at: endAt,
     label: run.status === "blocked" ? "Transmission blocked" : "Result returned",
     detail: run.status === "blocked"
       ? `Firewall blocked the request (${run.errorCode ?? "policy"}). No inference ran.`

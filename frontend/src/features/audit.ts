@@ -9,12 +9,17 @@ import {
 } from "@/src/storage/indexeddb";
 import type { AuditEvent, Run } from "@/src/domain/types";
 import { newId } from "@/src/domain/ids";
+import { enqueueAuditEvent, enqueueRun, isSyncEnabled } from "@/src/lib/sync";
 
 /** Run history (backwards-compatible name used by existing pages). */
 export const AuditStore = {
   async append(run: Run): Promise<void> {
     if (!run.id) run = { ...run, id: newId("run") };
-    await RunStore.append(run);
+    if (await isSyncEnabled()) {
+      await enqueueRun(run);
+    } else {
+      await RunStore.append(run);
+    }
   },
   async list(): Promise<Run[]> {
     return RunStore.list();
@@ -32,7 +37,11 @@ export const EventAuditStore = {
       id: event.id ?? newId("audit"),
       at: event.at ?? Date.now(),
     };
-    await AuditEventStore.append(complete);
+    if (await isSyncEnabled()) {
+      await enqueueAuditEvent(complete);
+    } else {
+      await AuditEventStore.append(complete);
+    }
     return complete;
   },
   async list(): Promise<AuditEvent[]> {

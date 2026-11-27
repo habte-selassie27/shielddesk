@@ -67,7 +67,7 @@ export const CATEGORY_META: Record<FindingCategory, CategoryMeta> = {
     id: "ip",
     label: "IP address",
     short: "IP",
-    description: "IPv4 addresses with valid octets.",
+    description: "IPv4 addresses with valid octets and validated IPv6 literals.",
     tone: "slate",
   },
   secret: {
@@ -102,7 +102,7 @@ export const CATEGORY_META: Record<FindingCategory, CategoryMeta> = {
     id: "address",
     label: "Physical address",
     short: "ADDRESS",
-    description: "Requires local model review or manual selection.",
+    description: "Street addresses from a bounded rule, plus local model review or manual selection.",
     tone: "teal",
   },
   medical: {
@@ -147,5 +147,6 @@ export const RULE_CATEGORIES: FindingCategory[] = [
   "identifier",
   "finance",
   "name",
+  "address",
   "custom",
 ];

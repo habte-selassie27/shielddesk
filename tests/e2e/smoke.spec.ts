@@ -35,7 +35,7 @@ test("paste -> local scan -> payload -> approval -> fail-closed cloud run", asyn
   await expect(payload).toBeVisible();
   const payloadText = await payload.innerText();
   expect(payloadText).not.toContain("john.miller@acme-holdings.example");
-  expect(payloadText).not.toContain("sk-LIVE-EXAMPLE51H8QX2M4T7B");
+  expect(payloadText).not.toContain("sk_live_EXAMPLE51H8QX2M4T7B");
 
   await page.getByRole("button", { name: "Approve this payload" }).click();
   await expect(page.getByTestId("approval-card")).toBeVisible();

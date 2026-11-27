@@ -3,12 +3,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("@/src/inference/firebaseClient", () => ({
   getFirebaseApp: vi.fn(() => ({})),
   initAppCheck: vi.fn(),
+  probeAppCheckStatus: vi.fn(async () => "token_ok"),
 }));
 vi.mock("@/src/inference/modes", () => ({
   createModel: vi.fn(() => ({
     generateContent: vi.fn(async () => ({ response: { text: () => "ok" } })),
   })),
   initializeOnDevice: vi.fn(async () => undefined),
+  isDeviceInitialized: vi.fn(() => false),
 }));
 vi.mock("@/src/inference/observed", () => ({ readObservedSource: vi.fn() }));
 vi.mock("@/src/inference/config", () => ({

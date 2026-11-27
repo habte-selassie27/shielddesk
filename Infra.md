@@ -554,11 +554,11 @@ Tag the **submission commit** (`submission-2026-11-30`) so judges can see exactl
 
 ## 11.2 `check-no-secrets.ts` outline
 
-- Walk `git ls-files`; for each text file, scan with patterns: `AIZA[0-9A-Za-z_-]{35}`, `sk-[A-Za-z0-9_-]{20,}`, `ghp-X-[A-Za-z0-9]{36}`, `-----BEGINX [A-Z ]*PRIVATE KEY-----`, `FIREBASE_APPCHECK_DEBUG_TOKEN\s*=\s*['"][0-9a-f-]{20,}`.
+- Walk `git ls-files`; for each text file, scan with patterns: `AIza[0-9A-Za-z_-]{35}`, `sk-[A-Za-z0-9_-]{20,}`, `ghp_[A-Za-z0-9]{36}`, `-----BEGIN [A-Z ]*PRIVATE KEY-----`, `FIREBASE_APPCHECK_DEBUG_TOKEN\s*=\s*['"][0-9a-f-]{20,}`.
 - Allow-list: `tests/fixtures/**` fake keys marked with `# synthetic` and `.env.example` empty values.
 - Exit non-zero on any hit; print file and line (never the full secret).
 
-Also run once locally against **git history**: `git log -p | grep -E "AIZA|APPCHECK_DEBUG"`. If anything leaked: rotate keys, then consider rewriting history **before** the repo becomes public (do this today, since the repo is created today).
+Also run once locally against **git history**: `git log -p | grep -E "AIza|APPCHECK_DEBUG"`. If anything leaked: rotate keys, then consider rewriting history **before** the repo becomes public (do this today, since the repo is created today).
 
 ## 11.3 `smoke.ts` outline
 

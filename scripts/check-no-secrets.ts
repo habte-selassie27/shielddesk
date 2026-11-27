@@ -7,8 +7,8 @@ import { readFileSync } from "node:fs";
 
 const ROOT = process.cwd();
 const PATTERNS: RegExp[] = [
-  /AKIX[0-9A-Z]{16}/,
-  /AIZA[0-9A-Za-z_-]{35}/,
+  /AKIA[0-9A-Z]{16}/,
+  /AIza[0-9A-Za-z_-]{35}/,
   /gh[pousr]_[A-Za-z0-9]{20,}/,
   /sk-(?:live|test)_[A-Za-z0-9]{16,}/,
   /-----BEGINX (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,

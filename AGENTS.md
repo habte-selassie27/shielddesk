@@ -1049,7 +1049,7 @@ Requirements:
 | iban | IBAN | critical | regex + mod-97 checksum | **yes** |
 | credit card | CREDIT_CARD | critical | regex + **Luhn** | **yes** |
 | ssn (US) | SSN | critical | pattern + area/group rules | **yes** |
-| api key | API_KEY | critical | prefixes (e.g. `sk-`, `AIZA`, `ghp-X-`, `AKIX`) + entropy | **yes** |
+| api key | API_KEY | critical | prefixes (e.g. `sk-`, `AIza`, `ghp_`, `AKIA`) + entropy | **yes** |
 | ip address | IP_ADDRESS | medium | IPv4/IPv6 validation | no |
 | url | URL | low | URL regex; flag query tokens | no |
 | date of birth | DATE_OF_BIRTH | high | date patterns near "DOB/born" | no |
@@ -1117,7 +1117,7 @@ const ibanValid = (raw: string) => {
 
 ```ts
 // apiKey.ts  (prefix + entropy)
-const PREFIXES = [/sk-[A-Za-z0-9_-]{20,}/g, /AIZA[0-9A-Za-z_-]{35}/g, /ghp-X-[A-Za-z0-9]{36}/g, /AKIX[0-9A-Z]{16}/g];
+const PREFIXES = [/sk-[A-Za-z0-9_-]{20,}/g, /AIza[0-9A-Za-z_-]{35}/g, /ghp_[A-Za-z0-9]{36}/g, /AKIA[0-9A-Z]{16}/g];
 const shannon = (s: string) => {
   const f = new Map<string, number>();
   for (const c of s) f.set(c, (f.get(c) ?? 0) + 1);
@@ -2039,7 +2039,7 @@ Required cases:
 
 **API key**
 
-- [ ] fake keys with prefixes `sk-`, `AIZA`, `ghp-X-`, `AKIX` (synthetic, non-working).
+- [ ] fake keys with prefixes `sk-`, `AIza`, `ghp_`, `AKIA` (synthetic, non-working).
 - [ ] negatives: normal long words, UUIDs (low entropy for patterns).
 
 **IP / URL / DOB / Person / Custom**

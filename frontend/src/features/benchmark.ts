@@ -25,7 +25,7 @@ const TEMPLATES: Record<string, (i: number) => Array<{ type: FindingCategory; va
     { type: "phone", value: `+1 (555) 01${String(i % 10)}2-3${String(i % 10)}45` },
     { type: "iban", value: "DE89 3704 0044 0532 0130 00" },
     { type: "card", value: "4111 1111 1111 1111" },
-    { type: "secret", value: `sk-TEST-SHORT${i}ABCDEF123456` },
+    { type: "secret", value: `sk_test_SHORT${i}ABCDEF123456` },
     { type: "ip", value: "203.0.113.42" },
     { type: "identifier", value: "123-45-6789" },
     { type: "name", value: `Ms. Selam Tadesse${i === 0 ? "" : ""}` },
@@ -39,7 +39,7 @@ const TEMPLATES: Record<string, (i: number) => Array<{ type: FindingCategory; va
   email: (i) => [
     { type: "email", value: `analyst${i}@brightpath.example` },
     { type: "ip", value: `10.12.4.${i + 1}` },
-    { type: "secret", value: `ghp-X-SHORT${i}ABCDEFGHIJKLMNOPQRSTUVWXYZ` },
+    { type: "secret", value: `ghp_SHORT${i}ABCDEFGHIJKLMNOPQRSTUVWXYZ` },
     { type: "card", value: "5500 0000 0000 0004" },
   ],
 };

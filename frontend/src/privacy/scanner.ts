@@ -89,9 +89,9 @@ const LABELLED_SECRET_RE =
 const SECRET_RES = [
   /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{10,}\b/g,
   /\bsk-[A-Za-z0-9_-]{16,}\b/g,
-  /\bAIZA[0-9A-Za-z_-]{30,}\b/g,
+  /\bAIza[0-9A-Za-z_-]{30,}\b/g,
   /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b/g,
-  /\bAKIX[0-9A-Z]{16}\b/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
   /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
   /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g,
 ];
@@ -197,7 +197,7 @@ export function shannonEntropy(value: string): number {
   return entropy;
 }
 
-const CREDENTIAL_PREFIX = /^(?:(?:sk|pk|rk)_(?:live|test)_|sk-|AIZA|(?:ghp|gho|ghu|ghs|ghr)_|AKIX|xox[baprs]-)/;
+const CREDENTIAL_PREFIX = /^(?:(?:sk|pk|rk)_(?:live|test)_|sk-|AIza|(?:ghp|gho|ghu|ghs|ghr)_|AKIA|xox[baprs]-)/;
 
 /** Entropy floor rejects all-same-character fakes without losing real prefixes (INV-05). */
 export function hasCredentialEntropy(value: string): boolean {

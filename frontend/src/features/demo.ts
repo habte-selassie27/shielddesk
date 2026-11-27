@@ -18,7 +18,7 @@ Email: john.miller@acme-holdings.example
 
 Facility requested: €850,000 revolving credit line.
 Annual fee: €12,500. Review date: 2026-06-30.
-Integration credential (synthetic): sk-LIVE-EXAMPLE51H8QX2M4T7B
+Integration credential (synthetic): sk_live_EXAMPLE51H8QX2M4T7B
 
 Summary
 Nordwind Logistics requests a working-capital facility to cover seasonal

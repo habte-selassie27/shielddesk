@@ -81,6 +81,8 @@ export default function SpikePage() {
             <div><dt className="text-slate-500">Firebase config present</dt><dd>{environment.configPresent ? "yes" : "no"}</dd></div>
             <div><dt className="text-slate-500">Firebase SDK (package.json)</dt><dd className="font-mono">{environment.firebaseSdkVersion}</dd></div>
             <div><dt className="text-slate-500">App Check token</dt><dd><Badge tone={environment.appCheck === "token_ok" ? "green" : "amber"}>{environment.appCheck}</Badge></dd></div>
+            <div><dt className="text-slate-500">App Check provider</dt><dd className="font-mono">{environment.appCheckProvider}</dd></div>
+            <div><dt className="text-slate-500">App Check token claims (decoded, no secret)</dt><dd className="font-mono text-[11px]">{environment.appCheckClaims ? JSON.stringify(environment.appCheckClaims) : "unavailable"}</dd></div>
             <div><dt className="text-slate-500">Online</dt><dd>{environment.online ? "yes" : "no"}</dd></div>
             <div><dt className="text-slate-500">Cloud model from config</dt><dd className="font-mono">{environment.cloudModelConfigured ? "configured" : "SDK default"}</dd></div>
             <div><dt className="text-slate-500">F · LanguageModel.availability()</dt><dd className="font-mono">{environment.rawAvailability}</dd></div>

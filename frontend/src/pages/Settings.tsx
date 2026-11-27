@@ -11,6 +11,8 @@ import { clearAppCheckProbe } from "@/src/inference/firebaseClient";
 import { getConfig } from "@/src/inference/config";
 import { observeAuth, signInAnonymouslyNow, signOutNow, type User } from "@/src/features/session";
 import { isSyncConfigured } from "@/src/inference/sync";
+import { isSyncEnabled, setSyncEnabled } from "@/src/lib/sync/syncPolicy";
+import { drainSync, getSyncStatus } from "@/src/lib/sync/syncEngine";
 import { SettingsStore, DocumentStore, RunStore, clearAllLocalData } from "@/src/storage/indexeddb";
 import type { CapabilityStatus } from "@/src/domain/types";
 
@@ -22,11 +24,15 @@ export default function SettingsPage() {
   const [notice, setNotice] = React.useState<string | null>(null);
   const [rememberMap, setRememberMap] = React.useState(false);
   const [storageCounts, setStorageCounts] = React.useState({ documents: 0, runs: 0 });
+  const [cloudSyncEnabled, setCloudSyncEnabled] = React.useState(false);
+  const [syncStatus, setSyncStatus] = React.useState<Awaited<ReturnType<typeof getSyncStatus>> | null>(null);
 
   React.useEffect(() => {
     probeCapability().then(setCapability);
     SettingsStore.get<boolean>("demoMode").then((value) => setDemoMode(Boolean(value)));
     SettingsStore.get<boolean>("rememberMap").then((value) => setRememberMap(Boolean(value))).catch(() => undefined);
+    isSyncEnabled().then(setCloudSyncEnabled).catch(() => undefined);
+    getSyncStatus().then(setSyncStatus).catch(() => undefined);
     void Promise.all([DocumentStore.list(), RunStore.list()]).then(([docs, runs]) => {
       setStorageCounts({ documents: docs.length, runs: runs.length });
     }).catch(() => undefined);
@@ -55,6 +61,22 @@ export default function SettingsPage() {
   const clearLocal = async () => {
     await clearAllLocalData();
     setNotice("All local data cleared.");
+  };
+
+  const toggleCloudSync = async (enabled: boolean) => {
+    setCloudSyncEnabled(enabled);
+    await setSyncEnabled(enabled);
+    const report = await drainSync();
+    setSyncStatus(await getSyncStatus());
+    setNotice(enabled
+      ? `Cloud sync on. ${report.progress.succeeded} record(s) delivered, ${report.progress.failed} failed.`
+      : "Cloud sync off. Local data stays on this device.");
+  };
+
+  const runSyncNow = async () => {
+    const report = await drainSync();
+    setSyncStatus(await getSyncStatus());
+    setNotice(`Sync finished: ${report.progress.succeeded} delivered, ${report.progress.failed} failed, ${report.progress.deadLettered} dead-lettered.`);
   };
 
   const config = getConfig();
@@ -164,6 +186,17 @@ export default function SettingsPage() {
         <h2 className="font-semibold">Account, sync &amp; retention</h2>
         <p className="mt-2 text-sm">Anonymous sign-in: {user ? user.uid.slice(0, 12) : "not signed in"}</p>
         <p className="text-sm">Metadata sync configured: {isSyncConfigured() ? "yes" : "no"}</p>
+        <label className="mt-2 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={cloudSyncEnabled} onChange={(e) => toggleCloudSync(e.target.checked)} />
+          Cloud synchronization (off by default)
+        </label>
+        <p className="mt-1 text-xs text-slate-500">
+          Default off. When on, only allowlisted metadata is queued locally and delivered with retry/backoff.
+          Pending: {syncStatus?.pending ?? 0} · failed: {syncStatus?.failed ?? 0} · dead-lettered: {syncStatus?.deadLettered ?? 0}.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button size="sm" variant="secondary" onClick={runSyncNow}>Sync now</Button>
+        </div>
         <div className="mt-2 flex flex-wrap gap-2">
           {!user ? <Button size="sm" variant="secondary" onClick={() => signInAnonymouslyNow().catch(() => setNotice("Sign-in unavailable."))}>Sign in anonymously</Button> : <Button size="sm" variant="secondary" onClick={signOutNow}>Sign out</Button>}
           <Button size="sm" variant="danger" onClick={clearLocal}>Clear all local data</Button>

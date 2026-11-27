@@ -46,15 +46,49 @@ export function createModel({ mode, systemInstruction }: ModelOptions): Generati
   });
 }
 
-/** Must run after a user gesture, before prompts, for on-device modes. */
+let deviceInitialization: Promise<void> | null = null;
+
+/** Test-only: forget the in-flight initialization after capability changes. */
+export function resetDeviceInit(): void {
+  deviceInitialization = null;
+}
+
+/**
+ * True once device initialization has been started — in flight or complete.
+ *
+ * The SDK's user-gesture requirement belongs to `initializeDeviceModel`, and
+ * only while that call still has to run (see the remarks on
+ * `GenerativeModel.initializeDeviceModel` in `@firebase/ai`): a later
+ * `generateContent` on an already-initialized model needs no gesture. Callers
+ * gate on this so a sequential multi-mode run is not sunk by an earlier slow
+ * mode burning Chrome's ~5 s transient activation.
+ */
+export function isDeviceInitialized(): boolean {
+  return deviceInitialization !== null;
+}
+
+/**
+ * Must run after a user gesture, before prompts, for on-device modes.
+ * Concurrent and repeated calls share one initialization; a failed attempt is
+ * forgotten so the next user action can retry.
+ */
 export async function initializeOnDevice(
   model: GenerativeModel,
   onProgress?: (fraction: number) => void,
 ): Promise<void> {
   if (typeof model.initializeDeviceModel !== "function") return;
-  if (onProgress) {
-    await model.initializeDeviceModel((fraction: number) => onProgress(fraction));
-  } else {
-    await model.initializeDeviceModel();
+  if (deviceInitialization) return deviceInitialization;
+  deviceInitialization = (async () => {
+    if (onProgress) {
+      await model.initializeDeviceModel((fraction: number) => onProgress(fraction));
+    } else {
+      await model.initializeDeviceModel();
+    }
+  })();
+  try {
+    await deviceInitialization;
+  } catch (error) {
+    deviceInitialization = null;
+    throw error;
   }
 }

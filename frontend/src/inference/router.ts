@@ -15,7 +15,12 @@ export function isModeAllowed(mode: InferenceModeId, sensitivity: Sensitivity): 
       // Raw text is allowed here. This is the ONLY mode permitted to see raw text.
       return { allowed: true };
     case "only_in_cloud":
-      return sensitivity === "sanitized_approved"
+      // `non_sensitive` is a user declaration PLUS a clean deterministic scan, and
+      // it carries exactly the same cloud exposure as `prefer_in_cloud` — which is
+      // already allowed here. Gating only_in_cloud on `sanitized_approved` alone
+      // made this branch unreachable and left the Playground unable to run the
+      // mode at all. Raw text still requires an approved sanitized payload.
+      return sensitivity === "sanitized_approved" || sensitivity === "non_sensitive"
         ? { allowed: true }
         : { allowed: false, reason: "cloud_requires_approved_payload" };
     case "prefer_on_device":
@@ -59,6 +64,9 @@ export function decide(request: RouteRequest): RouteDecision {
 
   if (request.mode === "only_in_cloud") {
     if (request.caps.appCheck !== "token_ok") return { go: false, reason: "app_check_failed" };
+    // A user-declared non-sensitive document is its own authorization for the
+    // Playground/Lab path. Every other cloud run requires a real approval.
+    if (request.sensitivity === "non_sensitive") return { go: true, mode: request.mode };
     if (!request.approval) return { go: false, reason: "cloud_requires_approved_payload" };
     const now = request.now ?? Date.now();
     if (request.approval.revokedAt !== undefined) return { go: false, reason: "approval_revoked" };

@@ -1,7 +1,7 @@
 // app/app/workspace/page.tsx
 "use client";
 import * as React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle, Archive, ArchiveRestore, Check, Copy, Download, FileText, Folder, Grid2X2, LayoutList,
   Pencil, Plus, Search, ShieldCheck, Star, Trash2, UploadCloud, X,
@@ -10,6 +10,7 @@ import { Card, Badge } from "@/src/components/ui/primitives";
 import { Button } from "@/src/components/ui/Button";
 import { DocumentStore, type StoredDocument } from "@/src/storage/indexeddb";
 import { EventAuditStore, auditDocumentCreated } from "@/src/features/audit";
+import { DEMO_DOCUMENT_TITLE, makeDemoDocumentText } from "@/src/features/demo";
 import {
   filterDocuments, privacyState, sortDocuments,
   type LibrarySort, type LibraryView,
@@ -38,6 +39,7 @@ function formatWhen(ms: number): string {
 }
 
 export default function WorkspacePage() {
+  const navigate = useNavigate();
   const [docs, setDocs] = React.useState<StoredDocument[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [title, setTitle] = React.useState("");
@@ -100,6 +102,18 @@ export default function WorkspacePage() {
       setAnnounce("Document created on this device.");
     } catch {
       setError("Could not create the document. Check available browser storage.");
+    }
+  };
+
+  /** Synthetic demo document — the 90-second judge path starts here. */
+  const loadSample = async () => {
+    setError(null);
+    try {
+      const doc = await persistNew(makeDemoDocumentText(), DEMO_DOCUMENT_TITLE, undefined);
+      setAnnounce("Synthetic sample loaded locally. Nothing left this device.");
+      navigate(`/app/workspace/${doc.id}`);
+    } catch {
+      setError("Could not load the sample document.");
     }
   };
 
@@ -277,7 +291,10 @@ export default function WorkspacePage() {
                   autoComplete="off"
                   spellCheck={false}
                 />
-                <Button size="sm" onClick={() => void createDoc()}><FileText className="h-4 w-4" /> Create</Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => void createDoc()}><FileText className="h-4 w-4" /> Create</Button>
+                  <Button size="sm" variant="secondary" onClick={() => void loadSample()}>Load sample document</Button>
+                </div>
               </div>
               <div
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }}

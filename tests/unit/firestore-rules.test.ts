@@ -4,10 +4,13 @@ import { readFileSync } from "node:fs";
 const rules = readFileSync("firestore.rules", "utf8");
 
 describe("Firestore rules guard metadata-only storage", () => {
-  it("scopes runs to the signed-in owner and forbids updates", () => {
+  it("scopes runs and audit events to the signed-in owner", () => {
     expect(rules).toContain("match /users/{uid}/runs/{runId}");
+    expect(rules).toContain("match /users/{uid}/audit/{eventId}");
     expect(rules).toMatch(/allow read, delete: if owner\(uid\)/);
-    expect(rules).toMatch(/allow update: if false/);
+    // Updates are only allowed when the payload is byte-identical, so retries are
+    // idempotent without permitting mutation of a delivered record.
+    expect(rules).toMatch(/allow update: if owner\(uid\) && valid(?:Run|Audit)\(\) && resource\.data == request\.resource\.data/);
   });
 
   it("has no field that could hold raw text, a title or a placeholder map", () => {

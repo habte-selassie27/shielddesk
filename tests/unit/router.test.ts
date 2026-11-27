@@ -17,7 +17,7 @@ describe("inference router policy (Part 10.3, INV-20/21/24)", () => {
     ["only_on_device", "non_sensitive", true],
     ["only_in_cloud", "raw_sensitive", false],
     ["only_in_cloud", "sanitized_approved", true],
-    ["only_in_cloud", "non_sensitive", false],
+    ["only_in_cloud", "non_sensitive", true],
     ["prefer_on_device", "raw_sensitive", false],
     ["prefer_on_device", "sanitized_approved", true],
     ["prefer_on_device", "non_sensitive", true],

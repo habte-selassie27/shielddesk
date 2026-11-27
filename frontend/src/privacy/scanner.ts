@@ -5,10 +5,16 @@
 
 import type { Confidence, Finding, FindingCategory } from "@/src/domain/types";
 import { ALL_CATEGORIES, CATEGORY_META, CATEGORY_SEVERITY, isLockedFinding } from "@/src/privacy/categories";
+import { EXTRA_DETECTORS, runExtraDetectors, type Detector } from "@/src/privacy/detectors";
+import { mapSpanBack, normalizeNfc } from "@/src/privacy/normalize";
 
 export interface ScanOptions {
   enabled?: FindingCategory[];
   customTerms?: string[];
+  /** Modular recognizers (IPv6, PEM keys, tokens, user rules). */
+  detectors?: Detector[];
+  /** Injectable clock for deterministic tests; defaults to Date.now(). */
+  now?: number;
 }
 
 interface Candidate {
@@ -19,9 +25,56 @@ interface Candidate {
   reason: string;
   priority: number;
   source?: Finding["source"];
+  detectorId: string;
+  validation: NonNullable<Finding["validation"]>;
 }
 
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+interface DetectorMeta {
+  detectorId?: string;
+  validation?: NonNullable<Finding["validation"]>;
+}
+
+/** Versioned identities for every built-in recognizer. Changing behavior bumps the version. */
+export const DETECTOR_IDS: Record<FindingCategory, string> = {
+  email: "regex.email.v1",
+  phone: "regex.phone.v1",
+  iban: "regex.iban.mod97.v1",
+  card: "regex.card.luhn.v1",
+  ip: "regex.ipv4.v1",
+  secret: "regex.secret.v1",
+  identifier: "regex.identifier.v1",
+  finance: "regex.finance.v1",
+  name: "heuristic.name.v1",
+  address: "regex.address.v1",
+  medical: "model.medical.v1",
+  custom: "policy.custom-terms.v1",
+  manual: "manual.span.v1",
+  model: "on-device.suggestion.v1",
+};
+
+const DEFAULT_VALIDATION: Record<FindingCategory, NonNullable<Finding["validation"]>> = {
+  email: "pattern-only",
+  phone: "validated",
+  iban: "validated",
+  card: "validated",
+  ip: "validated",
+  secret: "pattern-only",
+  identifier: "validated",
+  finance: "pattern-only",
+  name: "heuristic",
+  address: "pattern-only",
+  medical: "not_applicable",
+  custom: "pattern-only",
+  manual: "not_applicable",
+  model: "not_applicable",
+};
+
+// A single character class for the candidate avoids nested-quantifier
+// backtracking; structure is verified in linear time by validEmail().
+// The ASCII form is used for the common case: V8's Unicode property escapes are
+// dramatically slower on very long inputs (a 200 KB ReDoS fixture took 16 s).
+const EMAIL_RE = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-][A-Za-z0-9.-]{1,251}[A-Za-z0-9-]/g;
+const UNICODE_EMAIL_RE = /[\p{L}\p{N}._%+-]{1,64}@[A-Za-z0-9-][A-Za-z0-9.-]{1,251}[A-Za-z0-9-]/gu;
 const PHONE_RE = /(?:\+\d{1,3}[\s.-]?)?(?:\(\d{1,4}\)[\s.-]?)?\d{2,4}(?:[\s.-]\d{2,4}){1,4}/g;
 const IBAN_RE = /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?\b/g;
 const CARD_RE = /\b(?:\d[ -]?){12,18}\d\b/g;
@@ -69,6 +122,8 @@ const PHONE_DATE_RE = /^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/;
 export function luhnValid(value: string): boolean {
   const digits = value.replace(/\D/g, "");
   if (digits.length < 13 || digits.length > 19) return false;
+  // Repeated single digits (e.g. 0000…) satisfy Luhn but are not card numbers.
+  if (/^(\d)\1+$/.test(digits)) return false;
   let sum = 0;
   const parity = digits.length % 2;
   for (let i = 0; i < digits.length; i++) {
@@ -101,6 +156,56 @@ function validIpv4(value: string): boolean {
   return parts.length === 4 && parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255);
 }
 
+/** Linear structural validation of an email candidate (no regex backtracking). */
+export function validEmail(value: string): boolean {
+  const at = value.indexOf("@");
+  if (at <= 0 || at !== value.lastIndexOf("@")) return false;
+  const local = value.slice(0, at);
+  const domain = value.slice(at + 1);
+  if (local.length > 64) return false;
+  // Fast ASCII path first; Unicode property escapes are very slow on 100k chars.
+  if (!/^[A-Za-z0-9._%+-]+$/.test(local) && !/^[\p{L}\p{N}._%+-]+$/u.test(local)) return false;
+  if (domain.length > 253 || domain.startsWith(".") || domain.endsWith(".") || domain.includes("..")) return false;
+  const labels = domain.split(".");
+  if (labels.length < 2) return false;
+  if (!labels.every((label) => label.length > 0 && label.length <= 63 && /^[A-Za-z0-9-]+$/.test(label))) return false;
+  return (labels[labels.length - 1] ?? "").length >= 2;
+}
+
+/** US SSN structural rules: never 000/666/9xx area, no 00 group, no 0000 serial. */
+export function isValidSsn(value: string): boolean {
+  const match = /^(\d{3})-(\d{2})-(\d{4})$/.exec(value.trim());
+  if (!match) return false;
+  const area = Number(match[1]);
+  const group = Number(match[2]);
+  const serial = Number(match[3]);
+  if (area === 0 || area === 666 || area >= 900) return false;
+  if (group === 0 || serial === 0) return false;
+  // Well-known advertising dummy number.
+  return value.trim() !== "078-05-1120";
+}
+
+export function shannonEntropy(value: string): number {
+  if (!value) return 0;
+  const frequency = new Map<string, number>();
+  for (const character of value) frequency.set(character, (frequency.get(character) ?? 0) + 1);
+  let entropy = 0;
+  for (const count of frequency.values()) {
+    const p = count / value.length;
+    entropy -= p * Math.log2(p);
+  }
+  return entropy;
+}
+
+const CREDENTIAL_PREFIX = /^(?:(?:sk|pk|rk)_(?:live|test)_|sk-|AIZA|(?:ghp|gho|ghu|ghs|ghr)_|AKIX|xox[baprs]-)/;
+
+/** Entropy floor rejects all-same-character fakes without losing real prefixes (INV-05). */
+export function hasCredentialEntropy(value: string): boolean {
+  const body = value.replace(CREDENTIAL_PREFIX, "").replace(/[^A-Za-z0-9_-]/g, "");
+  if (body.length < 8) return true; // short prefixes are validated by their pattern alone
+  return shannonEntropy(body) >= 2.5;
+}
+
 function validPhone(raw: string): boolean {
   if (PHONE_DATE_RE.test(raw.trim())) return false;
   const digits = raw.replace(/\D/g, "");
@@ -122,6 +227,7 @@ function pushMatches(
   confidence: Confidence,
   reason: string,
   validate?: (raw: string) => boolean,
+  meta?: DetectorMeta,
 ): void {
   re.lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -138,6 +244,8 @@ function pushMatches(
       confidence,
       reason,
       priority: PRIORITY[category],
+      detectorId: meta?.detectorId ?? DETECTOR_IDS[category],
+      validation: meta?.validation ?? DEFAULT_VALIDATION[category],
     });
   }
 }
@@ -150,6 +258,7 @@ function pushCapturedMatches(
   confidence: Confidence,
   reason: string,
   group = 1,
+  meta?: DetectorMeta,
 ): void {
   re.lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -167,6 +276,8 @@ function pushCapturedMatches(
       confidence,
       reason,
       priority: PRIORITY[category],
+      detectorId: meta?.detectorId ?? DETECTOR_IDS[category],
+      validation: meta?.validation ?? DEFAULT_VALIDATION[category],
     });
   }
 }
@@ -176,13 +287,27 @@ function detectCandidates(text: string, options: ScanOptions): Candidate[] {
   const enabled = new Set(options.enabled ?? ALL_CATEGORIES);
 
   if (enabled.has("email")) {
-    pushMatches(candidates, text, EMAIL_RE, "email", "high", "Email format");
+    pushMatches(candidates, text, EMAIL_RE, "email", "high", "Email format", validEmail);
+    if (/[\u0080-\uFFFF]/.test(text)) {
+      pushMatches(candidates, text, UNICODE_EMAIL_RE, "email", "high", "Email format (Unicode local part)", validEmail,
+        { detectorId: "regex.email.unicode.v1" });
+    }
   }
   if (enabled.has("secret")) {
-    for (const re of SECRET_RES) {
-      pushMatches(candidates, text, re, "secret", "high", "Known credential prefix");
+    for (let i = 0; i < SECRET_RES.length; i++) {
+      const re = SECRET_RES[i];
+      if (!re) continue;
+      pushMatches(
+        candidates, text, re, "secret", "high", "Known credential prefix",
+        hasCredentialEntropy,
+        { detectorId: `regex.secret.prefix.v1.${i + 1}` },
+      );
     }
-    pushCapturedMatches(candidates, text, LABELLED_SECRET_RE, "secret", "high", "Labelled credential value");
+    pushCapturedMatches(
+      candidates, text, LABELLED_SECRET_RE, "secret", "high", "Labelled credential value",
+      1,
+      { detectorId: "regex.secret.labelled.v1", validation: "pattern-only" },
+    );
   }
   if (enabled.has("iban")) {
     const before = candidates.length;
@@ -198,11 +323,31 @@ function detectCandidates(text: string, options: ScanOptions): Candidate[] {
     pushMatches(candidates, text, CARD_RE, "card", "high", "Payment card Luhn checksum", luhnValid);
   }
   if (enabled.has("ip")) {
+    const before = candidates.length;
     pushMatches(candidates, text, IPV4_RE, "ip", "high", "IPv4 address", validIpv4);
+    // Reject a valid octet group that is part of a longer dotted sequence.
+    candidates.splice(
+      before,
+      candidates.length - before,
+      ...candidates.slice(before).filter((candidate) => {
+        const beforeChar = text[candidate.start - 1];
+        const afterChar = text[candidate.end];
+        const afterDigit = text[candidate.end + 1];
+        return !(beforeChar === "." || (afterChar === "." && /\d/.test(afterDigit ?? "")));
+      }),
+    );
   }
   if (enabled.has("identifier")) {
-    pushMatches(candidates, text, SSN_RE, "identifier", "high", "US SSN pattern");
-    pushCapturedMatches(candidates, text, LABELLED_ID_RE, "identifier", "high", "Labelled account identifier");
+    pushMatches(
+      candidates, text, SSN_RE, "identifier", "high", "US SSN structure (area/group rules)",
+      isValidSsn,
+      { detectorId: "regex.ssn.v1", validation: "validated" },
+    );
+    pushCapturedMatches(
+      candidates, text, LABELLED_ID_RE, "identifier", "high", "Labelled account identifier",
+      1,
+      { detectorId: "regex.identifier.labelled.v1", validation: "pattern-only" },
+    );
   }
   if (enabled.has("finance")) {
     pushMatches(candidates, text, FINANCE_RE, "finance", "medium", "Currency amount");
@@ -233,10 +378,27 @@ function detectCandidates(text: string, options: ScanOptions): Candidate[] {
           confidence: "medium",
           reason: "Custom policy term",
           priority: PRIORITY.custom,
+          detectorId: "policy.custom-terms.v1",
+          validation: "pattern-only",
         });
         from = idx + Math.max(1, needle.length);
       }
     }
+  }
+
+  const extraDetectors = (options.detectors ?? EXTRA_DETECTORS).filter((detector) => enabled.has(detector.category));
+  for (const hit of runExtraDetectors(text, extraDetectors)) {
+    candidates.push({
+      start: hit.start,
+      end: hit.end,
+      category: hit.category,
+      confidence: hit.confidence,
+      reason: hit.reason,
+      priority: PRIORITY[hit.category],
+      source: "rule",
+      detectorId: hit.detectorId,
+      validation: "pattern-only",
+    });
   }
 
   return candidates;
@@ -260,7 +422,11 @@ export function assignPlaceholders(findings: Finding[]): Finding[] {
 
 export function scanText(text: string, options: ScanOptions = {}): Finding[] {
   if (!text) return [];
-  const candidates = detectCandidates(text, options);
+  const normalized = normalizeNfc(text);
+  const candidates = detectCandidates(normalized.text, options).map((candidate) => ({
+    ...candidate,
+    ...mapSpanBack(normalized, candidate),
+  }));
 
   // Prefer higher-confidence detectors, then longer spans, then earlier spans.
   candidates.sort((a, b) => {
@@ -270,9 +436,18 @@ export function scanText(text: string, options: ScanOptions = {}): Finding[] {
     return a.start - b.start;
   });
 
+  // Occupancy bitmap keeps overlap resolution linear in the document size even
+  // when a detector produces tens of thousands of candidates (the old nested
+  // `some(overlaps)` scan was quadratic and blew the performance budget).
+  const occupied = new Uint8Array(normalized.text.length + 1);
   const accepted: Candidate[] = [];
   for (const candidate of candidates) {
-    if (accepted.some((existing) => overlaps(existing, candidate))) continue;
+    let free = true;
+    for (let i = candidate.start; i < candidate.end && free; i++) {
+      if (occupied[i] === 1) free = false;
+    }
+    if (!free) continue;
+    for (let i = candidate.start; i < candidate.end; i++) occupied[i] = 1;
     accepted.push(candidate);
   }
   accepted.sort((a, b) => a.start - b.start);
@@ -289,6 +464,9 @@ export function scanText(text: string, options: ScanOptions = {}): Finding[] {
     reason: c.reason,
     value: text.slice(c.start, c.end),
     severity: CATEGORY_SEVERITY[c.category],
+    detectorId: c.detectorId,
+    validation: c.validation,
+    detectedAt: options.now ?? Date.now(),
     locked: isLockedFinding(c.category),
   }));
 

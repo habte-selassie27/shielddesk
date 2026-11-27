@@ -8,6 +8,20 @@ Read **Part 0** and **Part 1** fully before touching code. Then read only the pa
 
 ---
 
+## Implementation status (verified 2026-11-26)
+
+- **Firebase AI Logic JS SDK:** `firebase@13.4.0` / `@firebase/ai@3.1.0`. Verified symbols: `getAI`, `getGenerativeModel`, `InferenceMode` (four modes), `GoogleAIBackend`, `initializeDeviceModel`, `generateContent`, and `result.response.inferenceSource`. Web hybrid requires Chrome 148+ with the installed Prompt API; availability is probed at runtime and never assumed. The SDK returns lowercase `on_device` / `in_cloud`; `readObservedSource()` normalizes both spellings.
+- **Single request door:** every AI entry point (Workspace cloud + local, Privacy Firewall scan assist, Hybrid Playground, Inspector Lab) calls `runInferenceRequest()` in `inference/gateway.ts`. Pages do not call the SDK adapter directly. `runCloudAnalysis()` is the approval-specific specialization.
+- **Policy + lifecycle:** `domain/policy.ts` owns `decidePolicy` / `allowedModes`; `privacy/policy.ts` presets (including mandatory categories) are enforced by `evaluateCloudGate()` before cloud-capable execution. Every run carries a `requestId` into Runs and Audit; `Run.fallback` records real `PREFER_*` source divergence; `buildTrace()` reconstructs created → scanned → sanitized → policy → approved → invoked → observed → returned/blocked.
+- **Detectors:** built-in deterministic recognizers plus modular `privacy/detectors/` (validated IPv6, PEM private keys, bearer/labelled tokens, bounded custom regex, street addresses), `privacy/manual.ts` (manual spans) and `privacy/anonymization.ts` (placeholder / user-defined label / full removal). Findings carry a versioned `detectorId`, `validation` result and `detectedAt`; `privacy/normalize.ts` supplies an NFC offset map back to the original text. Validators include Luhn, IBAN mod-97, SSN area/group rules and credential entropy. Per-detector ground-truth fixtures live in `tests/fixtures/detectors/` with a ~200 KB ReDoS budget each.
+- **Policies:** four literal policies — `A` Strict Local, `B` Sanitize Before Cloud, `C` No Sensitive Cloud Data, `D` User-Controlled — exported as `POLICY_CODES`. Every gateway request persists discrete lifecycle events keyed by `requestId`; the Inspector reconstructs them and the Audit page offers date ranges and request grouping.
+- **Hybrid execution:** `generateContent(prompt, { signal, timeout })` aborts the real SDK request; App Check is re-verified with `probeAppCheckStatus(true)` at each dispatch; on-device init is gesture-gated and deduplicated; on-device input is validated against the 9,216-token context limit and single-turn constraint. `CapabilityStatus` includes `initialization_failed` / `inference_failed`.
+- **UI:** the Inspector has a first-class `/app/inspector/:requestId` detail page and an explicit "application-level evidence, not attestation" note. Workspace exposes all eight AI tasks, a four-mode inference preference selector and an eight-step stepper. Privacy Firewall adds select/approve/reject/edit/cancel controls, validation + detector provenance on finding rows, a real `FAILED` scan state and an audited `UNLOCK` confirmation.
+- **Docs:** `ARCHITECTURE.md`, `SECURITY.md`, `PRIVACY.md`, `TESTING.md` are the canonical engineering references alongside this file.
+- **Live evidence:** `docs/contract-test-log.md` records real `ON_DEVICE` calls for three modes (latest 2026-11-26 in regular Chrome, capability `available`). The 2026-11-26 cloud step was rejected with HTTP 401 even though the local App Check probe said `token_ok` — the pinned debug token still needs registration. An `IN_CLOUD` call is not claimed as observed anywhere.
+
+---
+
 ## TABLE OF CONTENTS
 
 - Part 0 — How to use this file
@@ -1311,7 +1325,15 @@ export function buildModel(mode: InferenceMode, cloudModel: string, systemInstru
 | `only_on_device` | **Raw** or sanitized | Local scan assist, local summary | **Never** (INV-20) |
 | `prefer_on_device` | **Sanitized or non-sensitive only** | Playground, light tasks | Yes (shown as `IN_CLOUD` if so) |
 | `prefer_in_cloud` | **Sanitized or non-sensitive only** | Playground, comparison | Yes, reverse (shown) |
-| `only_in_cloud` | **Approved sanitized payload only** | Deep cloud analysis | n/a |
+| `only_in_cloud` | **Approved sanitized payload**, or user-declared `non_sensitive` | Deep cloud analysis, Playground | n/a |
+
+> **Deviation note (2026-11-26):** `only_in_cloud` also accepts `non_sensitive`.
+> Its cloud exposure is identical to `prefer_in_cloud`, which already accepted
+> `non_sensitive`; gating `only_in_cloud` on `sanitized_approved` alone made the
+> `non_sensitive` branch unreachable dead code and left the Playground unable to
+> run the mode at all (the button enabled, every run blocked). Raw text still
+> requires an approved sanitized payload. Flipped one assertion in
+> `tests/unit/router.test.ts`.
 
 Policy function (pure, tested exhaustively):
 
@@ -1321,7 +1343,12 @@ export type Sensitivity = 'raw_sensitive' | 'sanitized_approved' | 'non_sensitiv
 export function isModeAllowed(mode: InferenceMode, s: Sensitivity): { allowed: boolean; reason?: string } {
   switch (mode) {
     case 'only_on_device': return { allowed: true };
-    case 'only_in_cloud':  return s === 'sanitized_approved' ? { allowed: true } : { allowed: false, reason: 'cloud_requires_approved_payload' };
+    case 'only_in_cloud':
+      // `non_sensitive` carries the same cloud exposure as `prefer_in_cloud`,
+      // which already accepts it. Raw text still needs an approved payload.
+      return s === 'sanitized_approved' || s === 'non_sensitive'
+        ? { allowed: true }
+        : { allowed: false, reason: 'cloud_requires_approved_payload' };
     case 'prefer_on_device':
     case 'prefer_in_cloud':
       return s === 'raw_sensitive' ? { allowed: false, reason: 'prefer_modes_can_leave_device' } : { allowed: true };
@@ -1329,7 +1356,7 @@ export function isModeAllowed(mode: InferenceMode, s: Sensitivity): { allowed: b
 }
 ```
 
-Note on `non_sensitive`: it is a **user declaration** ("This text contains nothing confidential") confirmed via a checkbox, **and** the deterministic scan must return zero high/critical findings. Both are required.
+Note on `non_sensitive`: it is a **user declaration** ("This text contains nothing confidential") confirmed via a checkbox, **and** the deterministic scan must return zero high/critical findings. Both are required. It authorizes `prefer_*` **and** `only_in_cloud`; it never authorizes raw text.
 
 ## 10.4 Capability detection
 
@@ -2056,6 +2083,7 @@ Required cases:
 - [ ] `only_on_device` + caps unavailable → blocked (`local_model_not_available`), **no SDK call made** (spy).
 - [ ] `only_in_cloud` + raw → blocked.
 - [ ] `only_in_cloud` + approved → SDK called once with that mode.
+- [ ] `only_in_cloud` + `non_sensitive` → allowed (same exposure as `prefer_in_cloud`).
 - [ ] `prefer_*` + raw sensitive → blocked.
 - [ ] Observed `ON_DEVICE` for a cloud run → `untrusted`, output discarded.
 - [ ] Observed `UNKNOWN` for a local-only run → `untrusted`.

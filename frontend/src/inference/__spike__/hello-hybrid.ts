@@ -6,7 +6,9 @@
 import type { CapabilityStatus, InferenceModeId, InferenceSource } from "@/src/domain/types";
 import { executeInference } from "@/src/inference/adapter";
 import { probeCapability } from "@/src/inference/capability";
-import { readFirebaseConfig, probeAppCheckStatus } from "@/src/inference/firebaseClient";
+import {
+  getAppCheckPlan, getAppCheckTokenClaims, readFirebaseConfig, probeAppCheckStatus,
+} from "@/src/inference/firebaseClient";
 import { getConfig } from "@/src/inference/config";
 import { toErrorCode } from "@/src/inference/errors";
 
@@ -21,6 +23,10 @@ export interface SpikeEnvironment {
   rawAvailability: string;
   online: boolean;
   cloudModelConfigured: boolean;
+  /** Diagnostic: which App Check credential the SDK is actually using. */
+  appCheckProvider: string;
+  /** Diagnostic: decoded claims of the locally minted token (never the token). */
+  appCheckClaims: Record<string, unknown> | null;
 }
 
 export interface SpikeStepResult {
@@ -56,10 +62,11 @@ interface SelfWithLanguageModel {
 
 /** A: initialization/probe without sending any data. */
 export async function checkSpikeEnvironment(): Promise<SpikeEnvironment> {
-  const [appCheck, capability, availability] = await Promise.all([
+  const [appCheck, capability, availability, claims] = await Promise.all([
     probeAppCheckStatus(),
     probeCapability(),
     rawLocalAvailability(),
+    getAppCheckTokenClaims(),
   ]);
   return {
     configPresent: readFirebaseConfig() !== null,
@@ -69,6 +76,8 @@ export async function checkSpikeEnvironment(): Promise<SpikeEnvironment> {
     rawAvailability: availability,
     online: typeof navigator === "undefined" ? false : navigator.onLine,
     cloudModelConfigured: Boolean(getConfig().cloudModel),
+    appCheckProvider: getAppCheckPlan().provider,
+    appCheckClaims: claims,
   };
 }
 

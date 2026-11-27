@@ -10,6 +10,8 @@ export function CapabilityBadge({ status }: { status: CapabilityStatus["status"]
     unknown: { tone: "amber", label: "Local AI unknown" },
     downloadable: { tone: "slate", label: "Local AI downloadable" },
     downloading: { tone: "slate", label: "Downloading model..." },
+    initialization_failed: { tone: "red", label: "Local model initialization failed" },
+    inference_failed: { tone: "red", label: "Local inference failed" },
   } as Record<CapabilityStatus["status"], { tone: "teal" | "red" | "slate" | "amber"; label: string }>;
   const m = map[status];
   return <Badge tone={m.tone}>{m.label}</Badge>;

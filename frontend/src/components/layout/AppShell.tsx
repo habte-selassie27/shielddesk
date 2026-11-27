@@ -7,6 +7,7 @@ import { ConnectivityBadge } from "@/src/components/ui/ConnectivityBadge";
 import { DataLocationStrip } from "@/src/components/ui/DataLocationStrip";
 import { Badge } from "@/src/components/ui/primitives";
 import { ThemeToggle } from "@/src/components/ui/ThemeToggle";
+import { DiagnosticsDrawer } from "@/src/components/ui/DiagnosticsDrawer";
 import { SettingsStore } from "@/src/storage/indexeddb";
 import type { CapabilityStatus, ConnectivityStatus } from "@/src/domain/types";
 
@@ -19,6 +20,8 @@ const NAV = [
   { href: "/app/audit", label: "Audit" },
   { href: "/app/benchmark", label: "Benchmark" },
   { href: "/app/settings", label: "Settings" },
+  // Storage Center is intentionally hidden from the demo nav per scope reduction.
+  // Route remains available at /app/storage for advanced users.
 ];
 
 export function AppShell({
@@ -34,6 +37,7 @@ export function AppShell({
 }) {
   const location = useLocation();
   const pathname = location.pathname;
+  const [diagOpen, setDiagOpen] = React.useState(false);
   const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
   const judgeMode = params.get("judge") === "1";
   const recordingMode = params.get("record") === "1";
@@ -65,16 +69,15 @@ export function AppShell({
           })}
         </nav>
         <div className="space-y-2 border-t border-slate-200 p-3 dark:border-slate-800">
-          <div className="text-xs font-medium text-slate-500">Capability</div>
-          <div className="flex flex-wrap gap-2">
-            <CapabilityBadge status={capability.status} />
-            <Badge tone={capability.appCheck === "token_ok" ? "green" : "amber"}>
-              App Check {capability.appCheck ?? "unknown"}
-            </Badge>
-            <ConnectivityBadge status={connectivity.status} />
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{capability.message}</p>
+          <button type="button" onClick={() => setDiagOpen(true)} className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
+            <span className="font-medium">Diagnostics</span>
+            <div className="flex gap-1">
+              <CapabilityBadge status={capability.status} />
+              <Badge tone={capability.appCheck === "token_ok" ? "green" : "amber"}>{capability.appCheck === "token_ok" ? "✓" : "!"}</Badge>
+            </div>
+          </button>
         </div>
+        <DiagnosticsDrawer capability={capability} open={diagOpen} onClose={() => setDiagOpen(false)} onRecheck={() => window.dispatchEvent(new Event("shielddesk:recheck-capability"))} />
       </aside>
       <div className="flex flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 md:hidden">

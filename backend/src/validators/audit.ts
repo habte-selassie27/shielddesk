@@ -6,6 +6,9 @@ export const AuditKinds = [
   "approval_created", "approval_expired", "approval_revoked", "cloud_run", "local_run",
   "blocked_transmission", "untrusted_run", "secret_unlock_confirmed", "data_cleared",
   "export_created", "capability_checked",
+  "scan", "redaction", "approval", "blocked", "inference", "document", "policy", "sync", "data",
+  "request-created", "scan-completed", "sanitized", "policy-decision", "approval-recorded",
+  "inference-started", "source-observed", "cloud-fallback", "result-delivered",
 ] as const;
 
 export const AuditCreate = z.object({

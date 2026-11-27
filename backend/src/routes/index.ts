@@ -7,11 +7,12 @@ import { runsRouter } from "./runs";
 import { auditRouter } from "./audit";
 import { approvalsRouter } from "./approvals";
 import { meRouter } from "./me";
+import { persistenceRouter } from "./persistence";
 
 export const apiRouter = Router();
 
 apiRouter.get("/health", health);
 apiRouter.use(verifyAppCheck, requireFirebaseAuth);
-apiRouter.use(runsRouter, auditRouter, approvalsRouter, meRouter);
+apiRouter.use(runsRouter, auditRouter, approvalsRouter, meRouter, persistenceRouter);
 
 export default apiRouter;

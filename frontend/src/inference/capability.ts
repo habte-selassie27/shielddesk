@@ -85,7 +85,12 @@ export async function prepareLocalModel(onProgress?: (fraction: number) => void)
       },
     });
   } catch {
-    return probeCapability();
+    const base = await probeCapability();
+    return {
+      ...base,
+      status: "initialization_failed",
+      message: "Local model initialization failed. Rule-based scanning still works; try again or use a supported mode.",
+    };
   }
   return probeCapability();
 }

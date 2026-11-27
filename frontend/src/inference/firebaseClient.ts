@@ -8,6 +8,7 @@ import {
   CustomProvider,
   getToken,
   initializeAppCheck,
+  ReCaptchaEnterpriseProvider,
   ReCaptchaV3Provider,
   type AppCheck,
 } from "firebase/app-check";
@@ -21,6 +22,8 @@ export interface FirebaseConfig {
   storageBucket?: string;
   appCheckSiteKey?: string;
   appCheckDebugToken?: string;
+  /** 'enterprise' (default, Fraud Defense) or 'v3' (legacy reCAPTCHA). */
+  appCheckProvider?: string;
 }
 
 function env(key: string): string | undefined {
@@ -52,6 +55,7 @@ export function readFirebaseConfig(): FirebaseConfig | null {
       env("VITE_FIREBASE_APP_CHECK_SITE_KEY") ??
       env("NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY"),
     appCheckDebugToken: env("VITE_APPCHECK_DEBUG_TOKEN"),
+    appCheckProvider: env("VITE_APPCHECK_PROVIDER"),
   };
 }
 
@@ -97,10 +101,87 @@ export function getFirebaseRemoteConfig(): RemoteConfig | null {
   return remoteConfigInstance;
 }
 
-/** Dev only: a registered debug token, or "true" to have the SDK generate one. */
-function debugModeEnabled(): boolean {
+export type AppCheckProviderKind = "recaptcha" | "debug" | "none";
+
+export interface AppCheckPlan {
+  provider: AppCheckProviderKind;
+  /** Value assigned to self.FIREBASE_APPCHECK_DEBUG_TOKEN when provider === "debug". */
+  debugToken?: string | true;
+  reason: string;
+}
+
+/**
+ * Pure provider decision, extracted so the production/hosted case is testable.
+ *
+ * A *pinned* UUID (anything other than the literal "true") is honoured in every
+ * build: it must be registered in the Firebase console for this project first,
+ * so it identifies the project rather than acting as a secret. That lets the
+ * hosted demo run without shipping a reCAPTCHA key.
+ *
+ * The literal "true" means "let the SDK auto-generate one" and is therefore
+ * restricted to `vite dev`. In a production build it would mint an unregistered
+ * UUID per visitor and every cloud call would fail with 401.
+ */
+export function planAppCheck(args: {
+  siteKey?: string;
+  debugToken?: string;
+  isDev: boolean;
+  isTest: boolean;
+}): AppCheckPlan {
+  if (args.isTest) return { provider: "none", reason: "test mode disables App Check" };
+  if (args.siteKey) return { provider: "recaptcha", reason: "reCAPTCHA v3 site key configured" };
+  if (!args.debugToken) return { provider: "none", reason: "no App Check credential configured" };
+  if (args.debugToken === "true") {
+    return args.isDev
+      ? { provider: "debug", debugToken: true, reason: "dev auto-generated debug token" }
+      : { provider: "none", reason: "auto-generated debug tokens are dev-only" };
+  }
+  return { provider: "debug", debugToken: args.debugToken, reason: "pinned registered debug token" };
+}
+
+function runtimeEnv(): { isDev: boolean; isTest: boolean } {
   const meta = (import.meta as { env?: { DEV?: boolean; MODE?: string } }).env;
-  return Boolean(meta?.DEV && meta?.MODE !== "test");
+  return { isDev: Boolean(meta?.DEV), isTest: meta?.MODE === "test" };
+}
+
+function currentAppCheckPlan(): AppCheckPlan {
+  const cfg = readFirebaseConfig();
+  const { isDev, isTest } = runtimeEnv();
+  return planAppCheck({
+    siteKey: cfg?.appCheckSiteKey,
+    debugToken: cfg?.appCheckDebugToken,
+    isDev,
+    isTest,
+  });
+}
+
+/** True when App Check has a usable provider configured (site key or pinned token). */
+export function isAppCheckConfigured(): boolean {
+  return currentAppCheckPlan().provider !== "none";
+}
+
+/** Which credential the app is actually using (diagnostic only, never a secret). */
+export function getAppCheckPlan(): AppCheckPlan {
+  return currentAppCheckPlan();
+}
+
+/**
+ * Decode the *locally minted* App Check token's claims for the spike diagnostic.
+ * The token itself is never displayed, logged or stored.
+ */
+export async function getAppCheckTokenClaims(): Promise<Record<string, unknown> | null> {
+  const ac = initAppCheck();
+  if (!ac) return null;
+  try {
+    const { token } = await getToken(ac, true);
+    const segment = token.split(".")[1];
+    if (!segment) return null;
+    const normalized = segment.replace(/-/g, "+").replace(/_/g, "/");
+    const parsed: unknown = JSON.parse(atob(normalized));
+    return typeof parsed === "object" && parsed !== null ? parsed as Record<string, unknown> : null;
+  } catch {
+    return null;
+  }
 }
 
 export function initAppCheck(): AppCheck | null {
@@ -109,26 +190,26 @@ export function initAppCheck(): AppCheck | null {
   if (!app || !cfg) return null;
   if (appCheckInstance) return appCheckInstance;
 
-  const useDebug = debugModeEnabled() && Boolean(cfg.appCheckDebugToken);
-  if (useDebug) {
-    // MUST be set before initializeAppCheck. "true" auto-generates a token that
-    // the SDK logs to the browser console for registration in Firebase console.
+  const plan = currentAppCheckPlan();
+  if (plan.provider === "none") return null;
+
+  if (plan.provider === "debug") {
+    // MUST be set before initializeAppCheck. In debug mode the SDK returns from
+    // getToken() before consulting the provider, so the placeholder below is
+    // never called.
     (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN =
-      cfg.appCheckDebugToken === "true" ? true : cfg.appCheckDebugToken;
+      plan.debugToken ?? true;
   }
 
-  // Production uses the registered reCAPTCHA site key. Local dev uses the debug
-  // provider; the CustomProvider is never consulted while debug mode is active.
-  const provider = cfg.appCheckSiteKey
-    ? new ReCaptchaV3Provider(cfg.appCheckSiteKey)
-    : useDebug
-      ? new CustomProvider({
-          getToken: async () => {
-            throw new Error("app_check_debug_token_required");
-          },
-        })
-      : null;
-  if (!provider) return null;
+  const provider = plan.provider === "recaptcha" && cfg.appCheckSiteKey
+    ? cfg.appCheckProvider === "v3"
+      ? new ReCaptchaV3Provider(cfg.appCheckSiteKey)
+      : new ReCaptchaEnterpriseProvider(cfg.appCheckSiteKey)
+    : new CustomProvider({
+        getToken: async () => {
+          throw new Error("app_check_debug_token_required");
+        },
+      });
 
   try {
     appCheckInstance = initializeAppCheck(app, {
@@ -155,8 +236,10 @@ export function clearAppCheckProbe(): void {
 
 let appCheckProbeInFlight: Promise<"token_ok" | "token_failed" | "unknown"> | null = null;
 
-export async function probeAppCheckStatus(): Promise<"token_ok" | "token_failed" | "unknown"> {
-  if (appCheckProbe && Date.now() - appCheckProbe.at < 30_000) return appCheckProbe.value;
+export async function probeAppCheckStatus(forceRefresh = false): Promise<"token_ok" | "token_failed" | "unknown"> {
+  // Dispatch uses forceRefresh=true: a cached 30-second "ok" is not evidence
+  // that THIS cloud call carries a valid token.
+  if (!forceRefresh && appCheckProbe && Date.now() - appCheckProbe.at < 30_000) return appCheckProbe.value;
   if (appCheckProbeInFlight) return appCheckProbeInFlight;
   appCheckProbeInFlight = (async () => {
     const ac = initAppCheck();

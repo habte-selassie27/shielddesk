@@ -16,6 +16,9 @@ export default function AuditPage() {
   const [filter, setFilter] = React.useState("all");
   const [confirmText, setConfirmText] = React.useState("");
   const [showClear, setShowClear] = React.useState(false);
+  const [from, setFrom] = React.useState("");
+  const [to, setTo] = React.useState("");
+  const [groupByRequest, setGroupByRequest] = React.useState(false);
 
   const refresh = React.useCallback(() => {
     EventAuditStore.list().then(setEvents).catch(() => setEvents([]));
@@ -24,7 +27,25 @@ export default function AuditPage() {
 
   React.useEffect(() => { refresh(); }, [refresh]);
 
-  const filtered = filter === "all" ? events : events.filter((e) => e.type === filter);
+  const inRange = (at: number): boolean => {
+    if (from && at < new Date(`${from}T00:00:00`).getTime()) return false;
+    if (to && at > new Date(`${to}T23:59:59`).getTime()) return false;
+    return true;
+  };
+  const filtered = events.filter((e) => (filter === "all" || e.type === filter) && inRange(e.at));
+
+  /** Group by the shared request id so a full lifecycle can be inspected at once. */
+  const grouped = React.useMemo(() => {
+    if (!groupByRequest) return null;
+    const groups = new Map<string, AuditEvent[]>();
+    for (const event of filtered) {
+      const key = typeof event.meta?.requestId === "string" ? event.meta.requestId : "ungrouped";
+      const list = groups.get(key) ?? [];
+      list.push(event);
+      groups.set(key, list);
+    }
+    return Array.from(groups.entries()).sort((a, b) => (b[1][0]?.at ?? 0) - (a[1][0]?.at ?? 0));
+  }, [filtered, groupByRequest]);
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(filtered, null, 2)], { type: "application/json" });
@@ -60,6 +81,27 @@ export default function AuditPage() {
     refresh();
   };
 
+  const renderEvent = (event: AuditEvent) => (
+    <li key={event.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={event.severity === "danger" ? "red" : event.severity === "warning" ? "amber" : event.severity === "success" ? "green" : "slate"}>
+            {event.type}
+          </Badge>
+          {typeof event.meta?.requestId === "string" && (
+            <span className="font-mono text-[11px] text-slate-500">{shortId(event.meta.requestId, 14)}</span>
+          )}
+          <span className="text-xs text-slate-500 dark:text-slate-400">{shortId(event.id)}</span>
+        </div>
+        <p className="mt-1">{event.message}</p>
+        {event.meta && Object.keys(event.meta).length > 0 && (
+          <p className="mt-1 font-mono text-xs text-slate-500">{JSON.stringify(event.meta)}</p>
+        )}
+      </div>
+      <time className="text-xs text-slate-500 dark:text-slate-400">{new Date(event.at).toLocaleString()}</time>
+    </li>
+  );
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -81,34 +123,49 @@ export default function AuditPage() {
           <option value="approval-created">Approvals</option>
           <option value="blocked-transmission">Blocked transmissions</option>
           <option value="untrusted-run">Untrusted runs</option>
+          <option value="request-created">Request created</option>
+          <option value="scan-completed">Scans completed</option>
+          <option value="sanitized">Sanitizations</option>
+          <option value="policy-decision">Policy decisions</option>
+          <option value="approval-recorded">Approvals recorded</option>
+          <option value="inference-started">Inference started</option>
+          <option value="source-observed">Source observed</option>
+          <option value="cloud-fallback">Cloud fallbacks</option>
+          <option value="result-delivered">Results delivered</option>
           <option value="secret-unlock-confirmed">Secret unlocks</option>
+          <option value="export-created">Exports</option>
           <option value="data-cleared">Data cleared</option>
         </select>
+        <label className="self-center text-xs text-slate-500" htmlFor="audit-from">From</label>
+        <input id="audit-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm dark:border-slate-600 dark:bg-slate-800" />
+        <label className="self-center text-xs text-slate-500" htmlFor="audit-to">To</label>
+        <input id="audit-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm dark:border-slate-600 dark:bg-slate-800" />
+        <label className="flex items-center gap-2 self-center text-xs">
+          <input type="checkbox" checked={groupByRequest} onChange={(e) => setGroupByRequest(e.target.checked)} />
+          Group by request
+        </label>
       </div>
+      <p className="text-xs text-slate-500">
+        Retention: events stay on this device only until you clear them. Exports are local downloads. No document text is stored here.
+      </p>
 
       <Card>
         {filtered.length === 0 ? (
-          <p className="text-sm text-slate-500">No audit events yet.</p>
-        ) : (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-700">
-            {filtered.map((event) => (
-              <li key={event.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Badge tone={event.severity === "danger" ? "red" : event.severity === "warning" ? "amber" : event.severity === "success" ? "green" : "slate"}>
-                      {event.type}
-                    </Badge>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">{shortId(event.id)}</span>
-                  </div>
-                  <p className="mt-1">{event.message}</p>
-                  {event.meta && Object.keys(event.meta).length > 0 && (
-                    <p className="mt-1 font-mono text-xs text-slate-500">{JSON.stringify(event.meta)}</p>
-                  )}
-                </div>
-                <time className="text-xs text-slate-500 dark:text-slate-400">{new Date(event.at).toLocaleString()}</time>
-              </li>
+          <p className="text-sm text-slate-500">No audit events match these filters.</p>
+        ) : grouped ? (
+          <div className="divide-y divide-slate-200 dark:divide-slate-700">
+            {grouped.map(([requestId, group]) => (
+              <details key={requestId} className="py-2" open={group.length <= 6}>
+                <summary className="cursor-pointer text-sm font-medium">
+                  <span className="font-mono">{requestId === "ungrouped" ? "No request id" : shortId(requestId, 18)}</span>
+                  <span className="ml-2 text-xs text-slate-500">{group.length} event(s)</span>
+                </summary>
+                <ul className="mt-2 divide-y divide-slate-200 dark:divide-slate-700">{group.map(renderEvent)}</ul>
+              </details>
             ))}
-          </ul>
+          </div>
+        ) : (
+          <ul className="divide-y divide-slate-200 dark:divide-slate-700">{filtered.map(renderEvent)}</ul>
         )}
       </Card>
 

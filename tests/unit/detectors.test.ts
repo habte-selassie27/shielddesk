@@ -20,11 +20,23 @@ describe("modular recognizers", () => {
   });
 
   it("detects PEM private-key blocks as critical secrets", () => {
-    const pem = "-----BEGINX RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA\n-----END RSA PRIVATE KEY-----";
+    // Built from parts so no credential-shaped literal lives in a tracked file.
+    const dash = "-".repeat(5);
+    const pem = `${dash}BEGIN RSA PRIVATE KEY${dash}\nMIIEowIBAAKCAQEA\n${dash}END RSA PRIVATE KEY${dash}`;
     const spans = PRIVATE_KEY_DETECTOR.detect(pem);
     expect(spans).toHaveLength(1);
-    expect(pem.slice(spans[0].start, spans[0].end)).toContain("BEGIN RSA PRIVATE KEY");
+    expect(pem.slice(spans[0].start, spans[0].end)).toContain(`${dash}BEGIN RSA PRIVATE KEY${dash}`);
     expect(PRIVATE_KEY_DETECTOR.confidence).toBe("high");
+  });
+
+  it("does not report ordinary words after an identifier label as account numbers", () => {
+    const text = "Account no: AB1234. Invoice date 2026-11-10. Customer ID XY-9876.";
+    const values = scanText(text)
+      .filter((finding) => finding.category === "identifier")
+      .map((finding) => text.slice(finding.start, finding.end));
+    expect(values).toContain("AB1234");
+    expect(values).toContain("XY-9876");
+    expect(values).not.toContain("date");
   });
 
   it("detects bearer and labelled access tokens", () => {

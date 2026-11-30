@@ -98,7 +98,7 @@ export default function BenchmarkPage() {
       <Card>
         <h2 className="font-semibold">Failure cases (shown honestly)</h2>
         {result.failures.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">No misses in this corpus. This does not guarantee perfect detection.</p>
+          <p className="mt-2 text-sm text-slate-500">No misses in this corpus. This does not guarantee perfect detection. Hard negative terms are deliberately not flagged; misses are shown when a ground-truth entity overlaps no detector at IoU ≥ 0.5.</p>
         ) : (
           <ul className="mt-2 space-y-2 text-sm">
             {result.failures.map((failure, index) => (
@@ -109,6 +109,12 @@ export default function BenchmarkPage() {
             ))}
           </ul>
         )}
+        <p className="mt-2 text-xs text-slate-500 small">
+          {result.corpusSize} deterministic synthetic docs; each failure entry
+          appears only if a ground-truth span had zero IoU ≥ 0.5 overlap with
+          any detector output. Limits: up to 10 failures stored; corpus may
+          contain more.
+        </p>
       </Card>
 
       <Card>

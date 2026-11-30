@@ -31,24 +31,50 @@ If the Devpost page changes, the official page wins.
 - Text description covering Firebase AI Logic usage, features and value proposition.
 - Hosted URL strongly encouraged; free to use; all materials in English.
 
-## Fields to fill before submitting
+## Fields to fill before submitting  (human steps — not yet done)
 
-| Field | Value |
-|---|---|
-| Project name | ShieldDesk |
-| Tagline | Confidential documents, analyzed without handing them over. |
-| Short description | Privacy-first hybrid AI document workspace: local inspection, human-approved sanitized payload, observed inference source. |
-| Live demo URL | Deploy completed by developer — paste the final hosted URL here |
-| GitHub repo URL | Public repo completed by developer — paste the final URL here |
-| Demo video URL | YouTube upload with captions completed by developer — paste the final URL here |
-| Screenshots | Captured in `docs/screenshots/`: landing (light/dark), workspace document library, editor with findings, Privacy before/after, payload, approval, Privacy Firewall decision center, Inspector with Hybrid Lab, Overview lifecycle, blocked result, Benchmark, Playground, Settings, 390 px mobile. |
-| Backup video | Local silent walkthrough: `docs/screenshots/demo-walkthrough.webm` (16 s). The public YouTube version is handled by the developer. |
-| "What's still broken" | Copy the honest limitations from README; mention local-model availability and detector misses. |
+| Field | Status | How to complete |
+|---|---|---|
+| Project name | Ready: **ShieldDesk** | — |
+| Tagline | Ready: *Confidential documents, analyzed without handing them over.* | — |
+| Short description | Ready | — |
+| Live demo URL | **TODO (human)** | Deploy per `DEPLOYMENT.md`, then paste the Vercel URL here and into Devpost |
+| GitHub repo URL | **TODO (human)** | Ensure repo is public + Apache-2.0 in About, then paste URL |
+| Demo video URL | **TODO (human)** | Record ≤3 min, upload to YouTube (public, English/subtitles), paste link |
+| Screenshots | Captured in `docs/screenshots/` | Verify the list still matches the shipped UI |
+| Backup video | Local silent walkthrough: `docs/screenshots/demo-walkthrough.webm` (16 s) | Re-record if the UI changed |
+| "What's still broken" | Copy from README "Honest limitations" | — |
 
-## Pre-submit
+## Pre-submit (verified in this workspace where possible)
 
-- [ ] Run `npm run check:secrets`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`.
-- [x] Deploy completed by developer (`npm run smoke` passes against the local preview).
-- [x] Live link, video upload and Devpost submission completed by developer (verification from this workspace is not possible).
-- [x] Apache-2.0 `LICENSE` present with standard text detectable by GitHub.
-- [ ] Tag the submission commit `submission-2026-11-30` once the final URL/Devpost values are in the repo.
+- [x] `npm run check:secrets` passes (238 tracked files scanned)
+- [x] `npm run lint` passes (0 errors, 0 warnings)
+- [x] `npm run typecheck` passes (frontend + backend)
+- [x] `npm run test` passes (247 tests, 43 files)
+- [x] `npm run build` passes
+- [ ] `npm run e2e` passes (run locally before submitting)
+- [ ] App Check cloud moment verified end-to-end (see below)
+- [ ] Live URL works in a clean browser profile
+- [ ] Video uploaded and public
+- [ ] Devpost form submitted ≥4 hours before deadline
+- [x] Apache-2.0 `LICENSE` present with standard text detectable by GitHub
+- [ ] Tag the submission commit `submission-2026-11-30` once the final URL/Devpost values are in the repo
+
+## App Check cloud moment — the one fatal gap
+
+`docs/contract-test-log.md` records that **no successful `IN_CLOUD` observation exists yet**: every `only_in_cloud` attempt returns HTTP 401 `Firebase App Check token is invalid`. The README's "How to test" step 5 ("Run cloud analysis") depends on this.
+
+To close it before submission (human steps):
+
+1. Open the Firebase console → project `accessbridge-7645c` → App Check → the web app `1:906130783192:web:9326c52ddff43306d850ad`.
+2. Register the pinned debug token from `.env.local` (`VITE_APPCHECK_DEBUG_TOKEN`), or create a fresh one and update `.env.local` + the Vercel env.
+3. In the deployed Vercel project, set `VITE_APPCHECK_DEBUG_TOKEN` (or a production reCAPTCHA `VITE_APPCHECK_SITE_KEY`) and redeploy — Vite inlines these at build time.
+4. Clear site data in the demo Chrome profile, run `/spike`, and confirm step B reports `IN_CLOUD`.
+5. Update `docs/contract-test-log.md` with the new row (real observed source only — never simulated).
+6. Re-record the demo video so the cloud run is shown as a real `IN_CLOUD` observation.
+
+If this cannot be closed in time, **do not** fake it: label the deployed demo's cloud step as "blocked — App Check not registered" and make the video lead with the three real `ON_DEVICE` observations plus the fail-closed moment. A truthful fail-closed demo beats a fabricated cloud one.
+
+## What to submit as "what's still broken"
+
+Copy the README "Honest limitations" section verbatim, and add one line: "Cloud inference on the deployed URL requires a registered App Check debug token; until then the gateway correctly blocks cloud calls (fail-closed) and the demo shows on-device runs plus the fail-closed moment."

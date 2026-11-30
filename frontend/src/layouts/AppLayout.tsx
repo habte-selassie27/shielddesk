@@ -59,7 +59,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               ShieldDesk reports what this browser can actually do. Nothing is assumed.
             </p>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between gap-4"><dt>Browser</dt><dd className="text-right">{capability.status}</dd></div>
+              <div className="flex justify-between gap-4"><dt>Browser</dt><dd className="text-right">{capability.browserMajor ? `Chrome ${capability.browserMajor}` : "not detected"}</dd></div>
               <div className="flex justify-between gap-4"><dt>On-device model</dt><dd className="text-right">{capability.status}</dd></div>
               <div className="flex justify-between gap-4"><dt>Cloud</dt><dd className="text-right">{connectivity.status}</dd></div>
               <div className="flex justify-between gap-4"><dt>App Check</dt><dd className="text-right">{capability.appCheck ?? "unknown"}</dd></div>

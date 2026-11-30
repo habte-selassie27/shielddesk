@@ -2,43 +2,57 @@
 
 **Confidential documents, analyzed without handing them over.**
 
-ShieldDesk is a privacy-first hybrid AI document workspace. Raw text stays in your browser. Deterministic detectors and (when available) an on-device model inspect it locally. You review the exact sanitized payload, approve it, and only then does Firebase AI Logic run cloud analysis. Every run records the inference source the SDK actually reported.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-shielddesk--eta.vercel.app-34d399?style=for-the-badge&logo=vercel&logoColor=white)](https://shielddesk-eta.vercel.app/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=for-the-badge)](LICENSE)
+[![Firebase AI Logic](https://img.shields.io/badge/Firebase-AI%20Logic-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/docs/ai-logic)
+
+ShieldDesk is a privacy-first hybrid AI document workspace built for **BuildHybridAI 2026**. Raw text stays in the browser. Deterministic detectors and (when available) an on-device model inspect it locally. You review the exact sanitized payload, approve it, and only then does Firebase AI Logic run cloud analysis. Every run records the inference source the SDK actually reported — **observed, not assumed**.
+
+> **Live app:** [https://shielddesk-eta.vercel.app/](https://shielddesk-eta.vercel.app/)
+
+---
 
 ## How to test (60 seconds)
 
-1. In desktop Chrome, open the deployed URL (or run `npm run dev` and open `http://localhost:3000`). No sign-up is needed — the app signs in anonymously.
+1. Open the live app: **[https://shielddesk-eta.vercel.app/](https://shielddesk-eta.vercel.app/)** (desktop Chrome recommended). No sign-up needed — anonymous auth is used.
 2. Go to **Workspace** → **Load sample document** to open a fully synthetic vendor agreement, or paste/drop your own text.
-3. Click **Scan locally**. Findings appear with type, severity and source.
-4. Open the **Payload** tab to see exactly what would be sent, then click **Approve this payload**.
+3. Click **Scan locally**. Findings appear with type, severity, and source (rule/local AI).
+4. Open the **Payload** tab to see the exact sanitized text that would be sent, then click **Approve this payload**.
 5. Click **Run cloud analysis**. Open **Inspector** to compare requested mode with **observed source**.
 6. Edit one character in the document: the approval dies. Try to run again and it is **blocked**, with the blocked counter incremented in Overview and Audit.
 
-No account is required. If the local model is unavailable on your browser, Settings shows the true state, local-only runs are **blocked** (never silently sent to the cloud), and rule-based scanning still works.
+**If local AI is unavailable:** Settings shows the true capability state. Local-only runs are blocked (never silently sent to cloud), and rule-based scanning still works. The app degrades honestly.
 
-## Problem
+---
 
-Professionals handling contracts, HR letters and financial records cannot paste confidential text into a general cloud AI tool. They need deeper analysis, but the privacy boundary must be enforced in code and visible to the user.
+## The problem
 
-## Solution
+Professionals handling contracts, HR letters, and financial records cannot safely paste confidential text into a general cloud AI tool. They need deeper analysis, but the privacy boundary must be enforced in code and visible to the user.
 
-1. **Local inspection.** Pure TypeScript recognizers find emails, phone numbers, IBANs (mod-97), payment cards (Luhn), credentials, identifiers, IPv4/IPv6 addresses, PEM private keys, bearer tokens, custom terms/regex and names. Secrets are locked. Manual spans and user-defined replacement labels are supported.
-2. **Human review.** The user toggles each finding. Locked secrets cannot be un-redacted without typing `UNLOCK`, which is audited.
-3. **Approval gate.** The payload is hashed with SHA-256. Approval binds to **hash + document revision + expiry (10 min) + single-use nonce**. Any edit invalidates it.
-4. **Hybrid inference through one gateway.** Every request enters `runInferenceRequest()` — policy check, SDK routing policy, execution, observed-source verification and lifecycle recording. Only `ONLY_IN_CLOUD` may touch an approved payload; `ONLY_ON_DEVICE` is used for raw local analysis; `prefer_*` modes are restricted to sanitized or user-declared non-sensitive text, and a cloud fallback is recorded rather than assumed.
-5. **Observability.** The Inspector shows requested mode, observed source, model, latency, status and the full request lifecycle keyed by request ID. The audit log stores metadata only. See [`ARCHITECTURE.md`](ARCHITECTURE.md), [`PRIVACY.md`](PRIVACY.md), [`SECURITY.md`](SECURITY.md) and [`TESTING.md`](TESTING.md).
+## The solution
 
-## Real hybrid inference (how Firebase AI Logic is used)
+| Step | What happens | Trust boundary |
+|---|---|---|
+| **1. Local inspection** | Deterministic detectors find emails, phones, IBANs (mod-97), cards (Luhn), credentials, identifiers, IPs, PEM keys, bearer tokens, custom terms, and names. Secrets are locked. | Device only |
+| **2. Human review** | User toggles each finding. Locked secrets cannot be un-redacted without typing `UNLOCK`, which is audited. | Device only |
+| **3. Approval gate** | Payload is hashed (SHA-256). Approval binds to **hash + document revision + expiry (10 min) + single-use nonce**. Any edit invalidates it. | Device only |
+| **4. Hybrid inference** | Every request goes through `runInferenceRequest()` — policy check, SDK routing, execution, observed-source verification, lifecycle recording. Only approved sanitized payloads can go to cloud. | Cloud sees approved payload only |
+| **5. Observability** | Inspector shows requested mode, observed source, model, latency, status, and full lifecycle by request ID. Audit stores metadata only. | Metadata only |
 
-Verified against the official Web SDK docs; see [`docs/firebase-api-notes.md`](docs/firebase-api-notes.md).
+---
 
-- Models are created with `getGenerativeModel(ai, { mode: InferenceMode.X })` for all four modes.
-- The cloud model id comes from `VITE_CLOUD_MODEL` / Remote Config. When unset, the SDK default is used. No model id is hard-coded in feature code.
-- `initializeDeviceModel()` is called after a user gesture for on-device modes.
-- The observed source is read from `result.response.inferenceSource` (`ON_DEVICE` / `IN_CLOUD`). Missing or unknown values make the run **untrusted** and the output is discarded. Latency is never used to guess a source.
-- App Check is initialized before any AI call. Cloud runs require `token_ok`; otherwise they are blocked.
-- Anonymous Auth and Remote Config are wired; Remote Config only carries non-sensitive flags and limits.
+## Real hybrid inference (Firebase AI Logic)
 
-## Where Firebase AI Logic is called
+This is **real Firebase AI Logic hybrid inference**, not a simulated router. Verified against the official Web SDK; see [`docs/firebase-api-notes.md`](docs/firebase-api-notes.md).
+
+- **All four modes used intentionally:** `ONLY_ON_DEVICE`, `PREFER_ON_DEVICE`, `PREFER_IN_CLOUD`, `ONLY_IN_CLOUD`.
+- **SDK-driven execution:** Models are created with `getGenerativeModel(ai, { mode: InferenceMode.X })`.
+- **Observed source is truth:** Read from `result.response.inferenceSource` (`ON_DEVICE` / `IN_CLOUD`). Missing/unknown makes the run **untrusted** and output is discarded. Latency is never used to guess source.
+- **App Check enforced:** Initialized before any AI call. Cloud runs require `token_ok`; otherwise blocked.
+- **Config-driven models:** Cloud model comes from `VITE_CLOUD_MODEL` / Remote Config. No model IDs hard-coded in feature code.
+- **Anonymous Auth + Remote Config:** Wired for safe runtime configuration (non-sensitive flags/limits only).
+
+### Where Firebase AI Logic is called
 
 | What | File | Function | SDK calls |
 |---|---|---|---|
@@ -50,17 +64,19 @@ Verified against the official Web SDK docs; see [`docs/firebase-api-notes.md`](d
 | Hybrid Playground (four modes) | `frontend/src/pages/Playground.tsx` → `gateway.ts` | `runInferenceRequest` | `generateContent` (all four modes) |
 | Inspector Lab | `frontend/src/pages/Inspector.tsx` → `gateway.ts` | `runInferenceRequest` | `generateContent` (all four modes) |
 
-Verify the runtime imports yourself:
+Verify runtime imports yourself:
 
 ```bash
 grep -rn "firebase/ai" frontend/src/inference
 ```
 
+---
+
 ## Architecture
 
 A visual version is in [`docs/architecture.svg`](docs/architecture.svg).
 
-### System Design
+### System design
 
 ```mermaid
 graph TD
@@ -100,7 +116,7 @@ graph TD
     Inference -->|"metadata ONLY (optional)"| Express
 ```
 
-### Data Flow — Cloud Analysis
+### Data flow — cloud analysis
 
 ```mermaid
 sequenceDiagram
@@ -132,7 +148,7 @@ sequenceDiagram
     W-->>U: Analysis result + Inspector entry
 ```
 
-### Layering Rules (enforced by ESLint)
+### Layering rules (enforced by ESLint)
 
 ```
 domain/     → imports nothing (pure types, ids, clock, result)
@@ -146,166 +162,84 @@ pages/      → import features/ + components/ui
 
 Firebase imports are **forbidden** outside `inference/`. `privacy/` and `domain/` never import `inference/` or `storage/`. Model identifiers are banned outside `config.ts`.
 
-### Component Architecture
-
-```
-AppShell (layout)
-├── Sidebar (navigation + capability badge)
-├── Topbar (capability pills, Demo Mode toggle, theme)
-├── DataLocationStrip (persistent trust banner)
-└── Page content
-    ├── Landing (hero, local-vs-cloud diagram, CTAs)
-    ├── Overview (stats, recent activity, quick actions)
-    ├── Workspace (stepper, editor, findings, payload, approval, result)
-    ├── Privacy Firewall (scan, review, policy enforcement)
-    ├── Inspector (execution history, filters, detail drawer, comparison)
-    ├── Playground (4 modes, task selector, results table, sessions)
-    ├── Audit (timeline, export, clear data)
-    ├── Benchmark (detector metrics, latency, leak rate, failure cases)
-    └── Settings (capability, model center, privacy, appearance, storage)
-```
-
-### Design Tokens
-
-```css
-:root {
-  --bg: #0b0f14;       /* deep charcoal, not pure black */
-  --panel: #111823;     /* card/panel surface */
-  --border: #1f2a37;    /* subtle borders */
-  --text: #e6edf3;      /* primary text */
-  --muted: #9fb0c3;     /* secondary text */
-  --green: #34d399;     /* on-device / safe */
-  --blue: #60a5fa;      /* cloud */
-  --amber: #fbbf24;     /* needs review / unknown */
-  --red: #f87171;       /* blocked / critical */
-  --accent: #7c9cff;    /* primary actions */
-  --radius: 12px;
-}
-```
-
-Color semantics: green = on-device/safe, blue = cloud, amber = needs review, red = blocked/critical. Status is always communicated by **text + icon**, never color alone.
-
-### Security Model
-
-| Threat | Mitigation |
-|---|---|
-| Accidental leak | Locked secrets, double-confirm, red banners, payload preview |
-| Approval replay | Hash + revision + expiry + single-use nonce |
-| TOCTOU (edit after approval) | Hash recomputed at send time (INV-14) |
-| Prompt injection | Document treated as data; placeholders only; output sanitized |
-| Fake local run | Observed-source check + e2e no-network test |
-| XSS via model output | Markdown rendered with DOMPurify; no raw HTML |
-| Telemetry leak | Log wrapper; lint rule; no third-party analytics |
-| Secrets in repo | `.gitignore`, `check:secrets` script, CI gate |
-
-### Performance Budget
-
-- Initial JS ≤ 300 KB gzipped (route-level code splitting)
-- Scan 10k chars < 300 ms; 100k chars < 1.5 s
-- No layout shift on highlight rendering
-- Reduced motion respected (`prefers-reduced-motion`)
-
-A visual version is in [`docs/architecture.svg`](docs/architecture.svg).
-
-```
-BROWSER (trust boundary)
-  UI (Landing, Overview, Workspace, Privacy, Inspector, Playground, Audit, Benchmark, Settings)
-  features/     orchestration
-  privacy/      pure detection, redaction, placeholders, re-identification
-  inference/    Firebase AI Logic adapter, router policy, gateway, capability, audit sink
-  storage/      IndexedDB (raw documents only here), metadata sync
-  domain/       types, ids, clock, result, approval, audit guard
-        |
-        | approved sanitized payload ONLY
-        v
-Firebase AI Logic (Gemini Developer API)  +  App Check / Auth / Remote Config
-        |
-        | metadata ONLY (optional)
-        v
-Express API + PostgreSQL (no raw-text column, no title column, no mapping table)
-```
-
-Layering rules are enforced by ESLint: Firebase imports are restricted to `inference/`; `privacy/` and `domain/` never import inference or storage; storage has no Firebase imports; model identifiers are banned outside `config.ts`.
+---
 
 ## Privacy model
 
-- **INV-01/02:** raw text never leaves the browser except inside an approved sanitized payload; it is stored only in IndexedDB.
-- **INV-05:** credentials, cards, IBANs and identifiers are locked; un-redaction needs a typed confirmation recorded in the audit log.
-- **INV-10..14:** approval binds hash, revision, expiry and a single-use nonce; the hash is recomputed at send time.
-- **INV-20..23:** no automatic fallback for raw content; fail closed when modes or App Check cannot be verified; observed source is authoritative.
+- **INV-01/02:** Raw text never leaves the browser except inside an approved sanitized payload; it is stored only in IndexedDB.
+- **INV-05:** Credentials, cards, IBANs, and identifiers are locked; un-redaction needs a typed confirmation recorded in the audit log.
+- **INV-10..14:** Approval binds hash, revision, expiry, and a single-use nonce; hash is recomputed at send time.
+- **INV-20..23:** No automatic fallback for raw content; fail closed when modes or App Check cannot be verified; observed source is authoritative.
 - **INV-31:** Demo Mode labels every scripted output "Scripted demo output" and never claims a real source.
+
+See [`PRIVACY.md`](PRIVACY.md), [`SECURITY.md`](SECURITY.md), and [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Evaluation
 
-Open **Benchmark** in the app. It computes precision/recall/F1 on a deterministic synthetic corpus, reports a redaction leak rate and lists real failure cases. Nothing is fabricated. Detector results and observed latencies are calculated from the actual code and your own runs.
+Open **Benchmark** in the app. It computes precision/recall/F1 on a deterministic synthetic corpus, reports a redaction leak rate, and lists real failure cases. Nothing is fabricated. Detector results and observed latencies are calculated from actual code and your own runs.
 
 ## Honest limitations
 
-- On-device inference on the web requires Chrome desktop 148+ (current Prompt API ship milestone) with the model downloaded and the device meeting Chrome's hardware requirements. Capability is probed, never assumed.
+- On-device inference on the web requires Chrome desktop 148+ (current Prompt API ship milestone) with the model downloaded and device meeting Chrome's hardware requirements. Capability is probed, never assumed.
 - Cloud inference requires a registered App Check provider (reCAPTCHA site key or a registered debug token). Until one is registered for the deployed origin, the gateway correctly blocks cloud calls fail-closed; local and rules-only paths keep working.
 - Detectors are regex + checksum rules with measurable false negatives. Names are heuristic.
 - Placeholders preserve document structure; the cloud can still see layout.
 - The placeholder map is memory-only by default and lost on reload.
-- No OCR, PDF/DOCX parsing, multi-user collaboration or chunking in the MVP.
+- No OCR, PDF/DOCX parsing, multi-user collaboration, or chunking in the MVP.
 - This is **not** a compliance certification and does not guarantee anonymization.
-- Benchmark results from 320 deterministic synthetic documents; precision targets (≥0.98 email, ≥0.95 card per rubric) were not met with the current rule-only implementation. Values above reflect actual detector behaviour on the corpus; they are published honestly, not fabricated.
-- Local AI (on-device Gemini Nano) was not evaluated on the benchmark machine; the capability state is reported as `unavailable` in Settings. Runs that would use `only_on_device` are blocked at the router (INV-20/21), never silently sent to cloud.
-- Failure cases (real misses) are listed on the Benchmark page when they occur; the current corpus shows 0 recorded misses for the rule detectors, but the hard-negative/false-positive rate is captured in precision scores above.
+- Benchmark results are from deterministic synthetic documents; precision targets were not all met with the current rule-only implementation. Published values reflect actual detector behavior.
+- Local AI (on-device Gemini Nano) may be unavailable on the benchmark/demo machine; capability state is reported honestly in Settings. Runs that would use `ONLY_ON_DEVICE` are blocked at the router (INV-20/21), never silently sent to cloud.
 
-## Future work (cut list)
+## Future work
 
 Backend persistence beyond metadata, richer policy packs, document chunking, PDF/DOCX import in a worker, local embeddings, Android client.
+
+---
 
 ## Running locally
 
 ```bash
 npm install
 cp .env.example .env.local   # fill Firebase web config; add App Check site key
-npm run dev                   # frontend :3000 only
-npm run dev:all               # frontend :3000 + metadata API :4000 in one command
+npm run dev                   # frontend :3000
+npm run dev:all               # frontend :3000 + metadata API :4000
 npm run migrate               # optional: apply sql/*.sql to DATABASE_URL
-npm run backend               # optional metadata API :4000 (Tier B) on its own
+npm run backend               # optional metadata API :4000
 npm run build
 ```
 
-`dev:all` also handles two common local setup problems: if port 4000 is already
-taken it picks the next free port and points Vite's `VITE_BACKEND_URL` at it, and
-if Firebase Admin credentials are missing it disables backend token verification
-**for that process only** (with a log line) instead of failing at boot. Ctrl+C
-stops both servers.
+`dev:all` handles common local setup: if port 4000 is taken it picks the next free port and points Vite's `VITE_BACKEND_URL` at it; if Firebase Admin credentials are missing it disables backend token verification **for that process only** (with a log line). Ctrl+C stops both servers.
 
-The optional Tier B backend is metadata-only and implements the contract in
-`Backend.md` §12: verified Firebase ID token + App Check, strict zod validators,
-cursor pagination, summaries, audit/approval endpoints, `DELETE /me`, and SQL
-migrations. Keep `VITE_ENABLE_BACKEND=false` unless deployed; the frontend works
-fully without it.
-
-Add the deployed domain to Firebase authorized domains and configure a production App Check provider before release.
+The optional Tier B backend is metadata-only and implements the contract in `Backend.md` §12: verified Firebase ID token + App Check, strict zod validators, cursor pagination, summaries, audit/approval endpoints, `DELETE /me`, and SQL migrations. Keep `VITE_ENABLE_BACKEND=false` unless deployed; the frontend works fully without it.
 
 ## Tests
 
 ```bash
 npm run lint
 npm run typecheck
-npm run test        # Vitest unit + integration (incl. gateway, router, approval, storage)
+npm run test          # Vitest unit + integration
 npm run build
-npm run e2e         # Playwright demo/fail-closed/mobile scenarios
+npm run e2e           # Playwright demo/fail-closed/mobile scenarios
 npm run check:secrets
 npm run check:logs
-npm run corpus && npm run bench   # regenerate benchmark-results.json
+npm run corpus && npm run bench
 ```
 
-Live SDK verification is recorded in [`docs/firebase-api-notes.md`](docs/firebase-api-notes.md)
-and [`docs/contract-test-log.md`](docs/contract-test-log.md). The exact demo
-environment is in [`docs/demo-environment.md`](docs/demo-environment.md).
+Live SDK verification is recorded in [`docs/firebase-api-notes.md`](docs/firebase-api-notes.md) and [`docs/contract-test-log.md`](docs/contract-test-log.md). Demo environment is in [`docs/demo-environment.md`](docs/demo-environment.md).
 
 ## Screenshots and demo artifacts
 
-Judge-facing screenshots are in [`docs/screenshots/`](docs/screenshots/): landing (light/dark), workspace document list, workspace document library, editor with findings, the "Privacy: before & after" comparison, payload, approval, Privacy Firewall decision center, Inference Inspector with Hybrid Lab, Overview lifecycle, blocked result, Benchmark, Playground, Settings, and a 390 px mobile workspace.
+Judge-facing screenshots are in [`docs/screenshots/`](docs/screenshots/): landing, workspace, editor with findings, payload, approval, Privacy Firewall, Inference Inspector, Overview, blocked result, Benchmark, Playground, Settings, and mobile workspace.
 
-The Workspace, Privacy Firewall and Inference Inspector share one typed lifecycle: a request is created in the Workspace, the Firewall detects/sanitizes/decides, Firebase AI Logic executes in a policy-permitted mode, and the Inspector records the SDK-observed source against the same request. Firewall decisions and inference executions are counted separately.
+A local walkthrough is at [`docs/screenshots/demo-walkthrough.webm`](docs/screenshots/demo-walkthrough.webm). The public ≤3-minute YouTube video with captions is a human submission step.
 
-A local, silent 16-second walkthrough is at [`docs/screenshots/demo-walkthrough.webm`](docs/screenshots/demo-walkthrough.webm). It shows the real flow — rules-only scan, payload, approval, and the honest App Check block — and does not fake a cloud run. The public ≤3-minute YouTube video with captions is still a human submission step.
+## Tech stack
+
+- **Frontend:** React 19, TypeScript (strict), Vite, Tailwind 4, React Router
+- **AI:** Firebase AI Logic (hybrid inference), App Check, Auth, Remote Config
+- **Storage:** IndexedDB (Dexie/idb)
+- **Backend (optional):** Express, PostgreSQL, Drizzle, Firebase Admin
+- **Testing:** Vitest, Testing Library, Playwright
 
 ## License
 

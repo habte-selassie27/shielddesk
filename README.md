@@ -227,11 +227,79 @@ npm run corpus && npm run bench
 
 Live SDK verification is recorded in [`docs/firebase-api-notes.md`](docs/firebase-api-notes.md) and [`docs/contract-test-log.md`](docs/contract-test-log.md). Demo environment is in [`docs/demo-environment.md`](docs/demo-environment.md).
 
-## Screenshots and demo artifacts
+## UI walkthrough (step by step)
 
-Judge-facing screenshots are in [`docs/screenshots/`](docs/screenshots/): landing, workspace, editor with findings, payload, approval, Privacy Firewall, Inference Inspector, Overview, blocked result, Benchmark, Playground, Settings, and mobile workspace.
+> All screenshots are in [`docs/screenshots/`](docs/screenshots/). Click any image to open full size.
 
-A local walkthrough is at [`docs/screenshots/demo-walkthrough.webm`](docs/screenshots/demo-walkthrough.webm). The public ≤3-minute YouTube video with captions is a human submission step.
+### 1) Landing — understand the privacy boundary
+
+Start at the landing page to see the local-first vs cloud-approved flow.
+
+![ShieldDesk landing page showing the privacy-first hybrid AI document workspace](docs/screenshots/01-landing.png)
+
+### 2) Workspace — load a document and scan locally
+
+Open **Workspace**, load the sample document, and run **Scan locally**. Findings show type, severity, source, and locked secrets.
+
+![Workspace editor with detected sensitive findings and redaction controls](docs/screenshots/02-workspace-findings.png)
+
+### 3) Payload — review the exact sanitized text
+
+Open the **Payload** tab to inspect exactly what would be sent to cloud. Placeholders replace sensitive values; the hash binds the approval.
+
+![Sanitized payload preview showing redacted placeholders and payload hash](docs/screenshots/03-payload.png)
+
+### 4) Approval — bind approval to hash + revision + expiry
+
+Approve the payload. Approval is single-use, time-limited, and tied to the exact payload hash and document revision.
+
+![Approval card showing hash-bound single-use approval with expiry countdown](docs/screenshots/04-approval.png)
+
+### 5) Fail closed — edit invalidates approval
+
+Edit the document after approval: the approval becomes invalid, cloud run is blocked, and the blocked counter increases.
+
+![Blocked result showing fail-closed behavior after document edit invalidates approval](docs/screenshots/05-blocked-result.png)
+
+### 6) Inference Inspector — verify observed source
+
+Open **Inspector** to confirm requested mode vs **observed source** (`ON_DEVICE` / `IN_CLOUD`). The UI reports what the SDK actually observed.
+
+![Inference Inspector showing requested mode, observed source, latency, and run status](docs/screenshots/06-inspector.png)
+
+### 7) Hybrid Playground — compare all four modes
+
+Use **Playground** to test `ONLY_ON_DEVICE`, `PREFER_ON_DEVICE`, `PREFER_IN_CLOUD`, and `ONLY_IN_CLOUD` on non-sensitive/sanitized input.
+
+![Hybrid Playground comparing four Firebase AI Logic inference modes](docs/screenshots/08-playground-modes.png)
+
+### 8) Benchmark — see real detector metrics
+
+Open **Benchmark** for precision/recall/F1, leak-rate checks, and honest failure cases on the synthetic corpus.
+
+![Benchmark page showing detector precision, recall, F1, and evaluation notes](docs/screenshots/07-benchmark.png)
+
+### 9) Settings — check real capability state
+
+**Settings** reports real browser/on-device/cloud/App Check capability. Unavailable local AI is shown honestly; local-only runs fail closed.
+
+![Settings page showing capability status, model config, and privacy controls](docs/screenshots/09-settings.png)
+
+---
+
+## More UI views
+
+| View | Screenshot |
+|---|---|
+| Privacy Firewall decision center | ![Privacy Firewall decision center](docs/screenshots/16-privacy-firewall.png) |
+| Inspector Hybrid Lab | ![Inspector Hybrid Lab](docs/screenshots/17-inspector-lab.png) |
+| Overview lifecycle | ![Overview lifecycle dashboard](docs/screenshots/18-overview-lifecycle.png) |
+| Workspace document library | ![Workspace document library](docs/screenshots/13-workspace-documents.png) |
+| Privacy before/after comparison | ![Privacy before and after comparison](docs/screenshots/15-privacy-before-after.png) |
+| Landing (dark mode) | ![Landing page in dark mode](docs/screenshots/10-landing-dark.png) |
+| Mobile workspace (390px) | ![Mobile workspace view](docs/screenshots/11-mobile-workspace.png) |
+
+A local walkthrough video is at [`docs/screenshots/demo-walkthrough.webm`](docs/screenshots/demo-walkthrough.webm). The public ≤3-minute YouTube video with captions is a human submission step.
 
 ## Tech stack
 

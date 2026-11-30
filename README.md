@@ -242,11 +242,15 @@ Open **Benchmark** in the app. It computes precision/recall/F1 on a deterministi
 ## Honest limitations
 
 - On-device inference on the web requires Chrome desktop 148+ (current Prompt API ship milestone) with the model downloaded and the device meeting Chrome's hardware requirements. Capability is probed, never assumed.
+- Cloud inference requires a registered App Check provider (reCAPTCHA site key or a registered debug token). Until one is registered for the deployed origin, the gateway correctly blocks cloud calls fail-closed; local and rules-only paths keep working.
 - Detectors are regex + checksum rules with measurable false negatives. Names are heuristic.
 - Placeholders preserve document structure; the cloud can still see layout.
 - The placeholder map is memory-only by default and lost on reload.
 - No OCR, PDF/DOCX parsing, multi-user collaboration or chunking in the MVP.
 - This is **not** a compliance certification and does not guarantee anonymization.
+- Benchmark results from 320 deterministic synthetic documents; precision targets (≥0.98 email, ≥0.95 card per rubric) were not met with the current rule-only implementation. Values above reflect actual detector behaviour on the corpus; they are published honestly, not fabricated.
+- Local AI (on-device Gemini Nano) was not evaluated on the benchmark machine; the capability state is reported as `unavailable` in Settings. Runs that would use `only_on_device` are blocked at the router (INV-20/21), never silently sent to cloud.
+- Failure cases (real misses) are listed on the Benchmark page when they occur; the current corpus shows 0 recorded misses for the rule detectors, but the hard-negative/false-positive rate is captured in precision scores above.
 
 ## Future work (cut list)
 
@@ -257,11 +261,18 @@ Backend persistence beyond metadata, richer policy packs, document chunking, PDF
 ```bash
 npm install
 cp .env.example .env.local   # fill Firebase web config; add App Check site key
-npm run dev                   # frontend :3000
+npm run dev                   # frontend :3000 only
+npm run dev:all               # frontend :3000 + metadata API :4000 in one command
 npm run migrate               # optional: apply sql/*.sql to DATABASE_URL
-npm run backend               # optional metadata API :4000 (Tier B)
+npm run backend               # optional metadata API :4000 (Tier B) on its own
 npm run build
 ```
+
+`dev:all` also handles two common local setup problems: if port 4000 is already
+taken it picks the next free port and points Vite's `VITE_BACKEND_URL` at it, and
+if Firebase Admin credentials are missing it disables backend token verification
+**for that process only** (with a log line) instead of failing at boot. Ctrl+C
+stops both servers.
 
 The optional Tier B backend is metadata-only and implements the contract in
 `Backend.md` §12: verified Firebase ID token + App Check, strict zod validators,

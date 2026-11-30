@@ -5,7 +5,7 @@
 
 import { OutboxStore, type OutboxEvent } from "@/src/storage/indexeddb";
 import { AuditEventStore, RunStore, SettingsStore } from "@/src/storage/indexeddb";
-import { isSyncEnabled, setSyncEnabled, getSyncDestinations } from "./syncPolicy";
+import { isSyncEnabled, getSyncDestinations } from "./syncPolicy";
 import { validateSyncPayload, toSyncedRun, toSyncedAuditEvent } from "./syncValidator";
 import { createOutboxEvent, pendingDue, markSynced, markFailed, markDeadLetter } from "./syncQueue";
 import { computeBackoffMs, shouldRetry } from "./syncRetry";
@@ -13,7 +13,7 @@ import { resolveDelivery } from "./syncConflictResolver";
 import { deliverToFirestore, deliverToBackend } from "./syncTargets";
 import type { Run, AuditEvent } from "@/src/domain/types";
 import type {
-  SyncReport, SyncProgress, SyncEngineOptions, SyncDestination,
+  SyncReport, SyncProgress, SyncEngineOptions,
 } from "./types";
 import { MAX_SYNC_ATTEMPTS } from "./types";
 
@@ -124,7 +124,7 @@ export async function drainSync(options: SyncEngineOptions = {}): Promise<SyncRe
       await OutboxStore.markInflight(event.id);
 
       const result = await deliver(event);
-      const resolved = resolveDelivery(result, event.retryCount);
+      const resolved = resolveDelivery(result);
 
       if (resolved.action === "synced") {
         await markSynced(event.id);
@@ -178,4 +178,5 @@ export async function getSyncStatus() {
   };
 }
 
-export { isSyncEnabled, setSyncEnabled, getSyncDestinations } from "./syncPolicy";
+export { isSyncEnabled, getSyncDestinations } from "./syncPolicy";
+export { setSyncEnabled } from "./syncPolicy";

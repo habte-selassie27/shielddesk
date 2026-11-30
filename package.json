@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "vite --config frontend/vite.config.ts",
-    "build": "tsc -p frontend && vite --config frontend/vite.config.ts build",
+    "dev:all": "node scripts/devAll.mjs",
+    "build": "vite --config frontend/vite.config.ts build",
     "preview": "vite --config frontend/vite.config.ts preview",
     "emu": "firebase emulators:start",
     "lint": "eslint .",
@@ -22,6 +23,8 @@
     "e2e": "playwright test",
     "check:secrets": "tsx scripts/check-no-secrets.ts",
     "backend": "node --env-file-if-exists=.env.local --import tsx backend/src/index.ts",
+    "start": "node --import tsx backend/src/index.ts",
+    "start:railway": "npm run migrate && npm run start",
     "migrate": "tsx scripts/migrate.ts",
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check"

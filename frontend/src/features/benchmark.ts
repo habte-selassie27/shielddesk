@@ -44,23 +44,32 @@ const TEMPLATES: Record<string, (i: number) => Array<{ type: FindingCategory; va
   ],
 };
 
-const HARD_NEGATIVES = [
-  "Invoice date 2026-11-10",
-  "Order INV-2026-0042 for internal tracking",
-  "Terms Of Service applies",
-  "Reference 12345 only",
+// Non-sensitive text that deliberately looks like a finding. Two of these are
+// rotated into each document so false positives are measured, not hidden.
+const HARD_NEGATIVES: Array<{ text: string; note: string }> = [
+  { text: "Invoice date 2026-11-10", note: "Date that resembles a phone or identifier." },
+  { text: "Order INV-2026-0042 for internal tracking", note: "Order id that resembles an account number." },
+  { text: "Terms Of Service applies", note: "Capitalised words that resemble a personal name." },
+  { text: "Reference 12345 only", note: "Short numeric reference, not a phone number." },
+  { text: "Reference 123-45-6789 in the guide is not an SSN.", note: "Documentation example with SSN-like formatting." },
+  { text: "Public test number 4111 1111 1111 1111 appears in the appendix.", note: "Published Luhn-valid test card, not a payment instrument." },
+  { text: "Example key sk_test_EXAMPLEKEY123456 is deliberately inert.", note: "Labelled example credential, non-functional." },
+  { text: "Documentation contact docs@example.com is a public alias.", note: "Generic documentation address, not a person." },
+  { text: "Catalog item 555-01-2345 is a product code.", note: "Phone-shaped product code." },
+  { text: "Routed via 203.0.113.42 in the network example.", note: "Documentation-range IPv4 address." },
 ];
 
 export function buildCorpus(): SyntheticDoc[] {
   const docs: SyntheticDoc[] = [];
   for (const genre of Object.keys(TEMPLATES)) {
-    for (let i = 1; i <= 8; i += 1) {
+    for (let i = 1; i <= 20; i += 1) {
       const entities = TEMPLATES[genre](i);
+      const negatives = HARD_NEGATIVES.filter((_, index) => (index + i) % 5 === 0);
       const sentences = [
         `${genre.toUpperCase()} RECORD ${i}`,
         `This synthetic document is used for detector evaluation only.`,
         ...entities.map((e) => `Field: ${e.value} end.`),
-        ...HARD_NEGATIVES,
+        ...negatives.map((n) => n.text),
       ];
       const text = sentences.join("\n");
       const labels: CorpusEntity[] = entities.map((e) => {

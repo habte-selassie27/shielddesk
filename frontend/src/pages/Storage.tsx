@@ -3,12 +3,11 @@
 import * as React from "react";
 import { Card, Badge } from "@/src/components/ui/primitives";
 import { Button } from "@/src/components/ui/Button";
-import { DocumentStore, RunStore, AuditEventStore, SettingsStore, getDb, dbHealthCheck, getStorageEstimate, requestPersistentStorage, BackupStore } from "@/src/storage/indexeddb";
+import { DocumentStore, RunStore, AuditEventStore, getDb, dbHealthCheck, getStorageEstimate, requestPersistentStorage, BackupStore } from "@/src/storage/indexeddb";
 import { exportBackup, importBackup, type ConflictMode } from "@/src/storage/backup";
 import { getSyncStatus, drainSync } from "@/src/lib/sync/syncEngine";
 import { isSyncEnabled, setSyncEnabled } from "@/src/lib/sync/syncPolicy";
 import { isSyncConfigured } from "@/src/inference/sync";
-import { getFirebaseFirestore } from "@/src/inference/firebaseClient";
 import { getConfig } from "@/src/inference/config";
 import type { DbHealth, StorageEstimate } from "@/src/storage/indexeddb";
 
@@ -30,7 +29,6 @@ export default function StoragePage() {
 
   const refresh = React.useCallback(async () => {
     try {
-      const db = await getDb();
       setHealth(await dbHealthCheck());
       setEstimate(await getStorageEstimate());
       const [docs, runs, audit, backups] = await Promise.all([

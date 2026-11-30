@@ -12,7 +12,7 @@ export interface ResolvedDelivery {
   delayMs?: number;
 }
 
-export function resolveDelivery(result: SyncDeliveryResult, retryCount: number): ResolvedDelivery {
+export function resolveDelivery(result: SyncDeliveryResult): ResolvedDelivery {
   if (result.ok || result.duplicate) {
     return { action: "synced", reason: result.duplicate ? "duplicate" : "delivered" };
   }

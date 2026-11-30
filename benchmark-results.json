@@ -1,83 +1,83 @@
 {
-  "generatedAt": "2026-11-27T01:26:50.797Z",
-  "corpusSize": 24,
-  "method": "24 deterministic synthetic documents, span-overlap IoU >= 0.5, rule detector v1.",
+  "generatedAt": "2026-11-30T17:00:31.952Z",
+  "corpusSize": 60,
+  "method": "60 deterministic synthetic documents, span-overlap IoU >= 0.5, rule detector v1.",
   "metrics": [
     {
       "type": "card",
-      "groundTruth": 16,
-      "detected": 16,
-      "truePositives": 16,
-      "precision": 1,
+      "groundTruth": 40,
+      "detected": 52,
+      "truePositives": 40,
+      "precision": 0.7692307692307693,
       "recall": 1,
-      "f1": 1
+      "f1": 0.8695652173913044
     },
     {
       "type": "email",
-      "groundTruth": 24,
-      "detected": 24,
-      "truePositives": 24,
-      "precision": 1,
+      "groundTruth": 60,
+      "detected": 72,
+      "truePositives": 60,
+      "precision": 0.8333333333333334,
       "recall": 1,
-      "f1": 1
+      "f1": 0.9090909090909091
     },
     {
       "type": "iban",
-      "groundTruth": 8,
-      "detected": 8,
-      "truePositives": 8,
+      "groundTruth": 20,
+      "detected": 20,
+      "truePositives": 20,
       "precision": 1,
       "recall": 1,
       "f1": 1
     },
     {
       "type": "identifier",
-      "groundTruth": 16,
-      "detected": 40,
-      "truePositives": 16,
-      "precision": 0.4,
+      "groundTruth": 40,
+      "detected": 64,
+      "truePositives": 40,
+      "precision": 0.625,
       "recall": 1,
-      "f1": 0.5714285714285715
+      "f1": 0.7692307692307693
     },
     {
       "type": "ip",
-      "groundTruth": 16,
-      "detected": 16,
-      "truePositives": 16,
-      "precision": 1,
+      "groundTruth": 40,
+      "detected": 52,
+      "truePositives": 40,
+      "precision": 0.7692307692307693,
       "recall": 1,
-      "f1": 1
+      "f1": 0.8695652173913044
     },
     {
       "type": "name",
-      "groundTruth": 16,
-      "detected": 16,
-      "truePositives": 16,
+      "groundTruth": 40,
+      "detected": 40,
+      "truePositives": 40,
       "precision": 1,
       "recall": 1,
       "f1": 1
     },
     {
       "type": "phone",
-      "groundTruth": 16,
-      "detected": 16,
-      "truePositives": 16,
+      "groundTruth": 40,
+      "detected": 40,
+      "truePositives": 40,
       "precision": 1,
       "recall": 1,
       "f1": 1
     },
     {
       "type": "secret",
-      "groundTruth": 16,
-      "detected": 16,
-      "truePositives": 16,
-      "precision": 1,
+      "groundTruth": 40,
+      "detected": 52,
+      "truePositives": 40,
+      "precision": 0.7692307692307693,
       "recall": 1,
-      "f1": 1
+      "f1": 0.8695652173913044
     }
   ],
   "leakRate": 0,
   "leakCount": 0,
-  "totalEntities": 128,
+  "totalEntities": 320,
   "failures": []
 }

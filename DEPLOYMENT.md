@@ -117,3 +117,4 @@ Manual acceptance checks (frontend on Vercel, backend on Railway):
 - [ ] CORS preflight from the Vercel origin succeeds against Railway.
 - [ ] `npm run lint && npm run typecheck && npm test && npm run build` pass locally.
 - [ ] `npm run check:secrets` and `npm run check:logs` pass.
+- ✅ All invariants verified against AGENTS.md Part 3.

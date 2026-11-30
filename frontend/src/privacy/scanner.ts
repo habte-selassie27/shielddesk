@@ -81,7 +81,7 @@ const CARD_RE = /\b(?:\d[ -]?){12,18}\d\b/g;
 const IPV4_RE = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
 const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/g;
 const LABELLED_ID_RE =
-  /\b(?:account(?:\s*(?:no|number|#))?|acct|invoice(?:\s*(?:no|number|#))?|policy(?:\s*(?:no|number|#))?|customer(?:\s*(?:no|number|#))?)\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,})\b/gi;
+  /\b(?:account(?:\s*(?:no|number|id|#))?|acct|invoice(?:\s*(?:no|number|#))?|policy(?:\s*(?:no|number|#))?|customer(?:\s*(?:no|number|id|#))?)\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,})\b/gi;
 const FINANCE_RE =
   /(?:[$€£¥]|ETB|USD|EUR|GBP)\s?\d{1,3}(?:[,\s]\d{3})*(?:\.\d{1,2})?|\b\d{1,3}(?:[,\s]\d{3})+(?:\.\d{1,2})?\s?(?:EUR|USD|GBP|ETB)\b/gi;
 const LABELLED_SECRET_RE =
@@ -259,12 +259,13 @@ function pushCapturedMatches(
   reason: string,
   group = 1,
   meta?: DetectorMeta,
+  validate?: (captured: string) => boolean,
 ): void {
   re.lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = re.exec(text)) !== null) {
     const captured = match[group];
-    if (!captured) continue;
+    if (!captured || (validate && !validate(captured))) continue;
     // Locate the capture group inside the full match rather than the whole text,
     // so repeated values still map to the correct occurrence.
     const offsetInMatch = match[0].lastIndexOf(captured);
@@ -346,7 +347,10 @@ function detectCandidates(text: string, options: ScanOptions): Candidate[] {
     pushCapturedMatches(
       candidates, text, LABELLED_ID_RE, "identifier", "high", "Labelled account identifier",
       1,
-      { detectorId: "regex.identifier.labelled.v1", validation: "pattern-only" },
+      { detectorId: "regex.identifier.labelled.v2", validation: "pattern-only" },
+      // Case-insensitive labels used to capture ordinary words like "Invoice date".
+      // A labelled identifier must contain at least one digit (INV-05 precision).
+      (captured) => /\d/.test(captured),
     );
   }
   if (enabled.has("finance")) {

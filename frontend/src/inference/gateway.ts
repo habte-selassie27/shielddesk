@@ -25,6 +25,7 @@ import { decidePolicy, allowedModes, type PrivacyPolicy } from "@/src/domain/pol
 import { evaluateCloudGate } from "@/src/privacy/policy";
 import { decide } from "@/src/inference/router";
 import { executeInference } from "@/src/inference/adapter";
+import { isAppCheckConfigured, probeAppCheckStatus } from "@/src/inference/firebaseClient";
 import { appFailure, toErrorCode, extractTimeoutDetail, type ErrorCode } from "@/src/inference/errors";
 import { CLOUD_ANALYSIS_SYSTEM, CLOUD_TASK_PROMPTS, PROMPT_VERSION, type CloudTask } from "@/src/inference/prompts";
 import { composePrompt } from "@/src/domain/payload";
@@ -58,6 +59,11 @@ export interface AuditSink {
 
 export interface GatewayDeps {
   caps: CapabilityStatus;
+  /**
+   * Verdict for THIS dispatch, not the capability snapshot from page load.
+   * Tests inject it; production uses a forced App Check probe.
+   */
+  appCheckVerifier?: () => Promise<"token_ok" | "token_failed" | "unknown">;
   runs: { append(run: Run): Promise<void> };
   audit: AuditSink;
   approvals?: { markUsed(id: string, at: number): Promise<void> };
@@ -232,10 +238,21 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
     if (!verified.ok) return block(reasonToCode(verified.reason ?? "unknown"));
   }
 
+  // The capability report is a one-shot snapshot from page load. A transient
+  // failure in that probe used to veto every cloud run on the page, with zero
+  // network calls and no way to recover without a reload. Re-attest for this
+  // dispatch and feed the fresh verdict into the SAME router check — the
+  // fail-closed rule is unchanged, only the evidence is current.
+  const verifyAppCheck = deps.appCheckVerifier
+    ?? (isAppCheckConfigured() ? () => probeAppCheckStatus(true) : null);
+  const caps: CapabilityStatus = verifyAppCheck
+    ? { ...deps.caps, appCheck: await verifyAppCheck() }
+    : deps.caps;
+
   const decision = decide({
     mode,
     sensitivity: "sanitized_approved",
-    caps: deps.caps,
+    caps,
     approval: {
       usedAt: approval.usedAt,
       revokedAt: approval.revokedAt,

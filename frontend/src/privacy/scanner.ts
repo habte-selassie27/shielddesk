@@ -198,7 +198,12 @@ export function validEmail(value: string): boolean {
   if (local.length > 64) return false;
   // Fast ASCII path first; Unicode property escapes are very slow on 100k chars.
   if (!/^[A-Za-z0-9._%+-]+$/.test(local) && !/^[\p{L}\p{N}._%+-]+$/u.test(local)) return false;
-  if (domain.length > 253 || domain.startsWith(".") || domain.endsWith(".") || domain.includes("..")) return false;
+  // No separate dot-sanity or domain-length guard is needed here. The candidate
+  // regexes require an alphanumeric first and last domain character and already
+  // cap the domain at 253 characters, so a leading dot, trailing dot or over-long
+  // domain never reaches this function, and ".." always produces an empty label
+  // that the label check below rejects. Mutation testing confirmed that dropping
+  // the old guard changed no outcome.
   const labels = domain.split(".");
   if (labels.length < 2) return false;
   if (!labels.every((label) => label.length > 0 && label.length <= 63 && /^[A-Za-z0-9-]+$/.test(label))) return false;

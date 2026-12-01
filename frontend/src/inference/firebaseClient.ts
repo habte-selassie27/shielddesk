@@ -6,6 +6,7 @@ import { getFirestore, type Firestore } from "firebase/firestore";
 import { getRemoteConfig, type RemoteConfig } from "firebase/remote-config";
 import {
   CustomProvider,
+  getLimitedUseToken,
   getToken,
   initializeAppCheck,
   ReCaptchaEnterpriseProvider,
@@ -236,6 +237,21 @@ export function clearAppCheckProbe(): void {
 
 let appCheckProbeInFlight: Promise<"token_ok" | "token_failed" | "unknown"> | null = null;
 
+/**
+ * Mint the credential a dispatch will actually send.
+ *
+ * With App Check replay protection enforced for Firebase AI Logic, a session
+ * token mints fine but the proxy rejects it, so a session-token probe reports a
+ * misleading `token_ok` while every cloud run fails. Limited-use tokens are
+ * single-use, but the SDK mints a fresh one per request, so spending one on a
+ * probe is harmless. Falls back to a session token if the SDK lacks the API.
+ */
+export async function mintProbeToken(ac: AppCheck) {
+  return typeof getLimitedUseToken === "function"
+    ? getLimitedUseToken(ac)
+    : getToken(ac, false);
+}
+
 export async function probeAppCheckStatus(forceRefresh = false): Promise<"token_ok" | "token_failed" | "unknown"> {
   // Dispatch uses forceRefresh=true: a cached 30-second "ok" is not evidence
   // that THIS cloud call carries a valid token.
@@ -245,7 +261,7 @@ export async function probeAppCheckStatus(forceRefresh = false): Promise<"token_
     const ac = initAppCheck();
     if (!ac) return "unknown" as const;
     try {
-      const result = await getToken(ac, false);
+      const result = await mintProbeToken(ac);
       return result.token ? "token_ok" as const : "token_failed" as const;
     } catch {
       return "token_failed" as const;

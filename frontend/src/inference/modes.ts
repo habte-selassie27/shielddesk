@@ -33,7 +33,14 @@ export interface ModelOptions {
 export function createModel({ mode, systemInstruction }: ModelOptions): GenerativeModel {
   const app = getFirebaseApp();
   if (!app) throw new Error("not-configured");
-  const ai = getAI(app, { backend: new GoogleAIBackend() });
+  // `useLimitedUseAppCheckTokens` is REQUIRED, not an optimisation: this project
+  // enforces App Check replay protection for Firebase AI Logic, so the proxy
+  // rejects cached session tokens with `401 Firebase App Check token is invalid`
+  // and only accepts a freshly minted, single-use token per request. The SDK
+  // mints one through `AppCheck.getLimitedUseToken()` when this flag is set.
+  // The value must never change between `getAI()` calls for the same app and
+  // backend, or the SDK throws ALREADY_INITIALIZED (see the option's JSDoc).
+  const ai = getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
   const { cloudModel } = getConfig();
   // Only set inCloudParams when a model id is configured; ModelParams requires `model`.
   // When unset, the SDK default is used and systemInstruction is sent with the prompt.

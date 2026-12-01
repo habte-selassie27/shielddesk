@@ -1,83 +1,138 @@
 {
-  "generatedAt": "2026-11-30T17:00:31.952Z",
+  "generatedAt": "2026-12-01T16:21:36.719Z",
+  "seed": 2026,
   "corpusSize": 60,
-  "method": "60 deterministic synthetic documents, span-overlap IoU >= 0.5, rule detector v1.",
+  "docChars": {
+    "min": 1047,
+    "median": 1284,
+    "max": 1606
+  },
+  "method": "60 deterministic synthetic documents (seed 2026), 1047–1606 chars, prose clauses with varied formatting. Span overlap IoU ≥ 0.5. Look-alike text (version quads, part numbers, order and clause references) in 1 of every 3 documents. Rule detectors as shipped; no model verdicts.",
   "metrics": [
     {
-      "type": "card",
-      "groundTruth": 40,
-      "detected": 52,
-      "truePositives": 40,
-      "precision": 0.7692307692307693,
+      "type": "address",
+      "groundTruth": 30,
+      "detected": 30,
+      "truePositives": 30,
+      "falsePositives": 0,
+      "precision": 1,
       "recall": 1,
-      "f1": 0.8695652173913044
+      "f1": 1
+    },
+    {
+      "type": "card",
+      "groundTruth": 30,
+      "detected": 30,
+      "truePositives": 30,
+      "falsePositives": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
     },
     {
       "type": "email",
-      "groundTruth": 60,
-      "detected": 72,
-      "truePositives": 60,
-      "precision": 0.8333333333333334,
+      "groundTruth": 54,
+      "detected": 51,
+      "truePositives": 51,
+      "falsePositives": 0,
+      "precision": 1,
+      "recall": 0.9444444444444444,
+      "f1": 0.9714285714285714
+    },
+    {
+      "type": "finance",
+      "groundTruth": 37,
+      "detected": 37,
+      "truePositives": 37,
+      "falsePositives": 0,
+      "precision": 1,
       "recall": 1,
-      "f1": 0.9090909090909091
+      "f1": 1
     },
     {
       "type": "iban",
-      "groundTruth": 20,
-      "detected": 20,
-      "truePositives": 20,
+      "groundTruth": 32,
+      "detected": 28,
+      "truePositives": 28,
+      "falsePositives": 0,
       "precision": 1,
-      "recall": 1,
-      "f1": 1
+      "recall": 0.875,
+      "f1": 0.9333333333333333
     },
     {
       "type": "identifier",
-      "groundTruth": 40,
-      "detected": 64,
-      "truePositives": 40,
-      "precision": 0.625,
+      "groundTruth": 23,
+      "detected": 23,
+      "truePositives": 23,
+      "falsePositives": 0,
+      "precision": 1,
       "recall": 1,
-      "f1": 0.7692307692307693
+      "f1": 1
     },
     {
       "type": "ip",
-      "groundTruth": 40,
-      "detected": 52,
-      "truePositives": 40,
-      "precision": 0.7692307692307693,
+      "groundTruth": 32,
+      "detected": 40,
+      "truePositives": 32,
+      "falsePositives": 8,
+      "precision": 0.8,
       "recall": 1,
-      "f1": 0.8695652173913044
+      "f1": 0.888888888888889
     },
     {
       "type": "name",
-      "groundTruth": 40,
-      "detected": 40,
-      "truePositives": 40,
+      "groundTruth": 55,
+      "detected": 52,
+      "truePositives": 52,
+      "falsePositives": 0,
       "precision": 1,
-      "recall": 1,
-      "f1": 1
+      "recall": 0.9454545454545454,
+      "f1": 0.9719626168224299
     },
     {
       "type": "phone",
-      "groundTruth": 40,
+      "groundTruth": 37,
       "detected": 40,
-      "truePositives": 40,
-      "precision": 1,
+      "truePositives": 37,
+      "falsePositives": 3,
+      "precision": 0.925,
       "recall": 1,
-      "f1": 1
+      "f1": 0.961038961038961
     },
     {
       "type": "secret",
-      "groundTruth": 40,
-      "detected": 52,
-      "truePositives": 40,
-      "precision": 0.7692307692307693,
+      "groundTruth": 51,
+      "detected": 51,
+      "truePositives": 51,
+      "falsePositives": 0,
+      "precision": 1,
       "recall": 1,
-      "f1": 0.8695652173913044
+      "f1": 1
     }
   ],
-  "leakRate": 0,
-  "leakCount": 0,
-  "totalEntities": 320,
-  "failures": []
+  "leakRate": 0.026246719160104987,
+  "leakCount": 10,
+  "totalEntities": 381,
+  "misses": 10,
+  "unlabeledDetections": 0,
+  "failures": [
+    {
+      "docId": "vendor_001",
+      "type": "iban",
+      "masked": "DE…(27 chars)",
+      "reason": "Line-wrapped value: group separators must be a single space, so the newline breaks the candidate."
+    },
+    {
+      "docId": "vendor_007",
+      "type": "email",
+      "masked": "am…(27 chars)",
+      "reason": "Zero-width character inside the value: the pattern cannot span it."
+    },
+    {
+      "docId": "vendor_013",
+      "type": "name",
+      "masked": "Ai…(11 chars)",
+      "reason": "Name without a title, salutation, party or signature cue: the heuristic only fires on cues."
+    }
+  ]
 }

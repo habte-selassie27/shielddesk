@@ -176,7 +176,7 @@ See [`PRIVACY.md`](PRIVACY.md), [`SECURITY.md`](SECURITY.md), and [`ARCHITECTURE
 
 ## Evaluation
 
-Open **Benchmark** in the app. It computes precision/recall/F1 on a deterministic synthetic corpus, reports a redaction leak rate, and lists real failure cases. Nothing is fabricated. Detector results and observed latencies are calculated from actual code and your own runs.
+Open **Benchmark** in the app. It computes precision, recall, F1 and false positives on a labelled corpus of 60 deterministic synthetic documents — prose clauses, adversarial formatting and realistic look-alike text — then reports a redaction leak rate and lists the real misses. Nothing is fabricated: detector numbers come from the shipped scanner, and latencies from your own runs.
 
 ## Honest limitations
 
@@ -187,7 +187,7 @@ Open **Benchmark** in the app. It computes precision/recall/F1 on a deterministi
 - The placeholder map is memory-only by default and lost on reload.
 - No OCR, PDF/DOCX parsing, multi-user collaboration, or chunking in the MVP.
 - This is **not** a compliance certification and does not guarantee anonymization.
-- Benchmark results are from deterministic synthetic documents; precision targets were not all met with the current rule-only implementation. Published values reflect actual detector behavior.
+- Benchmark results are from deterministic synthetic documents. With the rule-only implementation, recall targets are missed for email (94%) and IBAN (88%) on adversarial formatting (line-wrapped values, zero-width characters), IPv4 precision is 80% because version strings resemble addresses, and names without a title, salutation or signature cue are not detected at all. Published values reflect actual detector behavior.
 - Local AI (on-device Gemini Nano) may be unavailable on the benchmark/demo machine; capability state is reported honestly in Settings. Runs that would use `ONLY_ON_DEVICE` are blocked at the router (INV-20/21), never silently sent to cloud.
 
 ## Future work

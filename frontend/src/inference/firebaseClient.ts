@@ -238,6 +238,18 @@ export function clearAppCheckProbe(): void {
 let appCheckProbeInFlight: Promise<"token_ok" | "token_failed" | "unknown"> | null = null;
 
 /**
+ * Last probe failure, for Diagnostics only. Never a token and never
+ * document-derived: App Check errors describe attestation, not content.
+ * Without this a transient network failure is indistinguishable from a missing
+ * credential and the only evidence is a generic "verification failed".
+ */
+let lastAppCheckProbeError: string | null = null;
+
+export function getAppCheckProbeError(): string | null {
+  return lastAppCheckProbeError;
+}
+
+/**
  * Mint the credential a dispatch will actually send.
  *
  * With App Check replay protection enforced for Firebase AI Logic, a session
@@ -252,26 +264,62 @@ export async function mintProbeToken(ac: AppCheck) {
     : getToken(ac, false);
 }
 
-export async function probeAppCheckStatus(forceRefresh = false): Promise<"token_ok" | "token_failed" | "unknown"> {
+type AppCheckProbeResult = "token_ok" | "token_failed" | "unknown";
+
+/**
+ * Attestation is a network round trip, so it fails transiently: a cold tab, a
+ * flaky link, or a request cancelled by navigation. One failure used to be
+ * cached for 30 seconds and then vetoed every cloud run on the page, with no
+ * request ever leaving the browser. Retry once before declaring failure — a
+ * real misconfiguration still fails twice, so fail-closed is preserved.
+ */
+export async function probeWithRetry(
+  mint: () => Promise<{ token?: string }>,
+  retry: boolean,
+  delayMs = 300,
+): Promise<AppCheckProbeResult> {
+  for (let attempt = 0; attempt < (retry ? 2 : 1); attempt++) {
+    try {
+      const result = await mint();
+      lastAppCheckProbeError = result.token ? null : "no token returned";
+      return result.token ? "token_ok" : "token_failed";
+    } catch (error) {
+      lastAppCheckProbeError = error instanceof Error
+        ? `${error.name}: ${error.message}`.slice(0, 160)
+        : String(error).slice(0, 160);
+      if (attempt === 0 && retry) await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+  return "token_failed";
+}
+
+function attemptProbe(ac: AppCheck, retry: boolean): Promise<AppCheckProbeResult> {
+  return probeWithRetry(() => mintProbeToken(ac), retry);
+}
+
+export async function probeAppCheckStatus(forceRefresh = false): Promise<AppCheckProbeResult> {
   // Dispatch uses forceRefresh=true: a cached 30-second "ok" is not evidence
   // that THIS cloud call carries a valid token.
-  if (!forceRefresh && appCheckProbe && Date.now() - appCheckProbe.at < 30_000) return appCheckProbe.value;
-  if (appCheckProbeInFlight) return appCheckProbeInFlight;
-  appCheckProbeInFlight = (async () => {
+  if (!forceRefresh) {
+    if (appCheckProbe && Date.now() - appCheckProbe.at < 30_000) return appCheckProbe.value;
+    if (appCheckProbeInFlight) return appCheckProbeInFlight;
+  }
+  // A forced probe never adopts a background capability check: that promise may
+  // have started long ago, and its failure must not be blamed on this run.
+  const run = (async (): Promise<AppCheckProbeResult> => {
     const ac = initAppCheck();
-    if (!ac) return "unknown" as const;
-    try {
-      const result = await mintProbeToken(ac);
-      return result.token ? "token_ok" as const : "token_failed" as const;
-    } catch {
-      return "token_failed" as const;
+    if (!ac) {
+      lastAppCheckProbeError = "App Check is not configured";
+      return "unknown";
     }
+    return attemptProbe(ac, forceRefresh);
   })();
+  appCheckProbeInFlight = run;
   try {
-    const value = await appCheckProbeInFlight;
+    const value = await run;
     appCheckProbe = { at: Date.now(), value };
     return value;
   } finally {
-    appCheckProbeInFlight = null;
+    if (appCheckProbeInFlight === run) appCheckProbeInFlight = null;
   }
 }

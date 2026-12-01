@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { scanText, applyRedactions } from "@/src/privacy/scanner";
+import { scanText, applyRedactions, normalizePersonName } from "@/src/privacy/scanner";
 import {
   IPV6_DETECTOR,
   PRIVATE_KEY_DETECTOR,
@@ -9,6 +9,44 @@ import {
 } from "@/src/privacy/detectors";
 import { createManualFinding } from "@/src/privacy/manual";
 import { setReplacement } from "@/src/privacy/anonymization";
+
+describe("cue-based name detection", () => {
+  const namesIn = (text: string) =>
+    scanText(text)
+      .filter((finding) => finding.category === "name")
+      .map((finding) => text.slice(finding.start, finding.end));
+
+  it("does not report legal boilerplate that follows a signature or salutation cue", () => {
+    expect(namesIn("Amendments must be in writing and signed by both Parties.")).toEqual([]);
+    expect(namesIn("This Agreement is signed by the Client and the Vendor.")).toEqual([]);
+    expect(namesIn("Dear All Staff,").concat(namesIn("Dear Hiring Team,"))).toEqual([]);
+    expect(namesIn("Prepared by The Company.")).toEqual([]);
+  });
+
+  it("still reports real names after the same cues", () => {
+    expect(namesIn("Signed by Priya Nair.")).toContain("Priya Nair");
+    expect(namesIn("Dear Amara Okoro,")).toContain("Amara Okoro");
+    expect(namesIn("Employee: Daniel Alemu")).toContain("Daniel Alemu");
+    expect(namesIn("Represented by Ms. Selam Tadesse.")).toContain("Selam Tadesse");
+  });
+
+  it("stops the span before a following lowercase word", () => {
+    // Greedy matching used to swallow the conjunction into the name.
+    expect(namesIn("Signed by Priya Nair and countersigned by Dana Whitfield.")).toContain("Priya Nair");
+    expect(normalizePersonName("Priya Nair and")).toBe("Priya Nair");
+    expect(normalizePersonName("both Parties")).toBeNull();
+    expect(normalizePersonName("All Staff")).toBeNull();
+  });
+
+  it("keeps a three-part name whole instead of truncating it", () => {
+    // The recognizer allows up to three tokens; the normalizer must not shorten
+    // that, or the finding would leave part of the name in the payload.
+    expect(namesIn("Signed by Ana Maria Silva.")).toContain("Ana Maria Silva");
+    expect(namesIn("Ms. Ana Maria Silva joined the call.")).toContain("Ana Maria Silva");
+    expect(normalizePersonName("Ana Maria Silva")).toBe("Ana Maria Silva");
+    expect(normalizePersonName("Ana Maria Silva and")).toBe("Ana Maria Silva");
+  });
+});
 
 describe("modular recognizers", () => {
   it("detects full and compressed IPv6 addresses but rejects invalid groups", () => {

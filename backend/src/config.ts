@@ -16,7 +16,8 @@ const bool = (key: string, fallback: boolean): boolean => {
 
 export const config = {
   port: num("PORT", 4000),
-  corsOrigin: str("CORS_ORIGIN", "http://localhost:3000"),
+  /** Trailing slashes are stripped: the browser compares Origin byte for byte. */
+  corsOrigin: str("CORS_ORIGIN", "http://localhost:3000").replace(/\/+$/, ""),
   /** When enabled, every API call must present a verified Firebase ID token. */
   requireAuth: bool("BACKEND_REQUIRE_AUTH", true),
   /** When enabled, every API call must present a verified App Check token. */

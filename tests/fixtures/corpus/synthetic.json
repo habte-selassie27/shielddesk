@@ -5,936 +5,2706 @@
     {
       "id": "vendor_001",
       "genre": "vendor",
-      "text": "VENDOR RECORD 1\nThis synthetic document is used for detector evaluation only.\nField: contact1@northwind.example end.\nField: +1 (555) 0112-3145 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk_test_SHORT1ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "VENDOR SERVICES AGREEMENT 1\n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nRemittance for the second quarter is sent to IBAN DE89 3704 0044\n0532 0130 00 exactly as printed in the invoice footer. \n\nRelease 2.10.14.3 shipped on Monday, one day behind the published window. \n\nEnd of synthetic record vendor_001: all names, accounts and credentials are test data.\n",
       "entities": [
-        {
-          "type": "email",
-          "value": "contact1@northwind.example",
-          "start": 85,
-          "end": 111
-        },
-        {
-          "type": "phone",
-          "value": "+1 (555) 0112-3145",
-          "start": 124,
-          "end": 142
-        },
-        {
-          "type": "iban",
-          "value": "DE89 3704 0044 0532 0130 00",
-          "start": 155,
-          "end": 182
-        },
         {
           "type": "card",
           "value": "4111 1111 1111 1111",
-          "start": 195,
-          "end": 214
-        },
-        {
-          "type": "secret",
-          "value": "sk_test_SHORT1ABCDEF123456",
-          "start": 227,
-          "end": 258
-        },
-        {
-          "type": "ip",
-          "value": "203.0.113.42",
-          "start": 271,
-          "end": 283
-        },
-        {
-          "type": "identifier",
-          "value": "123-45-6789",
-          "start": 296,
-          "end": 307
+          "start": 84,
+          "end": 103
         },
         {
           "type": "name",
           "value": "Ms. Selam Tadesse",
-          "start": 320,
-          "end": 337
+          "start": 163,
+          "end": 180
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 204,
+          "end": 235
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 242,
+          "end": 258
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 331,
+          "end": 350
+        },
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 430,
+          "end": 437
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 522,
+          "end": 549
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044\n0532 0130 00",
+          "start": 1263,
+          "end": 1290
         }
       ]
     },
     {
       "id": "vendor_002",
       "genre": "vendor",
-      "text": "VENDOR RECORD 2\nThis synthetic document is used for detector evaluation only.\nField: contact2@northwind.example end.\nField: +1 (555) 0122-3245 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk_test_SHORT2ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "VENDOR SERVICES AGREEMENT 2\n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nEach Party shall keep the other's information confidential for five years after termination, and shall return or destroy all copies on request. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEnd of synthetic record vendor_002: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "contact2@northwind.example",
-          "start": 85,
-          "end": 111
-        },
-        {
-          "type": "phone",
-          "value": "+1 (555) 0122-3245",
-          "start": 124,
-          "end": 142
-        },
-        {
-          "type": "iban",
-          "value": "DE89 3704 0044 0532 0130 00",
-          "start": 155,
-          "end": 182
-        },
-        {
-          "type": "card",
-          "value": "4111 1111 1111 1111",
-          "start": 195,
-          "end": 214
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 76,
+          "end": 95
         },
         {
           "type": "secret",
-          "value": "sk_test_SHORT2ABCDEF123456",
-          "start": 227,
-          "end": 258
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 164,
+          "end": 199
         },
         {
           "type": "ip",
           "value": "203.0.113.42",
-          "start": 271,
-          "end": 283
+          "start": 248,
+          "end": 260
         },
         {
-          "type": "identifier",
-          "value": "123-45-6789",
-          "start": 296,
-          "end": 307
+          "type": "finance",
+          "value": "€85,000",
+          "start": 307,
+          "end": 314
         },
         {
           "type": "name",
           "value": "Ms. Selam Tadesse",
-          "start": 320,
-          "end": 337
+          "start": 378,
+          "end": 395
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 419,
+          "end": 450
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 457,
+          "end": 473
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 549,
+          "end": 576
         }
       ]
     },
     {
       "id": "vendor_003",
       "genre": "vendor",
-      "text": "VENDOR RECORD 3\nThis synthetic document is used for detector evaluation only.\nField: contact3@northwind.example end.\nField: +1 (555) 0132-3345 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk_test_SHORT3ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "VENDOR SERVICES AGREEMENT 3\n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nLimitation of liability. Neither Party is liable for indirect or consequential losses. Aggregate liability is capped at the fees paid in the twelve months before the claim, except for breach of confidentiality or wilful misconduct, which are uncapped. \n\nEnd of synthetic record vendor_003: all names, accounts and credentials are test data.\n",
       "entities": [
-        {
-          "type": "email",
-          "value": "contact3@northwind.example",
-          "start": 85,
-          "end": 111
-        },
-        {
-          "type": "phone",
-          "value": "+1 (555) 0132-3345",
-          "start": 124,
-          "end": 142
-        },
         {
           "type": "iban",
           "value": "DE89 3704 0044 0532 0130 00",
-          "start": 155,
-          "end": 182
-        },
-        {
-          "type": "card",
-          "value": "4111 1111 1111 1111",
-          "start": 195,
-          "end": 214
-        },
-        {
-          "type": "secret",
-          "value": "sk_test_SHORT3ABCDEF123456",
-          "start": 227,
-          "end": 258
-        },
-        {
-          "type": "ip",
-          "value": "203.0.113.42",
-          "start": 271,
-          "end": 283
-        },
-        {
-          "type": "identifier",
-          "value": "123-45-6789",
-          "start": 296,
-          "end": 307
+          "start": 79,
+          "end": 106
         },
         {
           "type": "name",
           "value": "Ms. Selam Tadesse",
-          "start": 320,
-          "end": 337
+          "start": 191,
+          "end": 208
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 232,
+          "end": 263
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 270,
+          "end": 286
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 344,
+          "end": 379
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 428,
+          "end": 440
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 499,
+          "end": 518
+        },
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 592,
+          "end": 599
         }
       ]
     },
     {
       "id": "vendor_004",
       "genre": "vendor",
-      "text": "VENDOR RECORD 4\nThis synthetic document is used for detector evaluation only.\nField: contact4@northwind.example end.\nField: +1 (555) 0142-3445 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk_test_SHORT4ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "VENDOR SERVICES AGREEMENT 4\n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEach Party shall keep the other's information confidential for five years after termination, and shall return or destroy all copies on request. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nFirmware build 3.14.159.2 stays pinned for staging until the next freeze. \n\nEnd of synthetic record vendor_004: all names, accounts and credentials are test data.\n",
       "entities": [
-        {
-          "type": "email",
-          "value": "contact4@northwind.example",
-          "start": 85,
-          "end": 111
-        },
-        {
-          "type": "phone",
-          "value": "+1 (555) 0142-3445",
-          "start": 124,
-          "end": 142
-        },
-        {
-          "type": "iban",
-          "value": "DE89 3704 0044 0532 0130 00",
-          "start": 155,
-          "end": 182
-        },
         {
           "type": "card",
           "value": "4111 1111 1111 1111",
-          "start": 195,
-          "end": 214
+          "start": 84,
+          "end": 103
         },
         {
           "type": "secret",
-          "value": "sk_test_SHORT4ABCDEF123456",
-          "start": 227,
-          "end": 258
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 166,
+          "end": 201
         },
         {
           "type": "ip",
           "value": "203.0.113.42",
-          "start": 271,
-          "end": 283
+          "start": 250,
+          "end": 262
         },
         {
-          "type": "identifier",
-          "value": "123-45-6789",
-          "start": 296,
-          "end": 307
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 316,
+          "end": 343
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 446,
+          "end": 465
         },
         {
           "type": "name",
           "value": "Ms. Selam Tadesse",
-          "start": 320,
-          "end": 337
+          "start": 531,
+          "end": 548
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 572,
+          "end": 603
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 610,
+          "end": 626
         }
       ]
     },
     {
       "id": "vendor_005",
       "genre": "vendor",
-      "text": "VENDOR RECORD 5\nThis synthetic document is used for detector evaluation only.\nField: contact5@northwind.example end.\nField: +1 (555) 0152-3545 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk_test_SHORT5ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "VENDOR SERVICES AGREEMENT 5\n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nLimitation of liability. Neither Party is liable for indirect or consequential losses. Aggregate liability is capped at the fees paid in the twelve months before the claim, except for breach of confidentiality or wilful misconduct, which are uncapped. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nEnd of synthetic record vendor_005: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "contact5@northwind.example",
-          "start": 85,
-          "end": 111
-        },
-        {
-          "type": "phone",
-          "value": "+1 (555) 0152-3545",
-          "start": 124,
-          "end": 142
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 84,
+          "end": 103
         },
         {
           "type": "iban",
           "value": "DE89 3704 0044 0532 0130 00",
-          "start": 155,
-          "end": 182
-        },
-        {
-          "type": "card",
-          "value": "4111 1111 1111 1111",
-          "start": 195,
-          "end": 214
+          "start": 184,
+          "end": 211
         },
         {
           "type": "secret",
-          "value": "sk_test_SHORT5ABCDEF123456",
-          "start": 227,
-          "end": 258
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 299,
+          "end": 334
         },
         {
           "type": "ip",
           "value": "203.0.113.42",
-          "start": 271,
-          "end": 283
+          "start": 383,
+          "end": 395
         },
         {
-          "type": "identifier",
-          "value": "123-45-6789",
-          "start": 296,
-          "end": 307
+          "type": "finance",
+          "value": "€85,000",
+          "start": 442,
+          "end": 449
         },
         {
-          "type": "name",
-          "value": "Ms. Selam Tadesse",
-          "start": 320,
-          "end": 337
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 531,
+          "end": 550
         }
       ]
     },
     {
       "id": "vendor_006",
       "genre": "vendor",
-      "text": "VENDOR RECORD 6\nThis synthetic document is used for detector evaluation only.\nField: contact6@northwind.example end.\nField: +1 (555) 0162-3645 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk_test_SHORT6ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "VENDOR SERVICES AGREEMENT 6\n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEach Party shall keep the other's information confidential for five years after termination, and shall return or destroy all copies on request. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nEnd of synthetic record vendor_006: all names, accounts and credentials are test data.\n",
       "entities": [
         {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 58,
+          "end": 75
+        },
+        {
           "type": "email",
-          "value": "contact6@northwind.example",
-          "start": 85,
-          "end": 111
+          "value": "selam.tadesse@northwind.example",
+          "start": 99,
+          "end": 130
         },
         {
           "type": "phone",
-          "value": "+1 (555) 0162-3645",
-          "start": 124,
-          "end": 142
+          "value": "+251 911 234 567",
+          "start": 137,
+          "end": 153
         },
         {
-          "type": "iban",
-          "value": "DE89 3704 0044 0532 0130 00",
-          "start": 155,
-          "end": 182
+          "type": "finance",
+          "value": "€85,000",
+          "start": 222,
+          "end": 229
         },
         {
           "type": "card",
           "value": "4111 1111 1111 1111",
-          "start": 195,
-          "end": 214
+          "start": 319,
+          "end": 338
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 419,
+          "end": 446
         },
         {
           "type": "secret",
-          "value": "sk_test_SHORT6ABCDEF123456",
-          "start": 227,
-          "end": 258
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 534,
+          "end": 569
         },
         {
           "type": "ip",
           "value": "203.0.113.42",
-          "start": 271,
-          "end": 283
-        },
-        {
-          "type": "identifier",
-          "value": "123-45-6789",
-          "start": 296,
-          "end": 307
-        },
-        {
-          "type": "name",
-          "value": "Ms. Selam Tadesse",
-          "start": 320,
-          "end": 337
+          "start": 618,
+          "end": 630
         }
       ]
     },
     {
       "id": "vendor_007",
       "genre": "vendor",
-      "text": "VENDOR RECORD 7\nThis synthetic document is used for detector evaluation only.\nField: contact7@northwind.example end.\nField: +1 (555) 0172-3745 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk_test_SHORT7ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "VENDOR SERVICES AGREEMENT 7\n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nForward the invitation to amara.okoro@clinic‍.example before the onboarding session on Friday. \n\nPart number 002 145 887 ships in the same crate as the sensor mount. \n\nEnd of synthetic record vendor_007: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "contact7@northwind.example",
-          "start": 85,
-          "end": 111
+          "type": "finance",
+          "value": "€85,000",
+          "start": 72,
+          "end": 79
         },
         {
-          "type": "phone",
-          "value": "+1 (555) 0172-3745",
-          "start": 124,
-          "end": 142
-        },
-        {
-          "type": "iban",
-          "value": "DE89 3704 0044 0532 0130 00",
-          "start": 155,
-          "end": 182
-        },
-        {
-          "type": "card",
-          "value": "4111 1111 1111 1111",
-          "start": 195,
-          "end": 214
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 161,
+          "end": 180
         },
         {
           "type": "secret",
-          "value": "sk_test_SHORT7ABCDEF123456",
-          "start": 227,
-          "end": 258
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 249,
+          "end": 284
         },
         {
           "type": "ip",
           "value": "203.0.113.42",
-          "start": 271,
-          "end": 283
+          "start": 333,
+          "end": 345
         },
         {
-          "type": "identifier",
-          "value": "123-45-6789",
-          "start": 296,
-          "end": 307
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 404,
+          "end": 423
         },
         {
           "type": "name",
           "value": "Ms. Selam Tadesse",
-          "start": 320,
-          "end": 337
+          "start": 483,
+          "end": 500
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 524,
+          "end": 555
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 562,
+          "end": 578
+        },
+        {
+          "type": "email",
+          "value": "amara.okoro@clinic‍.example",
+          "start": 1376,
+          "end": 1403
         }
       ]
     },
     {
       "id": "vendor_008",
       "genre": "vendor",
-      "text": "VENDOR RECORD 8\nThis synthetic document is used for detector evaluation only.\nField: contact8@northwind.example end.\nField: +1 (555) 0182-3845 end.\nField: DE89 3704 0044 0532 0130 00 end.\nField: 4111 1111 1111 1111 end.\nField: sk_test_SHORT8ABCDEF123456 end.\nField: 203.0.113.42 end.\nField: 123-45-6789 end.\nField: Ms. Selam Tadesse end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "VENDOR SERVICES AGREEMENT 8\n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nEach Party shall keep the other's information confidential for five years after termination, and shall return or destroy all copies on request. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nLimitation of liability. Neither Party is liable for indirect or consequential losses. Aggregate liability is capped at the fees paid in the twelve months before the claim, except for breach of confidentiality or wilful misconduct, which are uncapped. \n\nEnd of synthetic record vendor_008: all names, accounts and credentials are test data.\n",
       "entities": [
-        {
-          "type": "email",
-          "value": "contact8@northwind.example",
-          "start": 85,
-          "end": 111
-        },
-        {
-          "type": "phone",
-          "value": "+1 (555) 0182-3845",
-          "start": 124,
-          "end": 142
-        },
         {
           "type": "iban",
           "value": "DE89 3704 0044 0532 0130 00",
-          "start": 155,
-          "end": 182
+          "start": 79,
+          "end": 106
+        },
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 205,
+          "end": 212
         },
         {
           "type": "card",
           "value": "4111 1111 1111 1111",
-          "start": 195,
-          "end": 214
+          "start": 302,
+          "end": 321
         },
         {
           "type": "secret",
-          "value": "sk_test_SHORT8ABCDEF123456",
-          "start": 227,
-          "end": 258
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 384,
+          "end": 419
         },
         {
           "type": "ip",
           "value": "203.0.113.42",
-          "start": 271,
-          "end": 283
+          "start": 468,
+          "end": 480
         },
         {
-          "type": "identifier",
-          "value": "123-45-6789",
-          "start": 296,
-          "end": 307
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 531,
+          "end": 550
+        }
+      ]
+    },
+    {
+      "id": "vendor_009",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 9\n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nLimitation of liability. Neither Party is liable for indirect or consequential losses. Aggregate liability is capped at the fees paid in the twelve months before the claim, except for breach of confidentiality or wilful misconduct, which are uncapped. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nEnd of synthetic record vendor_009: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 79,
+          "end": 106
+        },
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 205,
+          "end": 212
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 279,
+          "end": 314
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 363,
+          "end": 375
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 434,
+          "end": 453
         },
         {
           "type": "name",
           "value": "Ms. Selam Tadesse",
-          "start": 320,
-          "end": 337
+          "start": 513,
+          "end": 530
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 554,
+          "end": 585
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 592,
+          "end": 608
+        }
+      ]
+    },
+    {
+      "id": "vendor_010",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 10\n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nLimitation of liability. Neither Party is liable for indirect or consequential losses. Aggregate liability is capped at the fees paid in the twelve months before the claim, except for breach of confidentiality or wilful misconduct, which are uncapped. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nOrder INV-2026-0042 was fulfilled under the standard commercial terms. \n\nEnd of synthetic record vendor_010: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 77,
+          "end": 96
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 188,
+          "end": 207
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 270,
+          "end": 305
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 354,
+          "end": 366
+        },
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 413,
+          "end": 420
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 484,
+          "end": 501
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 525,
+          "end": 556
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 563,
+          "end": 579
+        }
+      ]
+    },
+    {
+      "id": "vendor_011",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 11\n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nEnd of synthetic record vendor_011: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 85,
+          "end": 104
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 185,
+          "end": 212
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 315,
+          "end": 334
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 403,
+          "end": 438
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 487,
+          "end": 499
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 532,
+          "end": 549
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 573,
+          "end": 604
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 611,
+          "end": 627
+        }
+      ]
+    },
+    {
+      "id": "vendor_012",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 12\n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEach Party shall keep the other's information confidential for five years after termination, and shall return or destroy all copies on request. \n\nEnd of synthetic record vendor_012: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 77,
+          "end": 96
+        },
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 176,
+          "end": 183
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 273,
+          "end": 292
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 373,
+          "end": 400
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 485,
+          "end": 502
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 526,
+          "end": 557
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 564,
+          "end": 580
+        }
+      ]
+    },
+    {
+      "id": "vendor_013",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 13\n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nEach Party shall keep the other's information confidential for five years after termination, and shall return or destroy all copies on request. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nThe transition lead is Aisha Bello and she will attend the handover in person. \n\nSection 12.4(b) applies to overtime approvals in the same quarter. \n\nEnd of synthetic record vendor_013: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 73,
+          "end": 80
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 170,
+          "end": 189
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 252,
+          "end": 287
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 336,
+          "end": 348
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 399,
+          "end": 418
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 484,
+          "end": 501
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 525,
+          "end": 556
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 563,
+          "end": 579
+        },
+        {
+          "type": "name",
+          "value": "Aisha Bello",
+          "start": 1278,
+          "end": 1289
+        }
+      ]
+    },
+    {
+      "id": "vendor_014",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 14\n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nEnd of synthetic record vendor_014: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 62,
+          "end": 97
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 146,
+          "end": 158
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 217,
+          "end": 236
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 314,
+          "end": 333
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 420,
+          "end": 447
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 532,
+          "end": 549
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 573,
+          "end": 604
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 611,
+          "end": 627
+        }
+      ]
+    },
+    {
+      "id": "vendor_015",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 15\n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nEach Party shall keep the other's information confidential for five years after termination, and shall return or destroy all copies on request. \n\nEnd of synthetic record vendor_015: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 59,
+          "end": 76
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 100,
+          "end": 131
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 138,
+          "end": 154
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 227,
+          "end": 246
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 338,
+          "end": 357
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 438,
+          "end": 465
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 553,
+          "end": 588
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 637,
+          "end": 649
+        }
+      ]
+    },
+    {
+      "id": "vendor_016",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 16\n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nLimitation of liability. Neither Party is liable for indirect or consequential losses. Aggregate liability is capped at the fees paid in the twelve months before the claim, except for breach of confidentiality or wilful misconduct, which are uncapped. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nTicket #88231 was reopened by the vendor after the audit note. \n\nEnd of synthetic record vendor_016: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 73,
+          "end": 80
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 162,
+          "end": 181
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 273,
+          "end": 292
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 373,
+          "end": 400
+        },
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 485,
+          "end": 502
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 526,
+          "end": 557
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 564,
+          "end": 580
+        }
+      ]
+    },
+    {
+      "id": "vendor_017",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 17\n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nEnd of synthetic record vendor_017: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 59,
+          "end": 76
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 100,
+          "end": 131
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 138,
+          "end": 154
+        },
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 223,
+          "end": 230
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 297,
+          "end": 332
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 381,
+          "end": 393
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 452,
+          "end": 471
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 549,
+          "end": 568
+        }
+      ]
+    },
+    {
+      "id": "vendor_018",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 18\n\nThe Client is represented by Ms. Selam Tadesse, who can be reached at selam.tadesse@northwind.example or on +251 911 234 567 during business hours. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nEnd of synthetic record vendor_018: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "name",
+          "value": "Ms. Selam Tadesse",
+          "start": 59,
+          "end": 76
+        },
+        {
+          "type": "email",
+          "value": "selam.tadesse@northwind.example",
+          "start": 100,
+          "end": 131
+        },
+        {
+          "type": "phone",
+          "value": "+251 911 234 567",
+          "start": 138,
+          "end": 154
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 227,
+          "end": 246
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 338,
+          "end": 357
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 438,
+          "end": 465
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 553,
+          "end": 588
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 637,
+          "end": 649
+        }
+      ]
+    },
+    {
+      "id": "vendor_019",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 19\n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nEach Party shall keep the other's information confidential for five years after termination, and shall return or destroy all copies on request. \n\nEither Party may terminate this Agreement on thirty days' written notice, subject to survival of the confidentiality and audit obligations. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nLimitation of liability. Neither Party is liable for indirect or consequential losses. Aggregate liability is capped at the fees paid in the twelve months before the claim, except for breach of confidentiality or wilful misconduct, which are uncapped. \n\nRemittance for the second quarter is sent to IBAN DE89 3704 0044\n0532 0130 00 exactly as printed in the invoice footer. \n\nRelease 2.10.14.3 shipped on Monday, one day behind the published window. \n\nEnd of synthetic record vendor_019: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 80,
+          "end": 107
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 195,
+          "end": 230
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 279,
+          "end": 291
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 350,
+          "end": 369
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 447,
+          "end": 466
+        },
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 546,
+          "end": 553
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044\n0532 0130 00",
+          "start": 1371,
+          "end": 1398
+        }
+      ]
+    },
+    {
+      "id": "vendor_020",
+      "genre": "vendor",
+      "text": "VENDOR SERVICES AGREEMENT 20\n\nTotal fees for the first contract year are €85,000, invoiced quarterly in arrears. \n\nFormal notices must be delivered in writing to 42 Rift Valley Road, Nairobi, or by recorded courier. \n\nA payment card is held on file for incidental charges: 4111 1111 1111 1111, expiring in December 2029. \n\nVendor invoices are payable within thirty days to DE89 3704 0044 0532 0130 00, quoting the contract reference in the payment memo. \n\nStaging access uses the API key sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M and the administration console is restricted to 203.0.113.42. \n\nVendor shall deliver quarterly data audits together with a written remediation plan for any material finding. \n\nEntire agreement. This Agreement and its schedules are the entire agreement between the Parties and supersede earlier discussions. Amendments must be in writing and signed by both Parties. \n\nThis Services Agreement is made on March 3, 2026 between Northwind Logistics Ltd. and Brightpath Analytics GmbH, each a Party for the purposes of this document. \n\nIndependent contractor. Nothing in this Agreement creates a partnership, joint venture or employment relationship between the Parties, and neither Party may bind the other. Each Party is responsible for its own taxes, insurance and staffing costs. \n\nEnd of synthetic record vendor_020: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "finance",
+          "value": "€85,000",
+          "start": 73,
+          "end": 80
+        },
+        {
+          "type": "address",
+          "value": "42 Rift Valley Road",
+          "start": 162,
+          "end": 181
+        },
+        {
+          "type": "card",
+          "value": "4111 1111 1111 1111",
+          "start": 273,
+          "end": 292
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044 0532 0130 00",
+          "start": 373,
+          "end": 400
+        },
+        {
+          "type": "secret",
+          "value": "sk-EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6M",
+          "start": 488,
+          "end": 523
+        },
+        {
+          "type": "ip",
+          "value": "203.0.113.42",
+          "start": 572,
+          "end": 584
         }
       ]
     },
     {
       "id": "hr_001",
       "genre": "hr",
-      "text": "HR RECORD 1\nThis synthetic document is used for detector evaluation only.\nField: hr1@clinic.example end.\nField: +44 20 7946 0158 end.\nField: 101-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "EMPLOYMENT LETTER 1\n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nQuestions about this letter can go to hr.ops@clinic.example or to the people team on +44 20 7946 0958. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nEnd of synthetic record hr_001: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "hr1@clinic.example",
-          "start": 81,
-          "end": 99
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 61,
+          "end": 72
         },
         {
-          "type": "phone",
-          "value": "+44 20 7946 0158",
-          "start": 112,
-          "end": 128
-        },
-        {
-          "type": "identifier",
-          "value": "101-45-6789",
-          "start": 141,
-          "end": 152
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 138,
+          "end": 165
         },
         {
           "type": "name",
-          "value": "Mr. Daniel Alemu",
-          "start": 165,
-          "end": 181
+          "value": "Amara Okoro",
+          "start": 212,
+          "end": 223
+        },
+        {
+          "type": "email",
+          "value": "hr.ops@clinic.example",
+          "start": 330,
+          "end": 351
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0958",
+          "start": 377,
+          "end": 393
+        },
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 424,
+          "end": 435
         }
       ]
     },
     {
       "id": "hr_002",
       "genre": "hr",
-      "text": "HR RECORD 2\nThis synthetic document is used for detector evaluation only.\nField: hr2@clinic.example end.\nField: +44 20 7946 0258 end.\nField: 102-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "EMPLOYMENT LETTER 2\n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nQuestions about this letter can go to hr.ops@clinic.example or to the people team on +44 20 7946 0958. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nEmployee: Daniel Alemu — confirmation of your annual leave entitlement follows below. \n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nFirmware build 3.14.159.2 stays pinned for staging until the next freeze. \n\nEnd of synthetic record hr_002: all names, accounts and credentials are test data.\n",
       "entities": [
         {
+          "type": "name",
+          "value": "Amara Okoro",
+          "start": 26,
+          "end": 37
+        },
+        {
           "type": "email",
-          "value": "hr2@clinic.example",
-          "start": 81,
-          "end": 99
+          "value": "hr.ops@clinic.example",
+          "start": 144,
+          "end": 165
         },
         {
           "type": "phone",
-          "value": "+44 20 7946 0258",
-          "start": 112,
-          "end": 128
+          "value": "+44 20 7946 0958",
+          "start": 191,
+          "end": 207
         },
         {
           "type": "identifier",
-          "value": "102-45-6789",
-          "start": 141,
-          "end": 152
+          "value": "412-55-9081",
+          "start": 238,
+          "end": 249
         },
         {
           "type": "name",
-          "value": "Mr. Daniel Alemu",
-          "start": 165,
-          "end": 181
+          "value": "Daniel Alemu",
+          "start": 310,
+          "end": 322
+        },
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 416,
+          "end": 443
         }
       ]
     },
     {
       "id": "hr_003",
       "genre": "hr",
-      "text": "HR RECORD 3\nThis synthetic document is used for detector evaluation only.\nField: hr3@clinic.example end.\nField: +44 20 7946 0358 end.\nField: 103-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "EMPLOYMENT LETTER 3\n\nEmployee: Daniel Alemu — confirmation of your annual leave entitlement follows below. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nEnd of synthetic record hr_003: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "hr3@clinic.example",
-          "start": 81,
-          "end": 99
-        },
-        {
-          "type": "phone",
-          "value": "+44 20 7946 0358",
-          "start": 112,
-          "end": 128
-        },
-        {
-          "type": "identifier",
-          "value": "103-45-6789",
-          "start": 141,
-          "end": 152
+          "type": "name",
+          "value": "Daniel Alemu",
+          "start": 31,
+          "end": 43
         },
         {
           "type": "name",
-          "value": "Mr. Daniel Alemu",
-          "start": 165,
-          "end": 181
+          "value": "Amara Okoro",
+          "start": 114,
+          "end": 125
+        },
+        {
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 234,
+          "end": 245
+        },
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 310,
+          "end": 321
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 410,
+          "end": 429
         }
       ]
     },
     {
       "id": "hr_004",
       "genre": "hr",
-      "text": "HR RECORD 4\nThis synthetic document is used for detector evaluation only.\nField: hr4@clinic.example end.\nField: +44 20 7946 0458 end.\nField: 104-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "EMPLOYMENT LETTER 4\n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nEnd of synthetic record hr_004: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "hr4@clinic.example",
-          "start": 81,
-          "end": 99
-        },
-        {
-          "type": "phone",
-          "value": "+44 20 7946 0458",
-          "start": 112,
-          "end": 128
-        },
-        {
-          "type": "identifier",
-          "value": "104-45-6789",
-          "start": 141,
-          "end": 152
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 49,
+          "end": 76
         },
         {
           "type": "name",
-          "value": "Mr. Daniel Alemu",
-          "start": 165,
-          "end": 181
+          "value": "Amara Okoro",
+          "start": 123,
+          "end": 134
+        },
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 242,
+          "end": 249
+        },
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 349,
+          "end": 364
+        },
+        {
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 417,
+          "end": 428
         }
       ]
     },
     {
       "id": "hr_005",
       "genre": "hr",
-      "text": "HR RECORD 5\nThis synthetic document is used for detector evaluation only.\nField: hr5@clinic.example end.\nField: +44 20 7946 0558 end.\nField: 105-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "EMPLOYMENT LETTER 5\n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nQuestions about this letter can go to hr.ops@clinic.example or to the people team on +44 20 7946 0958. \n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nEmployee: Daniel Alemu — confirmation of your annual leave entitlement follows below. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nForward the invitation to amara.okoro@clinic‍.example before the onboarding session on Friday. \n\nPart number 002 145 887 ships in the same crate as the sensor mount. \n\nEnd of synthetic record hr_005: all names, accounts and credentials are test data.\n",
       "entities": [
         {
+          "type": "name",
+          "value": "Amara Okoro",
+          "start": 26,
+          "end": 37
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 144,
+          "end": 163
+        },
+        {
           "type": "email",
-          "value": "hr5@clinic.example",
-          "start": 81,
-          "end": 99
+          "value": "hr.ops@clinic.example",
+          "start": 244,
+          "end": 265
         },
         {
           "type": "phone",
-          "value": "+44 20 7946 0558",
-          "start": 112,
-          "end": 128
+          "value": "+44 20 7946 0958",
+          "start": 291,
+          "end": 307
         },
         {
-          "type": "identifier",
-          "value": "105-45-6789",
-          "start": 141,
-          "end": 152
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 351,
+          "end": 362
         },
         {
           "type": "name",
-          "value": "Mr. Daniel Alemu",
-          "start": 165,
-          "end": 181
+          "value": "Daniel Alemu",
+          "start": 410,
+          "end": 422
+        },
+        {
+          "type": "email",
+          "value": "amara.okoro@clinic‍.example",
+          "start": 1065,
+          "end": 1092
         }
       ]
     },
     {
       "id": "hr_006",
       "genre": "hr",
-      "text": "HR RECORD 6\nThis synthetic document is used for detector evaluation only.\nField: hr6@clinic.example end.\nField: +44 20 7946 0658 end.\nField: 106-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "EMPLOYMENT LETTER 6\n\nQuestions about this letter can go to hr.ops@clinic.example or to the people team on +44 20 7946 0958. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nEnd of synthetic record hr_006: all names, accounts and credentials are test data.\n",
       "entities": [
         {
           "type": "email",
-          "value": "hr6@clinic.example",
-          "start": 81,
-          "end": 99
+          "value": "hr.ops@clinic.example",
+          "start": 59,
+          "end": 80
         },
         {
           "type": "phone",
-          "value": "+44 20 7946 0658",
-          "start": 112,
-          "end": 128
+          "value": "+44 20 7946 0958",
+          "start": 106,
+          "end": 122
         },
         {
-          "type": "identifier",
-          "value": "106-45-6789",
-          "start": 141,
-          "end": 152
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 164,
+          "end": 183
         },
         {
-          "type": "name",
-          "value": "Mr. Daniel Alemu",
-          "start": 165,
-          "end": 181
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 274,
+          "end": 289
+        },
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 330,
+          "end": 357
+        },
+        {
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 439,
+          "end": 450
         }
       ]
     },
     {
       "id": "hr_007",
       "genre": "hr",
-      "text": "HR RECORD 7\nThis synthetic document is used for detector evaluation only.\nField: hr7@clinic.example end.\nField: +44 20 7946 0758 end.\nField: 107-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "EMPLOYMENT LETTER 7\n\nQuestions about this letter can go to hr.ops@clinic.example or to the people team on +44 20 7946 0958. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nEnd of synthetic record hr_007: all names, accounts and credentials are test data.\n",
       "entities": [
         {
           "type": "email",
-          "value": "hr7@clinic.example",
-          "start": 81,
-          "end": 99
+          "value": "hr.ops@clinic.example",
+          "start": 59,
+          "end": 80
         },
         {
           "type": "phone",
-          "value": "+44 20 7946 0758",
-          "start": 112,
-          "end": 128
-        },
-        {
-          "type": "identifier",
-          "value": "107-45-6789",
-          "start": 141,
-          "end": 152
+          "value": "+44 20 7946 0958",
+          "start": 106,
+          "end": 122
         },
         {
           "type": "name",
-          "value": "Mr. Daniel Alemu",
-          "start": 165,
-          "end": 181
+          "value": "Amara Okoro",
+          "start": 131,
+          "end": 142
+        },
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 250,
+          "end": 257
+        },
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 337,
+          "end": 364
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 444,
+          "end": 463
         }
       ]
     },
     {
       "id": "hr_008",
       "genre": "hr",
-      "text": "HR RECORD 8\nThis synthetic document is used for detector evaluation only.\nField: hr8@clinic.example end.\nField: +44 20 7946 0858 end.\nField: 108-45-6789 end.\nField: Mr. Daniel Alemu end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "EMPLOYMENT LETTER 8\n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nOrder INV-2026-0042 was fulfilled under the standard commercial terms. \n\nEnd of synthetic record hr_008: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "hr8@clinic.example",
-          "start": 81,
-          "end": 99
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 48,
+          "end": 59
         },
         {
-          "type": "phone",
-          "value": "+44 20 7946 0858",
-          "start": 112,
-          "end": 128
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 158,
+          "end": 173
+        },
+        {
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 226,
+          "end": 237
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 313,
+          "end": 332
+        },
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 414,
+          "end": 421
+        }
+      ]
+    },
+    {
+      "id": "hr_009",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 9\n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nQuestions about this letter can go to hr.ops@clinic.example or to the people team on +44 20 7946 0958. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nEnd of synthetic record hr_009: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 59,
+          "end": 78
+        },
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 160,
+          "end": 167
+        },
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 267,
+          "end": 282
         },
         {
           "type": "identifier",
-          "value": "108-45-6789",
-          "start": 141,
-          "end": 152
+          "value": "412-55-9081",
+          "start": 322,
+          "end": 333
+        },
+        {
+          "type": "email",
+          "value": "hr.ops@clinic.example",
+          "start": 422,
+          "end": 443
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0958",
+          "start": 469,
+          "end": 485
+        }
+      ]
+    },
+    {
+      "id": "hr_010",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 10\n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nQuestions about this letter can go to hr.ops@clinic.example or to the people team on +44 20 7946 0958. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nEnd of synthetic record hr_010: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 49,
+          "end": 60
+        },
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 159,
+          "end": 174
+        },
+        {
+          "type": "email",
+          "value": "hr.ops@clinic.example",
+          "start": 225,
+          "end": 246
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0958",
+          "start": 272,
+          "end": 288
         },
         {
           "type": "name",
-          "value": "Mr. Daniel Alemu",
-          "start": 165,
-          "end": 181
+          "value": "Amara Okoro",
+          "start": 297,
+          "end": 308
+        },
+        {
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 417,
+          "end": 428
+        }
+      ]
+    },
+    {
+      "id": "hr_011",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 11\n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nEmployee: Daniel Alemu — confirmation of your annual leave entitlement follows below. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nThe transition lead is Aisha Bello and she will attend the handover in person. \n\nSection 12.4(b) applies to overtime approvals in the same quarter. \n\nEnd of synthetic record hr_011: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 50,
+          "end": 77
+        },
+        {
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 159,
+          "end": 170
+        },
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 256,
+          "end": 271
+        },
+        {
+          "type": "name",
+          "value": "Amara Okoro",
+          "start": 289,
+          "end": 300
+        },
+        {
+          "type": "name",
+          "value": "Daniel Alemu",
+          "start": 379,
+          "end": 391
+        },
+        {
+          "type": "name",
+          "value": "Aisha Bello",
+          "start": 1165,
+          "end": 1176
+        }
+      ]
+    },
+    {
+      "id": "hr_012",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 12\n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nQuestions about this letter can go to hr.ops@clinic.example or to the people team on +44 20 7946 0958. \n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nEnd of synthetic record hr_012: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 62,
+          "end": 73
+        },
+        {
+          "type": "name",
+          "value": "Amara Okoro",
+          "start": 116,
+          "end": 127
+        },
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 244,
+          "end": 259
+        },
+        {
+          "type": "email",
+          "value": "hr.ops@clinic.example",
+          "start": 310,
+          "end": 331
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0958",
+          "start": 357,
+          "end": 373
+        },
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 416,
+          "end": 423
+        }
+      ]
+    },
+    {
+      "id": "hr_013",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 13\n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nEnd of synthetic record hr_013: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 70,
+          "end": 85
+        },
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 125,
+          "end": 136
+        },
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 215,
+          "end": 242
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 322,
+          "end": 341
+        },
+        {
+          "type": "name",
+          "value": "Amara Okoro",
+          "start": 389,
+          "end": 400
+        }
+      ]
+    },
+    {
+      "id": "hr_014",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 14\n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nEmployee: Daniel Alemu — confirmation of your annual leave entitlement follows below. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nTicket #88231 was reopened by the vendor after the audit note. \n\nEnd of synthetic record hr_014: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 61,
+          "end": 68
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 158,
+          "end": 177
+        },
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 248,
+          "end": 275
+        },
+        {
+          "type": "name",
+          "value": "Daniel Alemu",
+          "start": 327,
+          "end": 339
+        },
+        {
+          "type": "name",
+          "value": "Amara Okoro",
+          "start": 410,
+          "end": 421
+        }
+      ]
+    },
+    {
+      "id": "hr_015",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 15\n\nEmployee: Daniel Alemu — confirmation of your annual leave entitlement follows below. \n\nQuestions about this letter can go to hr.ops@clinic.example or to the people team on +44 20 7946 0958. \n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nEnd of synthetic record hr_015: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "name",
+          "value": "Daniel Alemu",
+          "start": 32,
+          "end": 44
+        },
+        {
+          "type": "email",
+          "value": "hr.ops@clinic.example",
+          "start": 148,
+          "end": 169
+        },
+        {
+          "type": "phone",
+          "value": "+44 20 7946 0958",
+          "start": 195,
+          "end": 211
+        },
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 254,
+          "end": 261
+        },
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 340,
+          "end": 351
+        },
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 450,
+          "end": 465
+        }
+      ]
+    },
+    {
+      "id": "hr_016",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 16\n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nEmployee: Daniel Alemu — confirmation of your annual leave entitlement follows below. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nSick leave. Report any absence to your manager before the start of your shift. A medical certificate is required for absences longer than three consecutive days. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nEnd of synthetic record hr_016: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 50,
+          "end": 77
+        },
+        {
+          "type": "name",
+          "value": "Daniel Alemu",
+          "start": 129,
+          "end": 141
+        },
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 255,
+          "end": 270
+        },
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 310,
+          "end": 321
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 410,
+          "end": 429
+        }
+      ]
+    },
+    {
+      "id": "hr_017",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 17\n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nEmployee: Daniel Alemu — confirmation of your annual leave entitlement follows below. \n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nRemittance for the second quarter is sent to IBAN DE89 3704 0044\n0532 0130 00 exactly as printed in the invoice footer. \n\nRelease 2.10.14.3 shipped on Monday, one day behind the published window. \n\nEnd of synthetic record hr_017: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 50,
+          "end": 77
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 157,
+          "end": 176
+        },
+        {
+          "type": "name",
+          "value": "Daniel Alemu",
+          "start": 229,
+          "end": 241
+        },
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 346,
+          "end": 353
+        },
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 432,
+          "end": 443
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044\n0532 0130 00",
+          "start": 1223,
+          "end": 1250
+        }
+      ]
+    },
+    {
+      "id": "hr_018",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 18\n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nTemporary VPN access uses the password: Tr0ub4dor3x until your hardware token arrives. \n\nA travel card is issued for the role: 5500 0000 0000 0004, to be used for approved expenses only. \n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nEnd of synthetic record hr_018: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 70,
+          "end": 85
+        },
+        {
+          "type": "secret",
+          "value": "Tr0ub4dor3x",
+          "start": 138,
+          "end": 149
+        },
+        {
+          "type": "card",
+          "value": "5500 0000 0000 0004",
+          "start": 225,
+          "end": 244
+        },
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 315,
+          "end": 342
+        },
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 411,
+          "end": 422
+        }
+      ]
+    },
+    {
+      "id": "hr_019",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 19\n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nEmployee: Daniel Alemu — confirmation of your annual leave entitlement follows below. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nAnnual leave. You are entitled to twenty-five days of paid leave each year in addition to public holidays. Requests are approved by your line manager, and at least two weeks' notice is expected for leave longer than three days. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nEnd of synthetic record hr_019: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 61,
+          "end": 68
+        },
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 147,
+          "end": 158
+        },
+        {
+          "type": "name",
+          "value": "Daniel Alemu",
+          "start": 219,
+          "end": 231
+        },
+        {
+          "type": "name",
+          "value": "Amara Okoro",
+          "start": 302,
+          "end": 313
+        },
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 430,
+          "end": 445
+        }
+      ]
+    },
+    {
+      "id": "hr_020",
+      "genre": "hr",
+      "text": "EMPLOYMENT LETTER 20\n\nThe annual salary for this position is £64,200, reviewed each April against the published band. \n\nPlease confirm your home address in the portal: 18 Cedar Avenue, Bristol. \n\nYour payroll identifier is 412-55-9081, which the tax office uses for year-end filing. \n\nSalary payments are made to GB82 WEST 1234 5698 7654 32 on the last working day of each month. \n\nDear Amara Okoro,\n\nThank you for your application to the Clinical Operations team. \n\nProbation. The first six months are a probationary period. During probation, notice is two weeks on either side; afterwards, notice is one month in writing. \n\nEquipment is returned to the IT desk on your final day, including the laptop and the building pass. \n\nData handling. Your personal data is processed to administer your employment. Records are retained for six years after your employment ends and then deleted, unless a legal hold applies. \n\nLeave is accrued monthly and may be carried forward by up to five days into the next holiday year. \n\nFirmware build 3.14.159.2 stays pinned for staging until the next freeze. \n\nEnd of synthetic record hr_020: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "finance",
+          "value": "£64,200",
+          "start": 61,
+          "end": 68
+        },
+        {
+          "type": "address",
+          "value": "18 Cedar Avenue",
+          "start": 168,
+          "end": 183
+        },
+        {
+          "type": "identifier",
+          "value": "412-55-9081",
+          "start": 223,
+          "end": 234
+        },
+        {
+          "type": "iban",
+          "value": "GB82 WEST 1234 5698 7654 32",
+          "start": 313,
+          "end": 340
+        },
+        {
+          "type": "name",
+          "value": "Amara Okoro",
+          "start": 387,
+          "end": 398
         }
       ]
     },
     {
       "id": "email_001",
       "genre": "email",
-      "text": "EMAIL RECORD 1\nThis synthetic document is used for detector evaluation only.\nField: analyst1@brightpath.example end.\nField: 10.12.4.2 end.\nField: ghp_SHORT1ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "INTERNAL EMAIL THREAD 1\n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nAction items live on the shared board; please add owners before Thursday. \n\nEnd of synthetic record email_001: all names, accounts and credentials are test data.\n",
       "entities": [
         {
           "type": "email",
-          "value": "analyst1@brightpath.example",
-          "start": 84,
+          "value": "analyst@brightpath.example",
+          "start": 31,
+          "end": 57
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 78,
           "end": 111
         },
         {
-          "type": "ip",
-          "value": "10.12.4.2",
-          "start": 124,
-          "end": 133
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 162,
+          "end": 172
         },
         {
           "type": "secret",
-          "value": "ghp_SHORT1ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-          "start": 146,
-          "end": 184
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 257,
+          "end": 292
         },
         {
-          "type": "card",
-          "value": "5500 0000 0000 0004",
-          "start": 197,
-          "end": 216
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 344,
+          "end": 354
+        },
+        {
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 433,
+          "end": 441
         }
       ]
     },
     {
       "id": "email_002",
       "genre": "email",
-      "text": "EMAIL RECORD 2\nThis synthetic document is used for detector evaluation only.\nField: analyst2@brightpath.example end.\nField: 10.12.4.3 end.\nField: ghp_SHORT2ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "INTERNAL EMAIL THREAD 2\n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nEnd of synthetic record email_002: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "analyst2@brightpath.example",
-          "start": 84,
-          "end": 111
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 77,
+          "end": 94
         },
         {
           "type": "ip",
-          "value": "10.12.4.3",
-          "start": 124,
-          "end": 133
+          "value": "10.12.4.17",
+          "start": 115,
+          "end": 125
+        },
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 207,
+          "end": 217
         },
         {
           "type": "secret",
-          "value": "ghp_SHORT2ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-          "start": 146,
-          "end": 184
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 302,
+          "end": 337
         },
         {
-          "type": "card",
-          "value": "5500 0000 0000 0004",
-          "start": 197,
-          "end": 216
+          "type": "secret",
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 404,
+          "end": 439
         }
       ]
     },
     {
       "id": "email_003",
       "genre": "email",
-      "text": "EMAIL RECORD 3\nThis synthetic document is used for detector evaluation only.\nField: analyst3@brightpath.example end.\nField: 10.12.4.4 end.\nField: ghp_SHORT3ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "INTERNAL EMAIL THREAD 3\n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nAction items live on the shared board; please add owners before Thursday. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nForward the invitation to amara.okoro@clinic‍.example before the onboarding session on Friday. \n\nPart number 002 145 887 ships in the same crate as the sensor mount. \n\nEnd of synthetic record email_003: all names, accounts and credentials are test data.\n",
       "entities": [
         {
           "type": "email",
-          "value": "analyst3@brightpath.example",
-          "start": 84,
+          "value": "analyst@brightpath.example",
+          "start": 31,
+          "end": 57
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 78,
           "end": 111
         },
         {
-          "type": "ip",
-          "value": "10.12.4.4",
-          "start": 124,
-          "end": 133
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 170,
+          "end": 178
+        },
+        {
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 285,
+          "end": 302
         },
         {
           "type": "secret",
-          "value": "ghp_SHORT3ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-          "start": 146,
-          "end": 184
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 322,
+          "end": 357
         },
         {
-          "type": "card",
-          "value": "5500 0000 0000 0004",
-          "start": 197,
-          "end": 216
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 416,
+          "end": 426
+        },
+        {
+          "type": "email",
+          "value": "amara.okoro@clinic‍.example",
+          "start": 1056,
+          "end": 1083
         }
       ]
     },
     {
       "id": "email_004",
       "genre": "email",
-      "text": "EMAIL RECORD 4\nThis synthetic document is used for detector evaluation only.\nField: analyst4@brightpath.example end.\nField: 10.12.4.5 end.\nField: ghp_SHORT4ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "INTERNAL EMAIL THREAD 4\n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nEnd of synthetic record email_004: all names, accounts and credentials are test data.\n",
       "entities": [
         {
           "type": "email",
-          "value": "analyst4@brightpath.example",
-          "start": 84,
+          "value": "analyst@brightpath.example",
+          "start": 31,
+          "end": 57
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 78,
           "end": 111
         },
         {
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 196,
+          "end": 213
+        },
+        {
           "type": "ip",
-          "value": "10.12.4.5",
-          "start": 124,
-          "end": 133
+          "value": "10.12.4.17",
+          "start": 234,
+          "end": 244
+        },
+        {
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 334,
+          "end": 342
         },
         {
           "type": "secret",
-          "value": "ghp_SHORT4ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-          "start": 146,
-          "end": 184
-        },
-        {
-          "type": "card",
-          "value": "5500 0000 0000 0004",
-          "start": 197,
-          "end": 216
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 422,
+          "end": 457
         }
       ]
     },
     {
       "id": "email_005",
       "genre": "email",
-      "text": "EMAIL RECORD 5\nThis synthetic document is used for detector evaluation only.\nField: analyst5@brightpath.example end.\nField: 10.12.4.6 end.\nField: ghp_SHORT5ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "INTERNAL EMAIL THREAD 5\n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nAction items live on the shared board; please add owners before Thursday. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nEnd of synthetic record email_005: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "analyst5@brightpath.example",
-          "start": 84,
-          "end": 111
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 51,
+          "end": 59
         },
         {
-          "type": "ip",
-          "value": "10.12.4.6",
+          "type": "name",
+          "value": "Priya Nair",
           "start": 124,
-          "end": 133
+          "end": 134
         },
         {
           "type": "secret",
-          "value": "ghp_SHORT5ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-          "start": 146,
-          "end": 184
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 203,
+          "end": 238
         },
         {
-          "type": "card",
-          "value": "5500 0000 0000 0004",
-          "start": 197,
-          "end": 216
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 332,
+          "end": 349
+        },
+        {
+          "type": "secret",
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 378,
+          "end": 413
         }
       ]
     },
     {
       "id": "email_006",
       "genre": "email",
-      "text": "EMAIL RECORD 6\nThis synthetic document is used for detector evaluation only.\nField: analyst6@brightpath.example end.\nField: 10.12.4.7 end.\nField: ghp_SHORT6ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "INTERNAL EMAIL THREAD 6\n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nOrder INV-2026-0042 was fulfilled under the standard commercial terms. \n\nEnd of synthetic record email_006: all names, accounts and credentials are test data.\n",
       "entities": [
         {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 35,
+          "end": 45
+        },
+        {
           "type": "email",
-          "value": "analyst6@brightpath.example",
-          "start": 84,
-          "end": 111
+          "value": "analyst@brightpath.example",
+          "start": 104,
+          "end": 130
         },
         {
-          "type": "ip",
-          "value": "10.12.4.7",
-          "start": 124,
-          "end": 133
-        },
-        {
-          "type": "secret",
-          "value": "ghp_SHORT6ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-          "start": 146,
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 151,
           "end": 184
         },
         {
-          "type": "card",
-          "value": "5500 0000 0000 0004",
-          "start": 197,
-          "end": 216
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 235,
+          "end": 245
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 331,
+          "end": 341
+        },
+        {
+          "type": "secret",
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 421,
+          "end": 456
         }
       ]
     },
     {
       "id": "email_007",
       "genre": "email",
-      "text": "EMAIL RECORD 7\nThis synthetic document is used for detector evaluation only.\nField: analyst7@brightpath.example end.\nField: 10.12.4.8 end.\nField: ghp_SHORT7ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "INTERNAL EMAIL THREAD 7\n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nAction items live on the shared board; please add owners before Thursday. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nEnd of synthetic record email_007: all names, accounts and credentials are test data.\n",
       "entities": [
         {
-          "type": "email",
-          "value": "analyst7@brightpath.example",
-          "start": 84,
-          "end": 111
-        },
-        {
-          "type": "ip",
-          "value": "10.12.4.8",
-          "start": 124,
-          "end": 133
+          "type": "secret",
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 41,
+          "end": 76
         },
         {
           "type": "secret",
-          "value": "ghp_SHORT7ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-          "start": 146,
-          "end": 184
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 143,
+          "end": 178
         },
         {
-          "type": "card",
-          "value": "5500 0000 0000 0004",
-          "start": 197,
-          "end": 216
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 275,
+          "end": 292
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 313,
+          "end": 323
+        },
+        {
+          "type": "email",
+          "value": "analyst@brightpath.example",
+          "start": 393,
+          "end": 419
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 440,
+          "end": 473
         }
       ]
     },
     {
       "id": "email_008",
       "genre": "email",
-      "text": "EMAIL RECORD 8\nThis synthetic document is used for detector evaluation only.\nField: analyst8@brightpath.example end.\nField: 10.12.4.9 end.\nField: ghp_SHORT8ABCDEFGHIJKLMNOPQRSTUVWXYZ end.\nField: 5500 0000 0000 0004 end.\nInvoice date 2026-11-10\nOrder INV-2026-0042 for internal tracking\nTerms Of Service applies\nReference 12345 only",
+      "text": "INTERNAL EMAIL THREAD 8\n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nAction items live on the shared board; please add owners before Thursday. \n\nEnd of synthetic record email_008: all names, accounts and credentials are test data.\n",
       "entities": [
         {
+          "type": "secret",
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 41,
+          "end": 76
+        },
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 128,
+          "end": 138
+        },
+        {
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 243,
+          "end": 260
+        },
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 282,
+          "end": 292
+        },
+        {
           "type": "email",
-          "value": "analyst8@brightpath.example",
-          "start": 84,
-          "end": 111
+          "value": "analyst@brightpath.example",
+          "start": 367,
+          "end": 393
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 414,
+          "end": 447
+        }
+      ]
+    },
+    {
+      "id": "email_009",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 9\n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nAction items live on the shared board; please add owners before Thursday. \n\nThe transition lead is Aisha Bello and she will attend the handover in person. \n\nSection 12.4(b) applies to overtime approvals in the same quarter. \n\nEnd of synthetic record email_009: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 35,
+          "end": 45
+        },
+        {
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 124,
+          "end": 132
         },
         {
           "type": "ip",
-          "value": "10.12.4.9",
-          "start": 124,
-          "end": 133
+          "value": "10.12.4.17",
+          "start": 204,
+          "end": 214
+        },
+        {
+          "type": "email",
+          "value": "analyst@brightpath.example",
+          "start": 284,
+          "end": 310
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 331,
+          "end": 364
         },
         {
           "type": "secret",
-          "value": "ghp_SHORT8ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-          "start": 146,
-          "end": 184
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 413,
+          "end": 448
         },
         {
-          "type": "card",
-          "value": "5500 0000 0000 0004",
-          "start": 197,
-          "end": 216
+          "type": "name",
+          "value": "Aisha Bello",
+          "start": 1102,
+          "end": 1113
+        }
+      ]
+    },
+    {
+      "id": "email_010",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 10\n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nAction items live on the shared board; please add owners before Thursday. \n\nEnd of synthetic record email_010: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 36,
+          "end": 46
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 116,
+          "end": 126
+        },
+        {
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 242,
+          "end": 259
+        },
+        {
+          "type": "secret",
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 288,
+          "end": 323
+        },
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 386,
+          "end": 396
+        }
+      ]
+    },
+    {
+      "id": "email_011",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 11\n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nAction items live on the shared board; please add owners before Thursday. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nEnd of synthetic record email_011: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 43,
+          "end": 53
+        },
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 135,
+          "end": 145
+        },
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 224,
+          "end": 234
+        },
+        {
+          "type": "email",
+          "value": "analyst@brightpath.example",
+          "start": 293,
+          "end": 319
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 340,
+          "end": 373
+        },
+        {
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 432,
+          "end": 440
+        }
+      ]
+    },
+    {
+      "id": "email_012",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 12\n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nTicket #88231 was reopened by the vendor after the audit note. \n\nEnd of synthetic record email_012: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "secret",
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 51,
+          "end": 86
+        },
+        {
+          "type": "email",
+          "value": "analyst@brightpath.example",
+          "start": 137,
+          "end": 163
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 184,
+          "end": 217
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 267,
+          "end": 277
+        },
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 359,
+          "end": 369
+        },
+        {
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 464,
+          "end": 472
+        }
+      ]
+    },
+    {
+      "id": "email_013",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 13\n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nAction items live on the shared board; please add owners before Thursday. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nEnd of synthetic record email_013: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 36,
+          "end": 46
+        },
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 117,
+          "end": 127
+        },
+        {
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 248,
+          "end": 265
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 286,
+          "end": 296
+        },
+        {
+          "type": "secret",
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 385,
+          "end": 420
+        }
+      ]
+    },
+    {
+      "id": "email_014",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 14\n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nAction items live on the shared board; please add owners before Thursday. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nEnd of synthetic record email_014: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 52,
+          "end": 60
+        },
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 125,
+          "end": 135
+        },
+        {
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 240,
+          "end": 257
+        },
+        {
+          "type": "secret",
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 277,
+          "end": 312
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 371,
+          "end": 381
+        }
+      ]
+    },
+    {
+      "id": "email_015",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 15\n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nAction items live on the shared board; please add owners before Thursday. \n\nRemittance for the second quarter is sent to IBAN DE89 3704 0044\n0532 0130 00 exactly as printed in the invoice footer. \n\nRelease 2.10.14.3 shipped on Monday, one day behind the published window. \n\nEnd of synthetic record email_015: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 78,
+          "end": 95
+        },
+        {
+          "type": "secret",
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 115,
+          "end": 150
+        },
+        {
+          "type": "email",
+          "value": "analyst@brightpath.example",
+          "start": 198,
+          "end": 224
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 245,
+          "end": 278
+        },
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 321,
+          "end": 331
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 401,
+          "end": 411
+        },
+        {
+          "type": "iban",
+          "value": "DE89 3704 0044\n0532 0130 00",
+          "start": 1041,
+          "end": 1068
+        }
+      ]
+    },
+    {
+      "id": "email_016",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 16\n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nAction items live on the shared board; please add owners before Thursday. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nEnd of synthetic record email_016: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst@brightpath.example",
+          "start": 32,
+          "end": 58
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 79,
+          "end": 112
+        },
+        {
+          "type": "secret",
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 161,
+          "end": 196
+        },
+        {
+          "type": "secret",
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 263,
+          "end": 298
+        },
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 361,
+          "end": 371
+        },
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 450,
+          "end": 460
+        }
+      ]
+    },
+    {
+      "id": "email_017",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 17\n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nEnd of synthetic record email_017: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "secret",
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 42,
+          "end": 77
+        },
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 129,
+          "end": 139
+        },
+        {
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 218,
+          "end": 226
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 298,
+          "end": 308
+        },
+        {
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 424,
+          "end": 441
+        }
+      ]
+    },
+    {
+      "id": "email_018",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 18\n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nThe browser key AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is restricted to the reporting origin. \n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nQuote the account number: AC-88213 in every follow-up thread so finance can reconcile. \n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nWe agreed to keep the weekly sync at thirty minutes and move detail into the written update. \n\nFirmware build 3.14.159.2 stays pinned for staging until the next freeze. \n\nEnd of synthetic record email_018: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 44,
+          "end": 54
+        },
+        {
+          "type": "secret",
+          "value": "AIzaEXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 139,
+          "end": 174
+        },
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 226,
+          "end": 236
+        },
+        {
+          "type": "identifier",
+          "value": "AC-88213",
+          "start": 315,
+          "end": 323
+        },
+        {
+          "type": "secret",
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 403,
+          "end": 438
+        }
+      ]
+    },
+    {
+      "id": "email_019",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 19\n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nSigned by Priya Nair, who owns the migration off the legacy warehouse. \n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nContext: we are consolidating three reporting pipelines into one warehouse this quarter. The cutover is planned for the last weekend of the month, with a read-only freeze starting on Friday evening. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nEnd of synthetic record email_019: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "secret",
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 51,
+          "end": 86
+        },
+        {
+          "type": "name",
+          "value": "Priya Nair",
+          "start": 141,
+          "end": 151
+        },
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 222,
+          "end": 232
+        },
+        {
+          "type": "email",
+          "value": "analyst@brightpath.example",
+          "start": 307,
+          "end": 333
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 354,
+          "end": 387
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 437,
+          "end": 447
+        }
+      ]
+    },
+    {
+      "id": "email_020",
+      "genre": "email",
+      "text": "INTERNAL EMAIL THREAD 20\n\nFrom: analyst@brightpath.example\nTo: Dana Whitfield <dana.whitfield@brightpath.example>\nSubject: Q3 pipeline review\n\n\n\nThe staging host 10.12.4.17 was recycled overnight, so prefetch any dashboards you need. \n\nThe read-only deploy key ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp is valid only for the staging repository. \n\nPipeline value of USD 12,500 closed last week, mostly from renewals in the mid-market segment. \n\nIf the deck needs edits before Thursday, call me on +1 (415) 555-0100. \n\nNext steps: Dana will publish the cutover runbook, the data team will add retries to the exporter, and we will walk the mapping table line by line before the freeze. \n\nRisks called out in the review: the legacy exporter has no retry logic, the dashboards depend on a hand-maintained mapping table, and two of the scheduled jobs overlap by fifteen minutes. \n\nAction items live on the shared board; please add owners before Thursday. \n\nThanks to everyone who stayed late for the reconciliation. The totals matched on the second pass once the duplicated rows were removed from the extract. \n\nEnd of synthetic record email_020: all names, accounts and credentials are test data.\n",
+      "entities": [
+        {
+          "type": "email",
+          "value": "analyst@brightpath.example",
+          "start": 32,
+          "end": 58
+        },
+        {
+          "type": "email",
+          "value": "dana.whitfield@brightpath.example",
+          "start": 79,
+          "end": 112
+        },
+        {
+          "type": "ip",
+          "value": "10.12.4.17",
+          "start": 162,
+          "end": 172
+        },
+        {
+          "type": "secret",
+          "value": "ghp_EXAMPLE9fQ2Zr7Tn4Lx8Vb1Kd6Mq3Wp",
+          "start": 261,
+          "end": 296
+        },
+        {
+          "type": "finance",
+          "value": "USD 12,500",
+          "start": 359,
+          "end": 369
+        },
+        {
+          "type": "phone",
+          "value": "+1 (415) 555-0100",
+          "start": 490,
+          "end": 507
         }
       ]
     }

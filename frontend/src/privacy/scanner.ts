@@ -95,6 +95,19 @@ const SECRET_RES = [
   /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
   /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g,
 ];
+
+// Words that follow a name cue in ordinary prose but are not personal names.
+// The cue patterns are case-insensitive (forms use `Employee:` and `EMPLOYEE:`),
+// so without this guard the /i flag lets boilerplate through: "signed by both
+// Parties" and "Dear All Staff" were both reported as people.
+const NAME_STOPWORDS = new Set([
+  "all", "any", "both", "each", "either", "every", "our", "such", "the", "their",
+  "these", "this", "those", "your",
+  "board", "candidate", "client", "committee", "company", "contractor", "customer",
+  "department", "employee", "employer", "management", "party", "parties", "provider",
+  "recipient", "sender", "supplier", "team", "vendor",
+]);
+
 const TITLE_NAME_RE = /\b(?:Mr|Mrs|Ms|Dr|Prof)\.?\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\b/g;
 const SALUTATION_NAME_RE = /\b(?:Dear|Sincerely|Regards,?|Attention:?)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\b/g;
 const PARTY_NAME_RE = /\bbetween\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\s+and\s+/g;
@@ -154,6 +167,26 @@ export function isValidIban(value: string): boolean {
 function validIpv4(value: string): boolean {
   const parts = value.split(".");
   return parts.length === 4 && parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255);
+}
+
+/**
+ * Cut a cue capture down to the person's actual name.
+ *
+ * The cue may be case-insensitive, but a name may not: every kept word has to be
+ * Title Case and absent from NAME_STOPWORDS. Greedy matching can also pull the
+ * following lowercase word into the capture ("signed by Dana Whitfield and"), so
+ * the accepted span stops at the first word that fails either rule. Returning null
+ * is what rejects boilerplate such as "signed by both Parties".
+ */
+export function normalizePersonName(captured: string): string | null {
+  const kept: string[] = [];
+  for (const word of captured.trim().split(/\s+/)) {
+    if (kept.length >= 3) break;
+    if (!/^[A-Z][a-z]+(?:['-][A-Z]?[a-z]+)?$/.test(word)) break;
+    if (NAME_STOPWORDS.has(word.toLowerCase())) break;
+    kept.push(word);
+  }
+  return kept.length >= 2 ? kept.join(" ") : null;
 }
 
 /** Linear structural validation of an email candidate (no regex backtracking). */
@@ -260,11 +293,16 @@ function pushCapturedMatches(
   group = 1,
   meta?: DetectorMeta,
   validate?: (captured: string) => boolean,
+  normalizeValue?: (captured: string) => string | null,
 ): void {
   re.lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = re.exec(text)) !== null) {
-    const captured = match[group];
+    const raw = match[group];
+    if (!raw) continue;
+    // A normalizer may shorten the capture (see normalizePersonName); the accepted
+    // value is always a prefix of the capture, so the span start is unchanged.
+    const captured = normalizeValue ? normalizeValue(raw) : raw;
     if (!captured || (validate && !validate(captured))) continue;
     // Locate the capture group inside the full match rather than the whole text,
     // so repeated values still map to the correct occurrence.
@@ -360,10 +398,14 @@ function detectCandidates(text: string, options: ScanOptions): Candidate[] {
     pushMatches(candidates, text, PHONE_RE, "phone", "medium", "Phone-shaped digit group", validPhone);
   }
   if (enabled.has("name")) {
-    pushCapturedMatches(candidates, text, TITLE_NAME_RE, "name", "medium", "Personal title cue");
-    pushCapturedMatches(candidates, text, SALUTATION_NAME_RE, "name", "low", "Salutation cue");
-    pushCapturedMatches(candidates, text, PARTY_NAME_RE, "name", "low", "Contract party cue");
-    pushCapturedMatches(candidates, text, SIGNED_NAME_RE, "name", "low", "Signature cue");
+    const nameMatch = (re: RegExp, confidence: Confidence, reason: string) =>
+      pushCapturedMatches(
+        candidates, text, re, "name", confidence, reason, 1, undefined, undefined, normalizePersonName,
+      );
+    nameMatch(TITLE_NAME_RE, "medium", "Personal title cue");
+    nameMatch(SALUTATION_NAME_RE, "low", "Salutation cue");
+    nameMatch(PARTY_NAME_RE, "low", "Contract party cue");
+    nameMatch(SIGNED_NAME_RE, "low", "Signature cue");
   }
   if (enabled.has("custom")) {
     for (const term of options.customTerms ?? []) {

@@ -5,6 +5,7 @@ import * as React from "react";
 import { Card } from "@/src/components/ui/primitives";
 import { Button } from "@/src/components/ui/Button";
 import type { CapabilityStatus } from "@/src/domain/types";
+import { getAppCheckProbeError } from "@/src/inference/firebaseClient";
 
 export function DiagnosticsDrawer({
   capability,
@@ -47,6 +48,11 @@ export function DiagnosticsDrawer({
             <h3 className="font-medium">App Check</h3>
             <p className="mt-1 text-slate-600 dark:text-slate-300">{capability.appCheck ?? "unknown"}</p>
             <p className="text-xs text-slate-500">Cloud runs fail closed without a valid token.</p>
+            {getAppCheckProbeError() && (
+              <p className="mt-1 break-words font-mono text-[11px] text-amber-700 dark:text-amber-300">
+                Last probe error: {getAppCheckProbeError()}
+              </p>
+            )}
           </Card>
           <Card>
             <h3 className="font-medium">Build</h3>

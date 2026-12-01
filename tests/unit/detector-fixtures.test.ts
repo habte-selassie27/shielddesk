@@ -9,11 +9,14 @@ import identifier from "../fixtures/detectors/identifier.json";
 import secret from "../fixtures/detectors/secret.json";
 import ip from "../fixtures/detectors/ip.json";
 import address from "../fixtures/detectors/address.json";
+import name from "../fixtures/detectors/name.json";
 
 interface Fixture {
   positives: string[];
   negatives: string[];
   adversarial: string;
+  /** Known false negatives, pinned so an improvement fails the suite loudly. */
+  misses?: string[];
 }
 
 const CASES: Array<{ category: FindingCategory; fixture: Fixture }> = [
@@ -25,6 +28,7 @@ const CASES: Array<{ category: FindingCategory; fixture: Fixture }> = [
   { category: "secret", fixture: secret },
   { category: "ip", fixture: ip },
   { category: "address", fixture: address },
+  { category: "name", fixture: name },
 ];
 
 describe("per-detector ground-truth fixtures", () => {
@@ -48,6 +52,19 @@ describe("per-detector ground-truth fixtures", () => {
           expect(found, `unexpected ${category} in: ${text}`).toBe(false);
         }
       });
+
+      const misses = fixture.misses;
+      if (misses) {
+        it("documents the known false negatives for this heuristic", () => {
+          for (const text of misses) {
+            const found = scanText(text, { now: 1 }).some((f) => f.category === category);
+            expect(
+              found,
+              `known miss is now detected — move it to "positives": ${text}`,
+            ).toBe(false);
+          }
+        });
+      }
 
       it("finishes a ~200 KB adversarial fixture within 250 ms for this detector", () => {
         expect(fixture.adversarial.length).toBeGreaterThan(150_000);

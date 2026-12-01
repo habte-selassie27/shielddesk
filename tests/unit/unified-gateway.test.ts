@@ -10,11 +10,14 @@ import type {
   Sensitivity,
 } from "@/src/domain/types";
 import type { PrivacyPolicy } from "@/src/features/requestPipeline";
+import { applyConfigOverrides, resetConfig } from "@/src/inference/config";
+import type { TaskType } from "@/src/domain/types";
 
 const supported: CapabilityStatus = { status: "supported", appCheck: "token_ok" };
 const unavailable: CapabilityStatus = { status: "unavailable", appCheck: "token_ok" };
 
 interface ArgsOverrides {
+  task?: TaskType;
   mode?: InferenceModeId;
   sensitivity?: Sensitivity;
   policy?: PrivacyPolicy;
@@ -38,7 +41,7 @@ function setup(overrides: ArgsOverrides = {}) {
   const args = {
     requestId: "req_unified_1",
     mode: overrides.mode ?? "only_on_device",
-    task: "summarize" as const,
+    task: overrides.task ?? ("summarize" as const),
     text: overrides.text ?? "Contact alice@example.com about the agreement.",
     sensitivity: overrides.sensitivity ?? "raw_sensitive",
     policy: overrides.policy ?? "strict_local",
@@ -73,6 +76,25 @@ describe("unified inference gateway (INV-01, 07, 13, 17, 19)", () => {
       requestedMode: "only_on_device", privacyPolicy: "strict_local",
     });
     expect(audit[0].meta?.requestId).toBe("req_unified_1");
+  });
+
+  it("uses the local summary budget for local_summary and the scan-assist budget for local_scan_assist", async () => {
+    applyConfigOverrides({ localSuggestTimeoutMs: 11111, localSummaryTimeoutMs: 22222 });
+    try {
+      for (const [task, expected] of [
+        ["local_summary", 22222],
+        ["local_scan_assist", 11111],
+      ] as const) {
+        const { args, execute } = setup({ task });
+        const result = await runInferenceRequest(args);
+        expect(result.ok).toBe(true);
+        expect(execute).toHaveBeenCalledWith(
+          expect.objectContaining({ mode: "only_on_device", timeoutMs: expected }),
+        );
+      }
+    } finally {
+      resetConfig();
+    }
   });
 
   it("blocks a local-only run when the model is unavailable — no executor call (INV-20)", async () => {

@@ -29,7 +29,7 @@ import { appFailure, toErrorCode, extractTimeoutDetail, type ErrorCode } from "@
 import { CLOUD_ANALYSIS_SYSTEM, CLOUD_TASK_PROMPTS, PROMPT_VERSION, type CloudTask } from "@/src/inference/prompts";
 import { composePrompt } from "@/src/domain/payload";
 import { runApprovedCloud } from "@/src/inference/adapter";
-import { getConfig } from "@/src/inference/config";
+import { getConfig, timeoutForTask } from "@/src/inference/config";
 import { verifyApprovalOnServer, type ApprovalVerificationArgs } from "@/src/inference/approvalVerifier";
 import { scanText } from "@/src/privacy/scanner";
 
@@ -389,11 +389,13 @@ export interface ModeExecutor {
     mode: InferenceModeId;
     prompt: string;
     systemInstruction?: string;
+    timeoutMs?: number;
   }): Promise<{ text: string; observedSource: InferenceSource; latencyMs: number }>;
 }
 
 const defaultModeExecutor: ModeExecutor = {
-  execute: ({ mode, prompt, systemInstruction }) => executeInference({ mode, prompt, systemInstruction }),
+  execute: ({ mode, prompt, systemInstruction, timeoutMs }) =>
+    executeInference({ mode, prompt, systemInstruction, timeoutMs }),
 };
 
 // Dynamic imports keep the domain/inference layers free of a static dependency
@@ -444,6 +446,8 @@ export interface UnifiedInferenceArgs {
   /** Approval context for an approved cloud run. */
   approval?: { usedAt?: number; revokedAt?: number; expiresAt: number };
   caps: CapabilityStatus;
+  /** Overrides the task-derived request budget (tests and exceptional callers). */
+  timeoutMs?: number;
   runs?: { append(run: Run): Promise<void> };
   audit?: AuditSink;
   executor?: ModeExecutor;
@@ -605,7 +609,12 @@ export async function runInferenceRequest(args: UnifiedInferenceArgs): Promise<R
   await emit("inference-started", { mode });
   let outcome: Awaited<ReturnType<ModeExecutor["execute"]>>;
   try {
-    outcome = await executor.execute({ mode, prompt: text, systemInstruction: args.systemInstruction });
+    outcome = await executor.execute({
+      mode,
+      prompt: text,
+      systemInstruction: args.systemInstruction,
+      timeoutMs: args.timeoutMs ?? timeoutForTask(task, mode),
+    });
   } catch (error) {
     const code = toErrorCode(error);
     const detail = code === "timeout" ? extractTimeoutDetail(error) : undefined;

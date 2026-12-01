@@ -72,6 +72,17 @@ Production build at `https://shielddesk-eta.vercel.app`, real approval flow with
 
 This closes the `IN_CLOUD` row: cloud inference through Firebase AI Logic is observed in this repository. No console errors; only the approved sanitized payload was sent.
 
+### Re-check — 2026-12-01 (local-only timeout budget)
+
+The Workspace **Local-only analysis** button first failed with `timeout` in the regular Chrome profile: `executeInference` applied `localSuggestTimeoutMs` (20 s) to every on-device task, so a first-use model load could exhaust the short scan-assist budget. The gateway now selects the budget per task — `local_summary` uses `localSummaryTimeoutMs`, `local_scan_assist` uses `localSuggestTimeoutMs` — and the deployed values were raised (120 s / 120 s, with a 180 s model-init budget).
+
+| Step | Mode | Observed source | Latency | Outcome |
+|---|---|---|---|---|
+| C | `only_on_device` — Workspace *Local-only analysis* (regular Chrome) | not captured | not recorded | Succeeded after the redeploy (user-reported). The path is `ONLY_ON_DEVICE` and dispatches no cloud-capable mode (INV-20). |
+| C | `only_on_device` — `/spike` harness (headless Chromium, same deployed build) | `ON_DEVICE` | 1011 ms | Real SDK call; fixed non-sensitive prompt; `result.response.inferenceSource` reported `ON_DEVICE`. |
+
+No document text was used in the harness row, and no raw text appears in this log.
+
 
 ## Why this file exists
 

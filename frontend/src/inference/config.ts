@@ -5,6 +5,7 @@
 
 import { fetchAndActivate, getValue } from "firebase/remote-config";
 import { getFirebaseRemoteConfig } from "@/src/inference/firebaseClient";
+import type { InferenceModeId, TaskType } from "@/src/domain/types";
 
 export interface AppConfig {
   /** Cloud model id. Empty string means "use the Firebase AI Logic SDK default". */
@@ -106,6 +107,21 @@ export function getConfig(): AppConfig {
     localModelInitTimeoutMs: numberFromEnv("VITE_LOCAL_MODEL_INIT_TIMEOUT_MS", 60_000),
   };
   return cached;
+}
+
+/**
+ * Request budget by task. `local_summary` is a longer, user-facing on-device
+ * generation; `local_scan_assist` is a short structured JSON extraction. Both
+ * stay on-device (INV-20) but they must not share one timeout: a slow first-use
+ * model load was being reported as a failed local summary at the scan budget.
+ */
+export function timeoutForTask(task: TaskType, mode: InferenceModeId): number {
+  const cfg = getConfig();
+  if (mode === "only_on_device") {
+    return task === "local_summary" ? cfg.localSummaryTimeoutMs : cfg.localSuggestTimeoutMs;
+  }
+  if (mode === "only_in_cloud") return cfg.cloudTimeoutMs;
+  return cfg.playgroundTimeoutMs;
 }
 
 /** Replace config values from Remote Config (or a test). Missing keys keep their current value. */

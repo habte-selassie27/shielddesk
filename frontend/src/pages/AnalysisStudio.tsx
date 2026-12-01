@@ -24,6 +24,7 @@ import { POLICIES, type PrivacyPolicy } from "@/src/features/requestPipeline";
 import { configuredCloudModelLabel } from "@/src/inference/adapter";
 import { runInferenceRequest } from "@/src/inference/gateway";
 import { probeCapability } from "@/src/inference/capability";
+import { probeAppCheckStatus } from "@/src/inference/firebaseClient";
 import { getConfig } from "@/src/inference/config";
 import { ErrorCodes } from "@/src/inference/errors";
 import type { CloudTask } from "@/src/inference/prompts";
@@ -152,7 +153,12 @@ export default function AnalysisStudio() {
         id: e.id, type: e.type, message: e.message, at: e.at,
       })));
     }).catch(() => undefined);
-    probeCapability().then(setCaps);
+    // Capability is a live report, not a one-shot page-load fact: a transient
+    // attestation failure must heal so the UI and the next run see the truth.
+    const recheck = () => { void probeCapability().then(setCaps); };
+    recheck();
+    const capabilityTimer = window.setInterval(recheck, 60_000);
+    window.addEventListener("focus", recheck);
     SettingsStore.get<boolean>("demoMode").then((value) => setDemoMode(Boolean(value))).catch(() => undefined);
     SettingsStore.get<boolean>("rememberMap").then((value) => setRememberMap(Boolean(value))).catch(() => undefined);
     SettingsStore.get<Array<{ placeholder: string; original: string }>>("placeholderMap")
@@ -162,6 +168,8 @@ export default function AnalysisStudio() {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => {
       clearInterval(timer);
+      window.clearInterval(capabilityTimer);
+      window.removeEventListener("focus", recheck);
       window.removeEventListener("shielddesk:demo-mode", onDemo);
     };
   }, [id]);
@@ -437,6 +445,11 @@ export default function AnalysisStudio() {
       },
     });
     if (!response.ok) {
+      // A blocked attestation is a live signal: refresh the displayed verdict
+      // instead of leaving a stale snapshot that misleads the next attempt.
+      if (response.error.code === "app_check_failed") {
+        void probeAppCheckStatus(true).then((appCheck) => setCaps((c) => ({ ...c, appCheck })));
+      }
       setErrorCode(response.error.code);
       setStatus(response.error.code === "unverified_source" ? "untrusted" : "blocked");
       setAnnounce(`Run blocked: ${response.error.message}`);

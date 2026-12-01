@@ -463,6 +463,8 @@ export interface UnifiedInferenceArgs {
   /** Approval context for an approved cloud run. */
   approval?: { usedAt?: number; revokedAt?: number; expiresAt: number };
   caps: CapabilityStatus;
+  /** Fresh App Check verdict for a cloud-capable dispatch (tests inject it). */
+  appCheckVerifier?: () => Promise<"token_ok" | "token_failed" | "unknown">;
   /** Overrides the task-derived request budget (tests and exceptional callers). */
   timeoutMs?: number;
   runs?: { append(run: Run): Promise<void> };
@@ -610,10 +612,17 @@ export async function runInferenceRequest(args: UnifiedInferenceArgs): Promise<R
   await emit("policy-decision", { allow: true, policy, mode });
 
   // 3) SDK routing policy: capability, kill switch, App Check, approval.
+  // Re-attest for this dispatch when it can leave the device; the page-load
+  // capability snapshot is advisory, never a veto on a fresh network failure.
+  const verifyAppCheck = args.appCheckVerifier
+    ?? (canLeaveDevice && isAppCheckConfigured() ? () => probeAppCheckStatus(true) : null);
+  const caps: CapabilityStatus = verifyAppCheck
+    ? { ...args.caps, appCheck: await verifyAppCheck() }
+    : args.caps;
   const decision = decide({
     mode,
     sensitivity,
-    caps: args.caps,
+    caps,
     approval: args.approval,
     now,
     killCloudRuns: getConfig().killCloudRuns,

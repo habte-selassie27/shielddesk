@@ -34,4 +34,9 @@ jobs:
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
           VITE_APPCHECK_SITE_KEY: ${{ secrets.VITE_APPCHECK_SITE_KEY }}
       - name: Ensure no debug token in bundle
-        run: '! grep -R "APPCHECK_DEBUG" frontend/dist'
+        # `APPCHECK_DEBUG` also appears in the Firebase App Check SDK itself
+        # (`FIREBASE_APPCHECK_DEBUG_TOKEN`), so grepping for the bare name fails
+        # on every build. What matters is the inlined value: Vite only emits the
+        # env-map entry when VITE_APPCHECK_DEBUG_TOKEN is set at build time, so
+        # its presence in dist/ means a token was baked into the bundle.
+        run: '! grep -R "VITE_APPCHECK_DEBUG_TOKEN:" frontend/dist'

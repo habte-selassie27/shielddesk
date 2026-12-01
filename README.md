@@ -48,7 +48,7 @@ This is **real Firebase AI Logic hybrid inference**, not a simulated router. Ver
 - **All four modes used intentionally:** `ONLY_ON_DEVICE`, `PREFER_ON_DEVICE`, `PREFER_IN_CLOUD`, `ONLY_IN_CLOUD`.
 - **SDK-driven execution:** Models are created with `getGenerativeModel(ai, { mode: InferenceMode.X })`.
 - **Observed source is truth:** Read from `result.response.inferenceSource` (`ON_DEVICE` / `IN_CLOUD`). Missing/unknown makes the run **untrusted** and output is discarded. Latency is never used to guess source.
-- **App Check enforced:** Initialized before any AI call. Cloud runs require `token_ok`; otherwise blocked.
+- **App Check enforced:** Initialized before any AI call. Cloud runs require `token_ok`; otherwise blocked. Because this project enforces App Check **replay protection** for AI Logic, the AI instance is created with `useLimitedUseAppCheckTokens: true`, so every request carries a freshly minted single-use token instead of a cached session token. See [`docs/firebase-api-notes.md`](docs/firebase-api-notes.md#replay-protection-session-tokens-are-rejected-2026-12-01).
 - **Config-driven models:** Cloud model comes from `VITE_CLOUD_MODEL` / Remote Config. No model IDs hard-coded in feature code.
 - **Anonymous Auth + Remote Config:** Wired for safe runtime configuration (non-sensitive flags/limits only).
 
@@ -181,7 +181,7 @@ Open **Benchmark** in the app. It computes precision/recall/F1 on a deterministi
 ## Honest limitations
 
 - On-device inference on the web requires Chrome desktop 148+ (current Prompt API ship milestone) with the model downloaded and device meeting Chrome's hardware requirements. Capability is probed, never assumed.
-- Cloud inference requires a registered App Check provider (reCAPTCHA site key or a registered debug token). Until one is registered for the deployed origin, the gateway correctly blocks cloud calls fail-closed; local and rules-only paths keep working.
+- Cloud inference requires App Check. On the deployed origin the pinned debug token is registered and cloud runs succeed; without a registered credential (or with an unregistered debug token) the gateway blocks cloud calls fail-closed, and local plus rules-only paths keep working. This project also enforces App Check replay protection, so the SDK must request limited-use tokens (see the App Check note above).
 - Detectors are regex + checksum rules with measurable false negatives. Names are heuristic.
 - Placeholders preserve document structure; the cloud can still see layout.
 - The placeholder map is memory-only by default and lost on reload.

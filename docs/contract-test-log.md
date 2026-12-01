@@ -51,9 +51,27 @@ DevTools console for step B showed two `POST https://firebasevertexai.googleapis
 {"error":{"code":401,"message":"Firebase App Check token is invalid.","status":"UNAUTHENTICATED"}}
 ```
 
-A local `getToken()` success (`token_ok`) only proves the SDK can mint a token; the AI backend rejects it. The browser App ID is `1:906130783192:web:9326c52ddff43306d850ad`. Verify the debug token is registered under **that web app in project `accessbridge-7645c`**, with no stray whitespace, then clear site data and re-run step B. No application code change is needed — the gateway correctly fails closed.
+A local `getToken()` success (`token_ok`) only proves the SDK can mint a token; the AI backend rejects it. The browser App ID is `1:906130783192:web:9326c52ddff43306d850ad`.
 
-This run does **not** close the `IN_CLOUD` row: no successful cloud inference has been observed in this repository yet. The three on-device rows are real and confirm that local inference works on this machine with model availability `available`.
+**Resolved 2026-12-01.** The debug token was in fact registered — the exchange endpoint returned `200` with a valid token whose `aud` is `projects/906130783192` + `projects/accessbridge-7645c`. The rejection was App Check **replay protection**: the proxy accepts only a freshly minted, single-use token and rejects the cached session token the SDK sends by default. Reproduced directly against the API:
+
+| Credential | Result |
+|---|---|
+| Session token (`exchangeDebugToken`, ttl `3600s`) | `401 Firebase App Check token is invalid.` |
+| Limited-use token (`"limitedUse": true`, ttl `300s`) | `200` + real completion |
+
+Fix: `getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true })`, plus a probe that mints a limited-use token. See `docs/firebase-api-notes.md` → *Replay protection*.
+
+### Run — 2026-12-01 (deployed app, headless Chromium)
+
+Production build at `https://shielddesk-eta.vercel.app`, real approval flow with a synthetic vendor agreement (default redactions), not the fixed spike prompt.
+
+| Step | Mode | Observed source | Network | Outcome |
+|---|---|---|---|---|
+| B | `only_in_cloud` | `IN_CLOUD` | `exchangeDebugToken` 200 (x4, limited-use) → `generateContent` **200** | success — real completion using placeholders `[NAME_1] [IBAN_1] [CARD_1] [SECRET_1] [IP_1]` |
+
+This closes the `IN_CLOUD` row: cloud inference through Firebase AI Logic is observed in this repository. No console errors; only the approved sanitized payload was sent.
+
 
 ## Why this file exists
 

@@ -15,7 +15,10 @@ initializeAppCheck(app, {
   provider: new ReCaptchaV3Provider(siteKey),
   isTokenAutoRefreshEnabled: true,
 });
-const ai = getAI(app, { backend: new GoogleAIBackend() });
+const ai = getAI(app, {
+  backend: new GoogleAIBackend(),
+  useLimitedUseAppCheckTokens: true,
+});
 ```
 
 - App Check is enforced for AI Logic by the console setup flow. ShieldDesk selects the credential automatically:
@@ -54,8 +57,47 @@ Chrome exposes `LanguageModel.availability()` with `available | downloadable | d
 ## App Check
 
 - Initialization with the debug provider on localhost: set `self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` (or a registered token string) **before** `initializeAppCheck`.
-- `getToken(appCheck)` yields a token; ShieldDesk records only ok/failed, never the token value.
+- `getToken(appCheck)` yields a session token; ShieldDesk records only ok/failed, never the token value.
 - Cloud runs are blocked when token state is not `token_ok`.
+
+### Replay protection: session tokens are rejected (2026-12-01)
+
+Symptom: the debug token exchange succeeds (`HTTP 200`, valid JWT whose `aud` is
+`projects/<number>` + `projects/<id>`), the local probe reports `token_ok`, and
+every cloud run still fails:
+
+```
+POST https://firebasevertexai.googleapis.com/v1beta/projects/<id>/models/gemini-3.5-flash-lite:generateContent
+401 { "message": "Firebase App Check token is invalid.", "status": "UNAUTHENTICATED" }
+```
+
+Cause: this project has **App Check replay protection** enabled for Firebase AI
+Logic. With replay protection, the proxy accepts only a **freshly minted,
+single-use (limited-use) token** per request and rejects cached session tokens.
+The generic 401 does not say so; the published docs describe this case as a 403.
+
+Verified with the same request body and headers:
+
+| Credential | Result |
+|---|---|
+| Session token (`exchangeDebugToken`, ttl `3600s`) | `401 Firebase App Check token is invalid.` |
+| Limited-use token (`exchangeDebugToken` + `"limitedUse": true`, ttl `300s`) | `200` + a real completion |
+
+Fix: create the AI instance with limited-use tokens enabled.
+
+```ts
+const ai = getAI(app, {
+  backend: new GoogleAIBackend(),
+  useLimitedUseAppCheckTokens: true, // required when replay protection is enforced
+});
+```
+
+The flag must be identical on every `getAI()` call for the same app + backend;
+changing it after initialization throws `ALREADY_INITIALIZED`. The AI SDK then
+calls `AppCheck.getLimitedUseToken()` for each request instead of `getToken()`.
+The capability probe (`mintProbeToken`) mints a limited-use token too, otherwise
+the UI reports `token_ok` while every dispatch is rejected.
+
 
 ## Not-yet-supported (relevant to our design)
 
@@ -89,7 +131,18 @@ Executed in Linux / Playwright Chromium (Chrome for Testing 159.0.8154.6, headle
 | D | `prefer_on_device` | `ON_DEVICE` | 1003 ms | success |
 | E | `prefer_in_cloud` | `ON_DEVICE` | 1558 ms | success — real on-device outcome for a prefer-cloud request |
 
-Verified from real calls: `InferenceMode.ONLY_ON_DEVICE`, `PREFER_ON_DEVICE`, `PREFER_IN_CLOUD`, `ONLY_IN_CLOUD`, `getGenerativeModel`, `initializeDeviceModel`, `generateContent`, and `result.response.inferenceSource` returning `ON_DEVICE`. `IN_CLOUD` is **not yet observed** because App Check enforcement blocked the only cloud step; that row remains open until the debug token is registered in the Firebase console.
+Verified from real calls: `InferenceMode.ONLY_ON_DEVICE`, `PREFER_ON_DEVICE`, `PREFER_IN_CLOUD`, `ONLY_IN_CLOUD`, `getGenerativeModel`, `initializeDeviceModel`, `generateContent`, and `result.response.inferenceSource` returning `ON_DEVICE`. `IN_CLOUD` was **not observed on 2026-11-25** because App Check enforcement blocked the only cloud step.
+
+### Recorded results (2026-12-01, deployed app, real SDK)
+
+Production build at `https://shielddesk-eta.vercel.app`, headless Chromium, real Firebase AI Logic call through the approval flow (synthetic document, default redactions):
+
+| Step | Mode | Observed source | Network | Outcome |
+|---|---|---|---|---|
+| B | `only_in_cloud` | `IN_CLOUD` | `exchangeDebugToken` 200 (x4, limited-use) → `generateContent` **200** | success — real cloud completion using placeholders (`[NAME_1]`, `[IBAN_1]`, `[CARD_1]`, `[SECRET_1]`, `[IP_1]`) |
+
+`IN_CLOUD` is now observed for `ONLY_IN_CLOUD`. The earlier 401 was replay protection rejecting session tokens; see **Replay protection** above. No console errors and no unapproved text in the request.
+
 
 Nuance: `LanguageModel.availability()` returned `downloadable`, but on-device calls succeeded after SDK initialization. The app still reports the raw capability and keeps `only_on_device` blocked until `available` (or after **Prepare local model**) — conservative by design.
 

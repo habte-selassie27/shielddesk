@@ -49,6 +49,13 @@ export function DiagnosticsDrawer({
             <p className="text-xs text-slate-500">Cloud runs fail closed without a valid token.</p>
           </Card>
           <Card>
+            <h3 className="font-medium">Build</h3>
+            <p className="mt-1 font-mono text-xs text-slate-600 dark:text-slate-300">{__BUILD_ID__}</p>
+            <p className="text-xs text-slate-500">
+              If a cloud error persists, compare this with the deployed build and reload the tab. An open tab keeps running the bundle it loaded.
+            </p>
+          </Card>
+          <Card>
             <h3 className="font-medium">Last check</h3>
             <p className="mt-1 text-slate-600 dark:text-slate-300">{capability.checkedAt ? new Date(capability.checkedAt).toLocaleString() : "not yet"}</p>
           </Card>

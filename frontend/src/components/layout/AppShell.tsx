@@ -9,7 +9,38 @@ import { Badge } from "@/src/components/ui/primitives";
 import { ThemeToggle } from "@/src/components/ui/ThemeToggle";
 import { DiagnosticsDrawer } from "@/src/components/ui/DiagnosticsDrawer";
 import { SettingsStore } from "@/src/storage/indexeddb";
+import { isStaleBuild } from "@/src/lib/staleBuild";
 import type { CapabilityStatus, ConnectivityStatus } from "@/src/domain/types";
+
+/**
+ * Poll the deployed entry bundle and report when this tab is behind.
+ * An open tab keeps running the bundle it loaded; after a deploy it can keep
+ * showing an error that was already fixed.
+ */
+function useStaleBuild(): boolean {
+  const [stale, setStale] = React.useState(false);
+  React.useEffect(() => {
+    const current = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src;
+    if (!current) return;
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const res = await fetch("/", { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        if (isStaleBuild(current, await res.text())) setStale(true);
+      } catch {
+        // Offline or blocked: never claim staleness without evidence.
+      }
+    };
+    void check();
+    const timer = window.setInterval(check, 5 * 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, []);
+  return stale;
+}
 
 const NAV = [
   { href: "/app", label: "Overview" },
@@ -38,6 +69,7 @@ export function AppShell({
   const location = useLocation();
   const pathname = location.pathname;
   const [diagOpen, setDiagOpen] = React.useState(false);
+  const staleBuild = useStaleBuild();
   const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
   const judgeMode = params.get("judge") === "1";
   const recordingMode = params.get("record") === "1";
@@ -138,6 +170,19 @@ export function AppShell({
           </details>
         </div>
         <DataLocationStrip demoMode={demoMode} />
+        {staleBuild && (
+          <div role="status" className="flex flex-wrap items-center gap-2 border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+            <span className="font-medium">A newer ShieldDesk build is deployed.</span>
+            <span>This tab is still running the bundle it loaded, so fixes made after it opened are not active here.</span>
+            <button
+              type="button"
+              className="rounded-md border border-amber-400 px-2 py-1 font-medium hover:bg-amber-100 dark:border-amber-600 dark:hover:bg-amber-900/40"
+              onClick={() => window.location.reload()}
+            >
+              Reload
+            </button>
+          </div>
+        )}
         <main id="main-content" className="flex-1 p-4 md:p-6">{children}</main>
         <nav className="flex justify-around border-t border-slate-200 bg-white py-2 dark:border-slate-800 dark:bg-slate-900 md:hidden" aria-label="Mobile">
           {NAV.slice(0, 3).map((n) => (

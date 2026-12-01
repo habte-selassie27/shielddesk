@@ -112,6 +112,35 @@ describe("cloud gateway (INV-01, 10-14, 20-23)", () => {
     expect(d.executor?.execute).not.toHaveBeenCalled();
   });
 
+  // Regression: a transient failure in the page-load capability probe used to
+  // poison `caps.appCheck` for the whole page. The gateway then blocked every
+  // run before any token was minted — "verification failed" with zero network
+  // traffic. The verdict must be re-taken for THIS dispatch, not inherited.
+  it("re-attests at dispatch: a fresh token_ok overrides a stale token_failed snapshot", async () => {
+    const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
+    const verifier = vi.fn(async () => "token_ok" as const);
+    const d = deps({
+      caps: { status: "supported", appCheck: "token_failed" },
+      appCheckVerifier: verifier,
+    });
+    const result = await runCloudAnalysis({ approval, payload, currentRevision: 1, task: "summarize", deps: d });
+    expect(verifier).toHaveBeenCalledTimes(1);
+    expect(result.ok).toBe(true);
+    expect(d.executor?.execute).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks a fresh token_failed even when the cached snapshot says token_ok", async () => {
+    const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
+    const verifier = vi.fn(async () => "token_failed" as const);
+    const d = deps({ appCheckVerifier: verifier });
+    const result = await runCloudAnalysis({ approval, payload, currentRevision: 1, task: "summarize", deps: d });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("app_check_failed");
+    expect(d.executor?.execute).not.toHaveBeenCalled();
+    // A failed attestation must not burn the single-use approval.
+    expect(d.approvals.markUsed).not.toHaveBeenCalled();
+  });
+
   it("blocks a concurrent replay of the same single-use approval (INV-13)", async () => {
     const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
     const d = deps();

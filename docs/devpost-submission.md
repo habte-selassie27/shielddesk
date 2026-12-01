@@ -93,7 +93,7 @@ ESLint enforces the layering: Firebase imports outside `inference/` fail the bui
 ## Accomplishments we're proud of
 
 - **Real hybrid inference, not a router costume.** On the demo machine three modes observed `ON_DEVICE` (1.0–2.5 s), including a `prefer_in_cloud` request the SDK answered on-device — displayed as observed, not as requested. The cloud path was blocked by App Check and reported as blocked.
-- **The privacy boundary is testable.** An e2e run with request interception asserts zero AI network requests during a local-only run; a 60-document synthetic corpus with 320 labeled entities gives a redaction leak rate of **0**, with per-type precision/recall published, misses included.
+- **The privacy boundary is testable.** An e2e run with request interception asserts zero AI network requests during a local-only run; a 60-document labelled corpus of prose clauses with 381 ground-truth entities gives a redaction leak rate of **2.6%** — every residual value traced to a listed detector miss — with per-type precision, recall and false-positive counts published.
 - **One coherent lifecycle.** Workspace, Privacy Firewall and Inspector share one typed request record, so you can follow a single request from creation to observed execution.
 - **A product, not a proof of concept.** Landing, workspace stepper, payload preview, approval countdown, result, inspector, audit, benchmark, settings, light/dark themes, keyboard navigation, a working 390 px layout.
 
@@ -111,7 +111,7 @@ Chunking for long documents, PDF/DOCX parsing inside a worker, per-organisation 
 
 - **Cloud inference on the deployed URL is blocked by App Check.** The debug token for the deployed origin is not registered, so `ONLY_IN_CLOUD` returns `401 — Firebase App Check token is invalid`. The gateway blocks fail-closed and the UI says so. The demo shows real `ON_DEVICE` runs plus that fail-closed moment; no cloud run is claimed as observed.
 - **On-device inference on the web** requires desktop Chrome 148+ with the Prompt API model downloaded and hardware meeting Chrome's requirements. Capability is probed at runtime, never assumed.
-- **Detectors are rules, not an oracle.** Regex plus checksums, with measurable false negatives; names are heuristic. Measured precision on the synthetic corpus is below our aspirational targets for email and cards, and the Benchmark page lists the misses rather than hiding them.
+- **Detectors are rules, not an oracle.** Regex plus checksums, with measurable false negatives; names are heuristic. On the labelled corpus the recall targets are missed for email (94%) and IBAN (88%) because of adversarial formatting — a line-wrapped IBAN and a zero-width character inside a domain — and IPv4 precision is 80% because version strings such as `2.10.14.3` look like addresses. The Benchmark page lists each miss and each false positive rather than hiding them.
 - **Placeholders preserve document structure**, so layout still leaks. The placeholder map is memory-only by default and lost on reload.
 - **No OCR, no PDF/DOCX parsing, no chunking, no multi-user collaboration** in the MVP; text input only, with a payload size cap.
 - **Not a compliance certification.** No HIPAA/GDPR claim, no guaranteed anonymisation.

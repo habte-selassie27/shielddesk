@@ -68,37 +68,49 @@ export default function BenchmarkPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-semibold">Benchmark</h1>
-          <p className="text-sm text-slate-500">Computed live from a deterministic synthetic corpus — no fabricated scores.</p>
+          <p className="text-sm text-slate-500">
+            Computed live from a labelled synthetic corpus of prose documents — no fabricated scores.
+          </p>
         </div>
         <Button variant="secondary" size="sm" onClick={exportResults}>Export results JSON</Button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card><div className="text-xs text-slate-500">Documents</div><div className="text-2xl font-bold">{result.corpusSize}</div></Card>
-        <Card><div className="text-xs text-slate-500">Labeled entities</div><div className="text-2xl font-bold">{result.totalEntities}</div></Card>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Card><div className="text-xs text-slate-500">Documents</div><div className="text-2xl font-bold">{result.corpusSize}</div><p className="text-xs text-slate-500">{result.docChars.min}–{result.docChars.max} chars each</p></Card>
+        <Card><div className="text-xs text-slate-500">Labeled entities</div><div className="text-2xl font-bold">{result.totalEntities}</div><p className="text-xs text-slate-500">ground-truth spans</p></Card>
         <Card><div className="text-xs text-slate-500">Leak rate</div><div className="text-2xl font-bold">{pct(result.leakRate)}</div><p className="text-xs text-slate-500">{result.leakCount} ground-truth values survived redaction</p></Card>
+        <Card><div className="text-xs text-slate-500">Misses</div><div className="text-2xl font-bold">{result.misses}</div><p className="text-xs text-slate-500">labelled entities no detector found</p></Card>
       </div>
 
       <Card className="overflow-x-auto">
         <h2 className="font-semibold">Detector precision / recall</h2>
-        <table className="mt-2 w-full min-w-[580px] text-sm">
-          <thead><tr className="text-left text-slate-500"><th className="py-2">Type</th><th>Ground truth</th><th>Detected</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+        <table className="mt-2 w-full min-w-[660px] text-sm">
+          <thead><tr className="text-left text-slate-500"><th className="py-2">Type</th><th>Ground truth</th><th>Detected</th><th>True pos.</th><th>False pos.</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
           <tbody>
             {result.metrics.map((m) => (
               <tr key={m.type} className="border-t border-slate-200 dark:border-slate-700">
                 <td className="py-2"><Badge tone={m.type === "secret" || m.type === "card" || m.type === "iban" ? "red" : "slate"}>{m.type}</Badge></td>
-                <td>{m.groundTruth}</td><td>{m.detected}</td><td>{pct(m.precision)}</td><td>{pct(m.recall)}</td><td>{pct(m.f1)}</td>
+                <td>{m.groundTruth}</td><td>{m.detected}</td><td>{m.truePositives}</td><td>{m.falsePositives}</td>
+                <td>{pct(m.precision)}</td><td>{pct(m.recall)}</td><td>{pct(m.f1)}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        {result.unlabeledDetections > 0 && (
+          <p className="mt-3 text-xs text-slate-500">
+            {result.unlabeledDetections} detections fell in categories this corpus does not annotate and are excluded from precision.
+          </p>
+        )}
         <p className="mt-3 text-xs text-slate-500">{result.method}</p>
       </Card>
 
       <Card>
         <h2 className="font-semibold">Failure cases (shown honestly)</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          {result.misses} labelled entities overlapped no detector output at IoU ≥ 0.5. Every miss survives redaction, which is why the leak rate is not zero.
+        </p>
         {result.failures.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">No misses in this corpus. This does not guarantee perfect detection. Hard negative terms are deliberately not flagged; misses are shown when a ground-truth entity overlaps no detector at IoU ≥ 0.5.</p>
+          <p className="mt-2 text-sm text-slate-500">No recorded misses for this corpus.</p>
         ) : (
           <ul className="mt-2 space-y-2 text-sm">
             {result.failures.map((failure, index) => (
@@ -110,10 +122,10 @@ export default function BenchmarkPage() {
           </ul>
         )}
         <p className="mt-2 text-xs text-slate-500 small">
-          {result.corpusSize} deterministic synthetic docs; each failure entry
-          appears only if a ground-truth span had zero IoU ≥ 0.5 overlap with
-          any detector output. Limits: up to 10 failures stored; corpus may
-          contain more.
+          {result.failures.length} of {result.misses} misses shown,
+          deduplicated by value. Seed {result.seed}; {result.corpusSize} documents
+          assembled from prose clauses, including line-wrapped, zero-width and
+          uncued values. Regenerate with <code>npm run bench</code>.
         </p>
       </Card>
 

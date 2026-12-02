@@ -159,6 +159,29 @@ describe("cloud gateway (INV-01, 10-14, 20-23)", () => {
     expect(execute).toHaveBeenCalledTimes(1);
   });
 
+  it("serializes many simultaneous replays so exactly one run dispatches (INV-13)", async () => {
+    const approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
+    const d = deps();
+    const execute = vi.fn(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return { text: "ok", observedSource: "IN_CLOUD" as InferenceSource, latencyMs: 5 };
+    });
+    d.executor = { execute };
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        runCloudAnalysis({ approval, payload, currentRevision: 1, task: "summarize", deps: d }),
+      ),
+    );
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    const blocked = results.filter((r) => !r.ok);
+    expect(blocked).toHaveLength(9);
+    for (const r of blocked) {
+      if (!r.ok) expect(r.error.code).toBe("approval_used");
+    }
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(d.approvals.markUsed).toHaveBeenCalledTimes(1);
+  });
+
   it("marks the approval used before the SDK call (replay protection)", async () => {
     const approval: Approval = await createApproval(payload, 1, undefined, 1_000, 10_000);
     const order: string[] = [];

@@ -32,6 +32,7 @@ import { composePrompt } from "@/src/domain/payload";
 import { runApprovedCloud } from "@/src/inference/adapter";
 import { getConfig, timeoutForTask } from "@/src/inference/config";
 import { verifyApprovalOnServer, type ApprovalVerificationArgs } from "@/src/inference/approvalVerifier";
+import { acquireApprovalGate, resetApprovalGates } from "@/src/inference/approvalLock";
 import { scanText } from "@/src/privacy/scanner";
 
 export interface CloudResult {
@@ -116,14 +117,16 @@ function reasonToCode(reason: string): ErrorCode {
 }
 
 /**
- * Synchronous single-use lock. `markUsed` is async, so two rapid clicks could both
- * pass the async approval check before either write lands. This set closes that window.
+ * Single-use marker. The set is checked and written synchronously, and the whole
+ * check → verify → claim window is serialized per approval by `acquireApprovalGate`,
+ * because `markUsed` is async and two rapid clicks could otherwise both get here.
  */
 const consumedApprovals = new Set<string>();
 
 /** Test-only helper: clears the in-process replay lock between cases. */
 export function resetApprovalLocks(): void {
   consumedApprovals.clear();
+  resetApprovalGates();
 }
 
 function lifecycleFields(deps: GatewayDeps): Partial<Run> {
@@ -214,62 +217,69 @@ export async function runCloudAnalysis(args: CloudRunArgs): Promise<Result<Cloud
     return block("payload_too_large");
   }
 
-  if (consumedApprovals.has(approval.id)) return block("approval_used");
+  // Serialize the entire check → verify → claim window per approval. Every step
+  // below is async, so without this two concurrent runs both pass the use check
+  // and both claim right before dispatch. The gate is released BEFORE the model
+  // call, so a replay is rejected immediately rather than queueing behind a
+  // request that can take up to 45s.
+  const gate = await acquireApprovalGate(approval.id);
+  try {
+    if (consumedApprovals.has(approval.id)) return await block("approval_used");
 
-  const check = await verifyApproval(payload, approval, currentRevision, {
-    now,
-    documentId: deps.documentId ?? approval.documentId,
-  });
-  if (!check.ok) return block(reasonToCode(check.reason ?? "unknown"));
-
-  // Re-check after the async verification: a concurrent caller may have claimed it.
-  if (consumedApprovals.has(approval.id)) return block("approval_used");
-
-  // Second boundary: the backend independently verifies and consumes the approval
-  // before any prompt is dispatched. Frontend approval state is never trusted alone.
-  const verifier = deps.approvalVerifier ?? (getConfig().enableBackend ? verifyApprovalOnServer : null);
-  if (verifier) {
-    const verified = await verifier({
-      id: approval.id,
-      payloadHash: approval.payloadHash,
-      documentRevision: currentRevision,
-      at: now,
+    const check = await verifyApproval(payload, approval, currentRevision, {
+      now,
+      documentId: deps.documentId ?? approval.documentId,
     });
-    if (!verified.ok) return block(reasonToCode(verified.reason ?? "unknown"));
+    if (!check.ok) return await block(reasonToCode(check.reason ?? "unknown"));
+
+    // Second boundary: the backend independently verifies and consumes the approval
+    // before any prompt is dispatched. Frontend approval state is never trusted alone.
+    const verifier = deps.approvalVerifier ?? (getConfig().enableBackend ? verifyApprovalOnServer : null);
+    if (verifier) {
+      const verified = await verifier({
+        id: approval.id,
+        payloadHash: approval.payloadHash,
+        documentRevision: currentRevision,
+        at: now,
+      });
+      if (!verified.ok) return await block(reasonToCode(verified.reason ?? "unknown"));
+    }
+
+    // The capability report is a one-shot snapshot from page load. A transient
+    // failure in that probe used to veto every cloud run on the page, with zero
+    // network calls and no way to recover without a reload. Re-attest for this
+    // dispatch and feed the fresh verdict into the SAME router check — the
+    // fail-closed rule is unchanged, only the evidence is current.
+    const verifyAppCheck = deps.appCheckVerifier
+      ?? (isAppCheckConfigured() ? () => probeAppCheckStatus(true) : null);
+    const caps: CapabilityStatus = verifyAppCheck
+      ? { ...deps.caps, appCheck: await verifyAppCheck() }
+      : deps.caps;
+
+    const decision = decide({
+      mode,
+      sensitivity: "sanitized_approved",
+      caps,
+      approval: {
+        usedAt: approval.usedAt,
+        revokedAt: approval.revokedAt,
+        expiresAt: approval.expiresAt,
+      },
+      now,
+      killCloudRuns: getConfig().killCloudRuns,
+    });
+    if (!decision.go) return await block(reasonToCode(decision.reason));
+    await emitTrace("policy-decision", { allow: true, policy: traceContext?.policy ?? "approved-hybrid", mode });
+    await emitTrace("approval-recorded", { approved: true });
+
+    // Claim synchronously, while holding the gate, BEFORE any further await. A
+    // stalled request cannot be replayed; a failed call needs a new approval (INV-13).
+    consumedApprovals.add(approval.id);
+    approval.usedAt = now;
+    if (deps.approvals) await deps.approvals.markUsed(approval.id, now);
+  } finally {
+    gate.release();
   }
-
-  // The capability report is a one-shot snapshot from page load. A transient
-  // failure in that probe used to veto every cloud run on the page, with zero
-  // network calls and no way to recover without a reload. Re-attest for this
-  // dispatch and feed the fresh verdict into the SAME router check — the
-  // fail-closed rule is unchanged, only the evidence is current.
-  const verifyAppCheck = deps.appCheckVerifier
-    ?? (isAppCheckConfigured() ? () => probeAppCheckStatus(true) : null);
-  const caps: CapabilityStatus = verifyAppCheck
-    ? { ...deps.caps, appCheck: await verifyAppCheck() }
-    : deps.caps;
-
-  const decision = decide({
-    mode,
-    sensitivity: "sanitized_approved",
-    caps,
-    approval: {
-      usedAt: approval.usedAt,
-      revokedAt: approval.revokedAt,
-      expiresAt: approval.expiresAt,
-    },
-    now,
-    killCloudRuns: getConfig().killCloudRuns,
-  });
-  if (!decision.go) return block(reasonToCode(decision.reason));
-  await emitTrace("policy-decision", { allow: true, policy: traceContext?.policy ?? "approved-hybrid", mode });
-  await emitTrace("approval-recorded", { approved: true });
-
-  // Claim synchronously BEFORE any further await, then persist. A stalled request
-  // cannot be replayed and a failed call requires a new approval (INV-13).
-  consumedApprovals.add(approval.id);
-  approval.usedAt = now;
-  if (deps.approvals) await deps.approvals.markUsed(approval.id, now);
 
   await emitTrace("inference-started", { mode });
   let outcome: Awaited<ReturnType<InferenceExecutor["execute"]>>;
